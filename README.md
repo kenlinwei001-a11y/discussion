@@ -12,8 +12,10 @@ feasibility-standard-mcp/
 │   └── rules/
 │       └── standard-retrieval.md              # Antigravity 项目级共享规则（打开仓库自动生效）
 ├── docs/
-│   ├── feasibility-standard-mcp-design.md     # 标准 JSONL 结构与 MCP 检索设计方案
-│   └── writing-harness-architecture.md        # Writing Harness 总体设计（文件系统、Hooks、全局推演引擎）
+│   ├── feasibility-standard-mcp-design.md           # 标准 JSONL 结构与 MCP 检索设计方案
+│   ├── writing-harness-architecture.md              # 方案 A（强编排模式）：Writing Harness 总体设计 + 插件体系
+│   ├── writing-harness-architecture.svg             # 方案 A 高清矢量框架设计图
+│   └── writing-harness-minimalist-claude-code.md    # 方案 B（极简原生模式）：写作版 Claude Code 3 件套设计
 ├── samples/                                   # 存放轻量技术标准 JSONL 样本包（大库建议走对象存储/Git LFS）
 └── src/
     └── mcp_server/                            # 后续 MCP Server 原型与实现代码目录
@@ -22,7 +24,7 @@ feasibility-standard-mcp/
 ## 同事接力指南（Antigravity）
 
 1. 克隆或拉取本仓库到本地，在 **Antigravity** 中将本目录设为当前 **Workspace / Project**（`.agents/rules/standard-retrieval.md` 会自动加载生效）。
-2. 在对话框中直接 `@docs/writing-harness-architecture.md` 或 `@docs/feasibility-standard-mcp-design.md` 即可基于完整上下文继续推进，例如：
+2. 在对话框中直接 `@docs/writing-harness-minimalist-claude-code.md`（极简模式）、`@docs/writing-harness-architecture.md`（强编排模式）或 `@docs/feasibility-standard-mcp-design.md` 即可基于完整上下文继续推进，例如：
    - **开发原型**：`@docs/feasibility-standard-mcp-design.md 请在 src/mcp_server/ 下用 Python (FastMCP + SQLite FTS5) 实现可运行的标准库 MCP Server 原型。`
    - **设计路由**：`@docs/feasibility-standard-mcp-design.md 请针对 50+ 本多行业标准，设计前置标准路由层与新旧版本冲突处理策略。`
    - **编写校验**：`@docs/feasibility-standard-mcp-design.md 请编写 Writing Agent 的 System Prompt 与写后引用核验脚本。`
