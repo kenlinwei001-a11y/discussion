@@ -258,3 +258,219 @@ def safe_div(num_fact, den_fact):
   - 接入 `kb` / `web` CLI 与 **V5–V6** 校验规则（Tier 1–4 权威度 + 用户锁保护）；
   - 实现 `harness build`（导出报批 `.docx` + `pdf_check_list.md`）与 `harness import-docx`（回读 Word 修订与批注）；
   - 用 2 个真实历史项目跑通端到端“初稿生成 → 客户改班数/层数 → 全局联动更新”闭环。
+
+---
+
+## 10. 研发开工接口契约、索引实现与验收标准（可直接编码）
+
+本节补齐研发 Day-1 开工所需的精确接口 Schema、SQLite 建表与中文分词方案、以及 5 条可执行验收用例。
+
+### 10.1 `std` CLI 精确 JSON 返回、退出码与 `tool_audit.jsonl` 格式
+
+#### CLI 退出码约定
+- `0`：正常返回 JSON
+- `2`：参数格式错误（如缺少必填参数）
+- `3`：未找到指定标准号或条号（`NOT_FOUND`）
+- `4`：派生索引损坏或无法读取标准包（触发 `--rebuild-index`）
+
+#### `std search` 返回 Schema
+```json
+{
+  "query": "综合实验室 固定实验桌 开敞空间",
+  "standard_filter": "GB 50099-2011",
+  "total_hits": 2,
+  "items": [
+    {
+      "standard_code": "GB 50099-2011",
+      "clause_no": "5.3.25",
+      "source_text_id": "GB500992011-STX-BODY-5-3-25",
+      "source_kind": "BODY_CLAUSE",
+      "business_path": "中小学 - 建筑设计规范 - GB 50099—2011→5 教学用房→5.3 专用教室→5.3.25",
+      "modalities": ["RECOMMENDED"],
+      "snippet": "5.3.25 综合实验室内宜沿侧墙及后墙设置固定实验桌...实验室中部宜设100m²开敞空间。",
+      "score": 14.82
+    }
+  ]
+}
+```
+
+#### `std get <STD_CODE> <CLAUSE_NO>` 返回 Schema（严格从 `sources.jsonl` 取原文）
+```json
+{
+  "standard_code": "GB 50099-2011",
+  "clause_no": "5.3.2",
+  "node_id": "Clause:GB500992011:BODY-5-3-2",
+  "business_path": "中小学 - 建筑设计规范 - GB 50099—2011→5 教学用房→5.3 专用教室→5.3.2",
+  "body": {
+    "source_text_id": "GB500992011-STX-BODY-5-3-2",
+    "text": "5.3.2 ...（取自 sources.jsonl.normalized_text_candidate）",
+    "pdf_pages": [23],
+    "evidence_line_ids": ["P023L001", "P023L002"],
+    "formal_citation_status": "CANDIDATE_REQUIRES_HUMAN_VERIFICATION"
+  },
+  "commentary": {
+    "source_text_id": "GB500992011-STX-COMMENTARY-5-3-2",
+    "text": "...（沿 relations.EXPLAINS 或同 clause_no 关联）",
+    "pdf_pages": [78]
+  },
+  "rules": [
+    {
+      "rule_id": "RULE-BODY-112",
+      "modality": "REQUIRED",
+      "conditions": "",
+      "exceptions": ""
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "T-BODY-5.3.2",
+      "table_no": "5.3.2",
+      "source_text_id": "GB500992011-STX-T-BODY-5.3.2",
+      "text": "...（完整表格原文，严禁仅返回 attributes.jsonl）",
+      "pdf_pages": [23]
+    }
+  ],
+  "formulas": [],
+  "related_clauses": [
+    { "relation": "CONDITIONAL_ON", "clause_no": "5.1.1", "node_id": "Clause:GB500992011:BODY-5-1-1" }
+  ]
+}
+```
+
+#### `.harness/tool_audit.jsonl` 单行格式（供 `verify.py` V1 校验）
+每次 `std get` / `kb search` / `web search` 成功执行后，CLI 自动以 append 模式写入一行：
+```json
+{"ts":"2026-12-11T17:10:02+08:00","tool":"std.get","standard_code":"GB 50099-2011","clause_no":"5.3.2","source_text_ids":["GB500992011-STX-BODY-5-3-2","GB500992011-STX-T-BODY-5.3.2"],"pdf_pages":[23],"status":"OK"}
+```
+
+---
+
+### 10.2 `sources/web_evidence.yaml` 与 `sources/kb_evidence.yaml` 精确 Schema
+
+#### `sources/web_evidence.yaml`（支撑 `[^web:<id>]` 与 V5 校验）
+```yaml
+items:
+  - id: "2025-hz-edu-stat"
+    source_tier: "TIER_2"                       # TIER_2 (.gov.cn 官方) | TIER_4 (一般公网)
+    title: "2025年杭州市教育事业发展统计公报"
+    publisher: "杭州市教育局"
+    url: "https://edu.hangzhou.gov.cn/art/2025/..."
+    publish_date: "2025-03-18"
+    retrieved_at: "2026-12-11T16:40:00+08:00"
+    excerpt: "2025年全市普通中学在校生同比增长6.2%..."
+```
+
+#### `sources/kb_evidence.yaml`（支撑 `[^kb:<id>]` 与 V5 防串值校验）
+```yaml
+items:
+  - id: "cost-2025-hz"
+    source_tier: "TIER_3"
+    kind: "cost_benchmark"                      # skeleton | cost_benchmark | case
+    usage_policy: "STYLE_AND_RANGE_ONLY"        # 严禁将历史项目专有总面积/总投资直接写入 facts.yaml
+    title: "2025年杭州主城区中小学建安单方造价参考区间"
+    value_range: "5200 ~ 5800 元/m²"
+    source_ref: "internal_kb/edu_cost_2025.jsonl#L18"
+```
+
+---
+
+### 10.3 JSONL → SQLite FTS5 建表 SQL、ID 关联与中文分词方案
+
+#### 三套 ID 的精确 Join 映射（实测基于 `GB 50099-2011` 样本包）
+- `sources.jsonl`：主键 `payload.source_text_id`；通过 `payload.source.node_id`（如 `Clause:GB500992011:BODY-2-0-1`）与 `relations.jsonl` 的 `source`/`target` 关联；通过 `(standard_code, clause_no)` 与 `mind_map.jsonl` 和 `rules.jsonl` 关联。
+- `tables.jsonl` / `formulas.jsonl`：通过 `payload.source_text_ids[]` 回到 `sources.jsonl` 读取完整表格或条文原文。
+- **缓存热重建策略**：SQLite 索引默认存于 `.index_cache/standards.sqlite`（已加入 `.gitignore`）。启动时比对每个标准包 `standard.json` 的 `metadata.package_sha256` 与表 `standards.package_sha256`，不一致时自动删除该标准旧记录并增量重建。
+
+#### 中文分词方案（明确选型）
+SQLite 原生 `unicode61` 对中文无分词能力，研发统一采用 **“入库 `jieba.cut_for_search()` 预分词 + 空格拼接写入 FTS5 + 专业词典”** 方案：
+- 建索引时将 `business_path + " " + normalized_text_candidate` 经 `jieba.cut_for_search`（加载建筑/可研词典如 `完全中学`、`可比容积率`、`耐火等级`）用空格拼接写入 `clauses_fts.tokens`；
+- 查询时对 `query` 做同样分词后执行 `MATCH` + `bm25(clauses_fts)` 排序；若 `query` 匹配条号正则 `^\d+(\.\d+)+$`，直接走 `sources.clause_no` 精确索引优先置顶。
+
+#### SQLite 派生索引建表 SQL（完整 DDL）
+```sql
+CREATE TABLE IF NOT EXISTS standards (
+  standard_code TEXT PRIMARY KEY,
+  standard_name TEXT NOT NULL,
+  package_sha256 TEXT NOT NULL,
+  package_dir TEXT NOT NULL,
+  review_status TEXT,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sources (
+  source_text_id TEXT PRIMARY KEY,
+  standard_code TEXT NOT NULL,
+  node_id TEXT,
+  clause_no TEXT,
+  table_no TEXT,
+  source_kind TEXT NOT NULL,          -- BODY_CLAUSE | COMMENTARY | TABLE | TERM | FRONT_MATTER
+  source_part TEXT NOT NULL,          -- BODY | COMMENTARY | FRONT_MATTER
+  normalized_text TEXT NOT NULL,
+  pdf_pages_json TEXT NOT NULL,
+  evidence_line_ids_json TEXT,
+  formal_citation_status TEXT,
+  writing_priority TEXT               -- PRIMARY | AUXILIARY
+);
+CREATE INDEX IF NOT EXISTS idx_sources_std_clause ON sources(standard_code, clause_no);
+CREATE INDEX IF NOT EXISTS idx_sources_node ON sources(node_id);
+
+CREATE TABLE IF NOT EXISTS mind_map (
+  node_id TEXT PRIMARY KEY,
+  standard_code TEXT NOT NULL,
+  parent_id TEXT,
+  clause_no TEXT,
+  node_kind TEXT,
+  business_path TEXT NOT NULL,
+  source_text_ids_json TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_mm_std_clause ON mind_map(standard_code, clause_no);
+
+CREATE TABLE IF NOT EXISTS rules (
+  rule_id TEXT PRIMARY KEY,
+  standard_code TEXT NOT NULL,
+  clause_no TEXT,
+  modality TEXT,                      -- MANDATORY | PROHIBITED | REQUIRED | SHOULD_NOT | RECOMMENDED | PERMITTED
+  semantic_group TEXT,
+  conditions TEXT,
+  exceptions TEXT,
+  source_text_id TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_rules_std_mod ON rules(standard_code, modality);
+
+CREATE TABLE IF NOT EXISTS relations (
+  edge_id TEXT PRIMARY KEY,
+  standard_code TEXT NOT NULL,
+  source_node TEXT NOT NULL,
+  target_node TEXT NOT NULL,
+  rel_type TEXT NOT NULL              -- EXPLAINS | USES_TABLE | USES_FORMULA | CONDITIONAL_ON | HAS_EXCEPTION | DERIVED_FROM
+);
+CREATE INDEX IF NOT EXISTS idx_rel_src ON relations(source_node, rel_type);
+CREATE INDEX IF NOT EXISTS idx_rel_tgt ON relations(target_node, rel_type);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS clauses_fts USING fts5(
+  source_text_id UNINDEXED,
+  standard_code UNINDEXED,
+  clause_no UNINDEXED,
+  source_kind UNINDEXED,
+  tokens,
+  tokenize = 'unicode61'
+);
+```
+
+---
+
+### 10.4 研发自测验收标准（5 条可执行 Acceptance Tests）
+
+研发完成 Phase 1–2 开发后，必须全部通过以下 5 条自动化测试才算交付验收通过：
+
+1. **AT-1（标准精读与图谱扩展）**：
+   - 执行 `std get "GB 50099-2011" 5.3.2` → 退出码为 `0`；返回 JSON 中 `body.text` 来自 `sources.jsonl`、`tables` 包含 `T-BODY-5.3.2` 整表原文；`.harness/tool_audit.jsonl` 新增 1 行含对应 `source_text_ids` 的日志。
+2. **AT-2（裸引拦截 — V1）**：
+   - 在测试草稿 `drafts/test.md` 中写入未调用过 `std get` 的 `[^std:GB50099-2011#4.3.8]` → 运行 `python .harness/verify.py drafts/test.md` 必须返回退出码 `1`，且输出包含 `[ERROR]` 与 `V1` 修复指令。
+3. **AT-3（硬编码派生数拦截 — V2）**：
+   - `calc.py` 计算出 `above_ground_area = 28000`；在草稿中手写 `地上建筑面积28000m²` 而不写 `{{ computed.above_ground_area }}` → `verify.py` 必须报 `[ERROR]` 与 `V2`。
+4. **AT-4（缺失值传播与诚实性 — V3）**：
+   - `facts.yaml` 中设 `teaching_building_floors.status = MISSING` → ① `python calc.py` 退出码必须为 `0`（优雅传播 `MISSING` 不崩溃）；② 草稿若对 `GB 50099-2011#5.1.16` 写“符合规范要求”且未出现“资料不足” → `verify.py` 必须报 `[ERROR]` 与 `V3`。
+5. **AT-5（局部改数全局联动 + 用户锁保护 — V6）**：
+   - 将 `facts.yaml` 的 `class_count` 从 `36` 改为 `48` 并运行 `python calc.py && harness build` → `build/tables/*.md` 与 `build/report.docx` 中所有关联人数、生均面积与投资额 100% 同步更新；
+   - 故意修改 `<!-- lock:user-edited -->` 块内的非变量文字 → `verify.py` 必须报 `[ERROR]` 与 `V6`。
