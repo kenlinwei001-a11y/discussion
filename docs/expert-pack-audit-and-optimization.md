@@ -104,7 +104,10 @@ pipeline_gate (chapter-writer)
 
 ## 4. 可执行瘦身与升级方案（保留资产，向方案 C 演进）
 
-**核心原则：绝不推倒重来**，完整保留 `workdsh-expert`、`writing-core`、`shape_package` 与 `report-runtime` 底座，按以下 4 步定向改造即可平滑适配 **DeepSeek Flash**：
+> **核心结论**：你们这套专家团的底子已经非常厚，**绝对不需要推倒重来**，完整保留 `workdsh-expert`、`writing-core`、`shape_package` 与 `report-runtime` 底座，只需做 **3 个高杠杆优化** 就能完美适配 **DeepSeek Flash**：
+> 1. **立刻修 Bug**：清理 `agents/lead.md` 中串台的 `chapter-writer` 边界与 ReAct 段落。
+> 2. **把 10 阶段压缩成 4 阶段（合并确定性脚本）**：把 `selfcheck + precheck + readiness_evidence` 合并成 1 条确定性命令（由 Hook 或 `submit_draft` 内部自动跑），减少 Flash 来回传话和丢状态的概率；只在最终 `audit` 阶段路由强推理模型（如 DeepSeek Reasoner）做独立盲审。
+> 3. **接入新标准库**：把你们的 JSONL 标准包通过 `std-export` 导出到 `基准/标准原文/`（一节一 Markdown，自带条文说明与整表），无缝兼容现有的 `chapter-writer` 和 `audit-reviewer`，零重构就能把标准检索准确率拉满。
 
 ### 第 1 步：立刻修复 `agents/lead.md` 边界串台（Day 1）
 - 删除 `agents/lead.md` 中 `<!-- workdsh:boundaries -->` 下的 `chapter-writer` 任务完成定义、可写正文路径（`teams/write/*.md`）及 3 轮改稿 ReAct 段落；
