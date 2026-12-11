@@ -129,3 +129,24 @@ pipeline_gate (chapter-writer)
 ### 第 4 步：打通 JSONL 标准包与根治机检误报（Week 2）
 - **无缝接入新标准库**：用 `std_export.py` 将 `GB 50099-2011` 等 `STANDARD_JSONL_RUNTIME_V1` 包导出为一节一文件的 Markdown 树，直接放入 `基准/标准原文/`（自带条文说明、整表原文与 PDF 页码），现有 `chapter-writer` 与 `audit-reviewer` **零改造即可消费**；
 - **消除机检正则误报**：逐步引入**引文逐字摘录比对（V1）**与**模板变量数字污点追踪（V2）**替代脆弱的汉字/阿拉伯数字子串碰撞检查，把 `qa-selfcheck` 的误报率压到 5% 以下。
+
+---
+
+## 5. 决策结论：是否适合作为方案 C（外重内轻）的改造 Base？
+
+**结论：非常适合作为方案 C 的 Base——可直接省掉至少 60% 的重复造轮子工作。但核心纪律是“留骨架、做减法、换内核”，绝不能在原有 10 阶段上继续做加法。**
+
+### 5.1 可直接复用的 3 大现成资产（不要推倒重来）
+1. **宏观骨架现成**：`lead`（调度与契约）+ `chapter-writer`（通用写手）+ `audit-reviewer`（独立盲审、禁读 `gen/` 与 `_repair/`），天然契合方案 C 的宏观治理层。
+2. **首个行业包雏形现成**：现有的 `skills/index.yaml` + `writing-core` + `ch01`~`ch10` 路由机制，本质上就是方案 C 里 `packs/edu-school/` 的现成资产；《错误模式库》（19 条）可直接转为首批 `review_cases/` 回归集。
+3. **版本与保护底座现成**：`report-runtime`（commit / diff / checkpoint / build）、`human-owned` 保护（`propose_patch`）与冲突台账（`v_conflicts`）语义完整，可直接复用。
+
+### 5.2 变成方案 C 必须执行的 3 台“减法手术”
+
+| 手术项 | 原 ZIP 现状 | 改造为方案 C 的目标形态 |
+| :--- | :--- | :--- |
+| **1. 砍阶段、去中间传话** | `wf-chapter` 有 10 个串行阶段，`qa-selfcheck` 占 3 步 | **压成 4 阶段**：取消独立 `qa-selfcheck` Agent 轮次，把 `selfcheck + precheck + readiness` 合并成 1 条确定性 `verify` 脚本，下沉到 `submit_draft` 服务端或 Hook **硬拦截** |
+| **2. 清 Bug 与解耦硬编码** | `lead.md` 边界串台；硬编码 `运动员规则-20261204.md` 与绝对路径 | 删掉 `lead.md` 串台的写手段落；把行业专属 Skill/规则/范例收口到 `packs/edu-school/`，去掉日期硬编码 |
+| **3. 补齐方案 C 微观内核** | 靠 Prompt 叮嘱调 20+ 工具；机检正则误报高；未接 JSONL 标准包 | ① 接入 `std-export` 将 JSONL 标准包导出到 `基准/标准原文/`；<br>② 引入 `facts.yaml + calc.py + section_contract.yaml` 支撑 3 波次并行与数字联动；<br>③ 加上 `context_assembler`（≤28K + 强条预注入）与 `model_router`（90% Flash + `audit` 走 Reasoner） |
+
+**总结拍板**：直接基于本 ZIP 做减法改造成方案 C，是当前性价比最高的路径（预计 **2–3 周** 即可将现有资产升级为稳定跑在 DeepSeek Flash 上的单垂类 MVP，并为后续多行业平台演进预留干净的 `packs/` 扩展口）。
