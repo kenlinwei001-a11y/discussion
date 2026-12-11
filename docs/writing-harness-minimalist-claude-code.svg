@@ -34,7 +34,7 @@
 
   <!-- ==================== HEADER ==================== -->
   <rect x="0" y="0" width="1360" height="84" fill="#0F172A"/>
-  <text x="36" y="40" fill="#FFFFFF" font-size="23" font-weight="700" letter-spacing="0.4">写作版 Claude Code · 极简原生架构图 (Minimalist 3-Piece Harness)</text>
+  <text x="36" y="40" fill="#FFFFFF" font-size="23" font-weight="700" letter-spacing="0.4">Writing Harness · 极简原生架构图 (Minimalist 3-Piece Harness)</text>
   <text x="36" y="65" fill="#94A3B8" font-size="13">Bitter Lesson · Unix 哲学 · Verifier-First（砍掉固定多 Agent 流水线与手写 DAG，1/5 开发量 · 10x 扩展性）</text>
 
   <!-- Header Pills -->
@@ -213,6 +213,6 @@
   <path d="M 680 594 L 680 564" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrowPurple)"/>
 
   <!-- Footer -->
-  <text x="36" y="800" fill="#64748B" font-size="11.5">Minimalist Architecture Blueprint · Writing-Domain Claude Code · v1.0</text>
+  <text x="36" y="800" fill="#64748B" font-size="11.5">Minimalist Architecture Blueprint · Writing Harness · v1.0</text>
   <text x="1324" y="800" fill="#64748B" font-size="11.5" text-anchor="end">Git Repo: github.com/kenlinwei001-a11y/discussion · docs/writing-harness-minimalist-claude-code.svg</text>
 </svg>

@@ -15,7 +15,7 @@
 
   <!-- ==================== 顶部标题栏 ==================== -->
   <rect x="24" y="16" width="1392" height="58" fill="#111111"/>
-  <text x="40" y="42" fill="#FFFFFF" font-size="18.5" font-weight="700" letter-spacing="0.6">写作版 Claude Code — 极简原生模式 v2 技术架构图（纯黑白中文版）</text>
+  <text x="40" y="42" fill="#FFFFFF" font-size="18.5" font-weight="700" letter-spacing="0.6">Writing Harness — 极简原生模式 v2 技术架构图（纯黑白中文版）</text>
   <text x="40" y="62" fill="#D4D4D8" font-size="11.5">可编译文档工作区 · 标准文件树 + rg/cat（零检索服务）· 单主循环 + 临时探索子代理 · Hook 强制确定性校验 + 语义回归层</text>
 
   <!-- 四栏列标题 -->

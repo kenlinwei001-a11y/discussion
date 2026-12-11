@@ -1,4 +1,4 @@
-# 新模式：写作版 Claude Code 极简原生架构（工程落地规范 v2）
+# 新模式：Writing Harness 极简原生架构（工程落地规范 v2）
 
 > **定位**：本文是极简原生模式的完整工程规范，与强编排方案 [writing-harness-architecture.md](./writing-harness-architecture.md) 并列，互不覆盖。
 > **v2 原则**：能用机制强制的不写进提示词；能用文件系统解决的不建服务；校验“证据”而不是校验“过程”；质量资产随项目数增长，而不是随提示词长度增长。
@@ -36,7 +36,7 @@
 
 ## 2. 总体架构
 
-![写作版 Claude Code 极简原生架构图](./writing-harness-minimalist-claude-code.svg)
+![Writing Harness 极简原生架构图](./writing-harness-minimalist-claude-code.svg)
 
 ```text
 ① 可编译文档工作区（Git 唯一真相源）

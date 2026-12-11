@@ -15,7 +15,7 @@ feasibility-standard-mcp/
 │   ├── feasibility-standard-mcp-design.md           # 标准 JSONL 结构与 MCP 检索设计方案
 │   ├── writing-harness-architecture.md              # 方案 A（强编排模式）：Writing Harness 总体设计 + 插件体系
 │   ├── writing-harness-architecture.svg             # 方案 A 高清矢量框架设计图
-│   ├── writing-harness-minimalist-claude-code.md    # 方案 B（极简原生模式 v2）：写作版 Claude Code 3 件套设计
+│   ├── writing-harness-minimalist-claude-code.md    # 方案 B（极简原生模式 v2）：Writing Harness 3 件套设计
 │   ├── writing-harness-minimalist-claude-code.svg   # 方案 B 高清矢量框架设计图
 │   ├── writing-harness-three-modes-and-hybrid.md    # 三种模式对比 & 方案 C（外重内轻：DeepSeek Flash + 单垂类 MVP → 多行业平台）
 │   ├── expert-pack-audit-and-optimization.md        # 现有《政府投资类可研报告写作专家团》架构评估与瘦身改造方案
