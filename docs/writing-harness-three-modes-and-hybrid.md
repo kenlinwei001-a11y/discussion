@@ -238,7 +238,8 @@ routing:
 2. **改事实 + 0.1s 重算**：更新 `facts.yaml` → 跑 `python calc.py` 刷新 `build/computed.json` 与 `build/tables/*.md`；
 3. **查倒排表 + 最小修补**：扫描 `build/xref_index.json`：
    - 纯数字引用（`variable_refs`）：重新渲染即更新，**0 次 LLM 调用**；
-   - 受影响的论证与 `verdict` 段落（通常 5–15 处）：仅把对应段落 + 新 `computed.json` 交给 `deepseek-flash` 做局部 `Edit`（V7 保护 `<!-- lock:user-edited -->`）；
+   - 受影响的论证与 `verdict` 段落（通常 5–15 处）：仅把对应段落 + 新 `computed.json` 交给 `deepseek-flash` 做局部 `Edit`；
+   - **单元格/段落级锁定 + 红绿建议态**：凡人工确认或修改过的事实单元格与正文段落自动上锁（`owner="human"` / `<!-- lock:user-edited -->`），AI 推演出的联动修改一律以**建议态（Suggestion Diff）**浮现，人点“接受”才生效，严禁静默覆盖。
 4. **强条复检 + 简报交付**：涉及强条 `verdict` 变更时，自动触发 `deepseek-reasoner` 盲重推一次；最后跑 `builder.py` 输出风险分级审校简报 `build/review_brief.md` 与新版 `build/report.docx`。
 
 ---
