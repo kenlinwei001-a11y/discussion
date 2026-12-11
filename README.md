@@ -19,7 +19,8 @@ feasibility-standard-mcp/
 │   ├── writing-harness-minimalist-claude-code.svg   # 方案 B 高清矢量框架设计图
 │   ├── writing-harness-three-modes-and-hybrid.md    # 三种模式对比 & 方案 C（外重内轻：DeepSeek Flash + 单垂类 MVP → 多行业平台）
 │   ├── expert-pack-audit-and-optimization.md        # 现有《政府投资类可研报告写作专家团》架构评估与瘦身改造方案
-│   └── writing-harness-executive.svg                # 面向非技术人员/汇报的高清精简架构图
+│   ├── writing-harness-executive.svg                # 面向非技术人员/汇报的高清精简架构图
+│   └── writing-harness-technical-bw.svg             # 面向技术人员的纯黑白完整节点与连线架构图
 ├── samples/                                   # 存放轻量技术标准 JSONL 样本包（大库建议走对象存储/Git LFS）
 └── src/
     └── mcp_server/                            # 后续 MCP Server 原型与实现代码目录

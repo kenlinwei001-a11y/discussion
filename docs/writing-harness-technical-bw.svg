@@ -1,0 +1,329 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1000" width="1520" height="1000" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', ui-monospace, SFMono-Regular, Menlo, monospace">
+  <defs>
+    <!-- Solid Black Arrow -->
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#111111"/>
+    </marker>
+    <!-- Gray Arrow for Dashed / Secondary Edges -->
+    <marker id="arrGray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#52525B"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White Background -->
+  <rect width="1520" height="1000" fill="#FFFFFF"/>
+
+  <!-- ==================== HEADER ==================== -->
+  <rect x="24" y="16" width="1472" height="58" fill="#111111"/>
+  <text x="40" y="42" fill="#FFFFFF" font-size="18" font-weight="700" letter-spacing="0.5">FEASIBILITY WRITING HARNESS — TECHNICAL ARCHITECTURE (UNIFIED MODE C · MONOCHROME)</text>
+  <text x="40" y="62" fill="#D4D4D8" font-size="11.5">Single Source of Truth (报告上下文.db) · 50-Standard Two-Tier Cache &amp; Index · 3-Wave Python Orchestrator · DeepSeek Flash (90%) + Reasoner (10%)</text>
+
+  <!-- Column Headers -->
+  <text x="32" y="96" fill="#111111" font-size="12" font-weight="700">[COL 1] INPUTS &amp; KNOWLEDGE RETRIEVAL</text>
+  <line x1="32" y1="102" x2="332" y2="102" stroke="#111111" stroke-width="1.5"/>
+
+  <text x="372" y="96" fill="#111111" font-size="12" font-weight="700">[COL 2] PACKS, STATE DB &amp; CALC RUNTIME</text>
+  <line x1="372" y1="102" x2="692" y2="102" stroke="#111111" stroke-width="1.5"/>
+
+  <text x="732" y="96" fill="#111111" font-size="12" font-weight="700">[COL 3] ORCHESTRATION, WRITING &amp; HARD GATES</text>
+  <line x1="732" y1="102" x2="1152" y2="102" stroke="#111111" stroke-width="1.5"/>
+
+  <text x="1192" y="96" fill="#111111" font-size="12" font-weight="700">[COL 4] AUDIT, BUILD &amp; FEEDBACK LOOP</text>
+  <line x1="1192" y1="102" x2="1488" y2="102" stroke="#111111" stroke-width="1.5"/>
+
+  <!-- ==================== COL 1: INPUTS & KNOWLEDGE ==================== -->
+  <!-- N1: inputs/ -->
+  <rect x="32" y="116" width="300" height="106" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="32" y="116" width="300" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="42" y="132" fill="#111111" font-size="12" font-weight="700">N1. inputs/ (Read-Only Raw Docs)</text>
+  <text x="42" y="158" fill="#18181B" font-size="11">• PDF / Word / Excel (批复/规划条件/地勘)</text>
+  <text x="42" y="176" fill="#18181B" font-size="11">• 解析入库 → materials 表 (带页码行号)</text>
+  <text x="42" y="194" fill="#52525B" font-size="10.5">• Tier 1 事实来源 · 只读严禁覆盖</text>
+
+  <!-- N2: STANDARD_JSONL_RUNTIME_V1 -->
+  <rect x="32" y="246" width="300" height="186" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="32" y="246" width="300" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="42" y="262" fill="#111111" font-size="12" font-weight="700">N2. 标准库 (~50本 / ~2.5万条款)</text>
+  <text x="42" y="286" fill="#18181B" font-size="11" font-weight="700">STANDARD_JSONL_RUNTIME_V1 (只读)</text>
+  <text x="42" y="304" fill="#18181B" font-size="11">• standard.json (package_sha256 + 契约)</text>
+  <text x="42" y="321" fill="#18181B" font-size="11">• sources.jsonl (唯一权威原文 + pdf_pages)</text>
+  <text x="42" y="338" fill="#18181B" font-size="11">• mind_map / rules / tables / formulas</text>
+  <text x="42" y="355" fill="#18181B" font-size="11">• relations.jsonl (EXPLAINS/USES_TABLE/...)</text>
+  <text x="42" y="372" fill="#18181B" font-size="11">• standard_precedence.yaml (替代与优先级)</text>
+  <text x="42" y="392" fill="#52525B" font-size="10.5">  GB 55xxx &gt; 地标 &gt; 现行国标 &gt; 已废止</text>
+  <text x="42" y="410" fill="#52525B" font-size="10.5">• mandatory_official.yaml (人工核定强条)</text>
+
+  <!-- N3: std_query 20ms Hybrid Index -->
+  <rect x="32" y="458" width="300" height="218" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+  <rect x="32" y="458" width="300" height="26" fill="#111111"/>
+  <text x="42" y="475" fill="#FFFFFF" font-size="12" font-weight="700">N3. L2 混合检索工具: std_query (20ms)</text>
+  <text x="42" y="502" fill="#18181B" font-size="11" font-weight="700">Chunk 粒度: 1 BODY_CLAUSE = 1 文档</text>
+  <text x="42" y="520" fill="#18181B" font-size="11">1. 专业硬过滤: 50本 → 本小节 3–6 本 (&lt;1ms)</text>
+  <text x="42" y="538" fill="#18181B" font-size="11">2. 路A: SQLite FTS5 + jieba 分词 (~2ms)</text>
+  <text x="42" y="556" fill="#18181B" font-size="11">3. 路B: 50MB .npy float16 内存点积 (~10ms)</text>
+  <text x="42" y="574" fill="#18181B" font-size="11">4. RRF 融合 + GB 55xxx 优先级加权 (&lt;1ms)</text>
+  <text x="42" y="592" fill="#18181B" font-size="11">5. relations 邻接表 O(1) 扩展 (~1ms):</text>
+  <text x="42" y="609" fill="#52525B" font-size="10.5">   正文 + 条文说明 + 整表 + 公式 + PDF页码</text>
+  <rect x="42" y="622" width="280" height="42" fill="#F4F4F5" stroke="#111111" stroke-width="1"/>
+  <text x="50" y="639" fill="#111111" font-size="10.5" font-weight="700">API: std_query(query, specialty, top_k=3)</text>
+  <text x="50" y="655" fill="#52525B" font-size="10">直返 Top-3 完整原文 (~1.5K tok · 0二次失真)</text>
+
+  <!-- N4: External KB & Web -->
+  <rect x="32" y="704" width="300" height="156" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="32" y="704" width="300" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="42" y="720" fill="#111111" font-size="12" font-weight="700">N4. 多源检索: kb_search / web_search</text>
+  <text x="42" y="746" fill="#18181B" font-size="11">• Tier 2: 官方公网 (.gov.cn / 统计年鉴)</text>
+  <text x="42" y="764" fill="#52525B" font-size="10.5">  强制落盘 url + publish_date</text>
+  <text x="42" y="784" fill="#18181B" font-size="11">• Tier 3: 企业内库 (历史案例/单方造价)</text>
+  <text x="42" y="802" fill="#52525B" font-size="10.5">  只复用“形”与区间，严禁搬运历史项目值</text>
+  <text x="42" y="822" fill="#18181B" font-size="11">• Tier 4: 一般公网 (仅作背景参考)</text>
+  <text x="42" y="844" fill="#111111" font-size="10.5" font-weight="700">冲突铁律: 低 Tier 严禁覆盖 Tier 1</text>
+
+  <!-- ==================== COL 2: PACKS, DB & CALC ==================== -->
+  <!-- N5: packs/<industry>/ -->
+  <rect x="372" y="116" width="320" height="196" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="372" y="116" width="320" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="382" y="132" fill="#111111" font-size="12" font-weight="700">N5. packs/&lt;industry&gt;/ (行业资产物理隔离)</text>
+  <text x="382" y="156" fill="#18181B" font-size="11">• pack.yaml: Wave 映射 / 专业→标准子集</text>
+  <text x="382" y="174" fill="#18181B" font-size="11">• ch01..ch10: 10行法定清单 + 5条负向禁令</text>
+  <text x="382" y="192" fill="#18181B" font-size="11">• examples/chXX.md (标杆脱敏范例章)</text>
+  <rect x="382" y="204" width="300" height="58" fill="#F4F4F5" stroke="#111111" stroke-width="1.2"/>
+  <text x="392" y="221" fill="#111111" font-size="11" font-weight="700">L1 编译型热引用: references/hot_standards.md</text>
+  <text x="392" y="238" fill="#18181B" font-size="10.5">由 hot_clauses.yaml 从 N2 自动编译 (≤4K tok)</text>
+  <text x="392" y="253" fill="#52525B" font-size="10">覆盖80%高频条款 · 0检索 · 命中Prompt Cache</text>
+  <text x="382" y="280" fill="#18181B" font-size="11">• review_cases/ (历史评审意见回归集)</text>
+  <text x="382" y="298" fill="#18181B" font-size="11">• reference.docx (报批排版样式模板)</text>
+
+  <!-- N6: 报告上下文.db (Single Source of Truth) -->
+  <rect x="372" y="336" width="320" height="184" fill="#FFFFFF" stroke="#111111" stroke-width="2.2"/>
+  <rect x="372" y="336" width="320" height="26" fill="#111111"/>
+  <text x="382" y="353" fill="#FFFFFF" font-size="12" font-weight="700">N6. 报告上下文.db (唯一事实真相源)</text>
+  <text x="382" y="380" fill="#18181B" font-size="11">• materials: 客户原文切片与出处页码</text>
+  <text x="382" y="398" fill="#18181B" font-size="11">• slots: 原始事实 + 派生指标 (含 MISSING)</text>
+  <text x="382" y="416" fill="#18181B" font-size="11">• blanks / v_conflicts: 资料缺口与冲突台账</text>
+  <text x="382" y="434" fill="#18181B" font-size="11">• evaluations: 独立审核判定单落库</text>
+  <line x1="382" y1="446" x2="682" y2="446" stroke="#D4D4D8" stroke-width="1"/>
+  <text x="382" y="464" fill="#18181B" font-size="11">• section_contract.yaml (跨章核心方案契约)</text>
+  <text x="382" y="482" fill="#18181B" font-size="11">• decisions.log (客户指令 append-only 日志)</text>
+  <text x="382" y="502" fill="#52525B" font-size="10.5">• build/xref_index.json (30行脚本派生倒排表)</text>
+
+  <!-- N7: calc modules -->
+  <rect x="372" y="544" width="320" height="132" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="372" y="544" width="320" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="382" y="560" fill="#111111" font-size="12" font-weight="700">N7. 分专业确定性 calc 模块 (Python)</text>
+  <text x="382" y="586" fill="#18181B" font-size="11">• 直接读 slots → 0.1s 算面积/容积率/投资/IRR</text>
+  <text x="382" y="604" fill="#18181B" font-size="11">• 写回 slots + 生成 build/tables/*.md 附表</text>
+  <text x="382" y="622" fill="#18181B" font-size="11">• 缺失值传播: 遇 MISSING 不崩溃、不填 0</text>
+  <text x="382" y="640" fill="#18181B" font-size="11">• --sensitivity: 输出敏感性 Top 5 事实</text>
+  <text x="382" y="660" fill="#52525B" font-size="10.5">绝不让 DeepSeek Flash 心算或跨表插值</text>
+
+  <!-- N8: report-runtime & shape_package MCP -->
+  <rect x="372" y="704" width="320" height="156" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="372" y="704" width="320" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="382" y="720" fill="#111111" font-size="12" font-weight="700">N8. report-runtime &amp; shape_package MCP</text>
+  <text x="382" y="746" fill="#18181B" font-size="11">• 版本层: report_status / report_diff /</text>
+  <text x="382" y="763" fill="#18181B" font-size="11">          report_checkpoint / report_build</text>
+  <text x="382" y="784" fill="#18181B" font-size="11">• 写作层: get_section_pack / submit_draft</text>
+  <text x="382" y="802" fill="#18181B" font-size="11">• 改稿保护: propose_patch (锁 human-owned)</text>
+  <text x="382" y="820" fill="#18181B" font-size="11">• 变更台账: add_rev_task / affected /</text>
+  <text x="382" y="838" fill="#18181B" font-size="11">            list_blanks / get_conflicts</text>
+
+  <!-- ==================== COL 3: ORCHESTRATION, WRITING & GATES ==================== -->
+  <!-- N9: wave_runner.py -->
+  <rect x="732" y="116" width="420" height="132" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="732" y="116" width="420" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="742" y="132" fill="#111111" font-size="12" font-weight="700">N9. wave_runner.py (确定性调度 · 取代常驻 lead)</text>
+  <text x="742" y="156" fill="#18181B" font-size="11">• Wave 1 (基础方案): ch02, ch03, ch04, ch05 → 回写 slots + calc</text>
+  <text x="742" y="174" fill="#18181B" font-size="11">• Wave 2 (测算评估): ch06, ch07, ch08, ch09 (git worktree 并行)</text>
+  <text x="742" y="192" fill="#18181B" font-size="11">• Wave 3 (总纲收口): ch01, ch10 (汇总全篇指标与缺口)</text>
+  <text x="742" y="212" fill="#52525B" font-size="10.5">• 仅在“开工定契约 / 跨章重大冲突”按需调一次强模型或人工拍板</text>
+  <text x="742" y="230" fill="#52525B" font-size="10.5">• 0 Token 调度开销 · 彻底消除 lead.md 角色串台风险</text>
+
+  <!-- N10: context_assembler.py -->
+  <rect x="732" y="270" width="420" height="122" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="732" y="270" width="420" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="742" y="286" fill="#111111" font-size="12" font-weight="700">N10. context_assembler.py (≤28K Budget · 缓存优化)</text>
+  <text x="742" y="310" fill="#18181B" font-size="11">固定前缀 (命中 Prompt Cache): CLAUDE.md + slots + contract</text>
+  <text x="742" y="328" fill="#18181B" font-size="11">本章注入: L1 hot_standards.md (≤4K) + 1份标杆范例 + 5条禁令</text>
+  <text x="742" y="346" fill="#18181B" font-size="11">防堆料补丁: 写前 3–5 条极简 Claim 提纲 (替代 revision.json)</text>
+  <text x="742" y="364" fill="#52525B" font-size="10.5">预留 ~6K 给生成与自愈，确保 DeepSeek Flash 处于 32K 黄金区</text>
+
+  <!-- N11: chapter-writer + Explore -->
+  <rect x="732" y="416" width="420" height="170" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+  <rect x="732" y="416" width="420" height="26" fill="#111111"/>
+  <text x="742" y="433" fill="#FFFFFF" font-size="12" font-weight="700">N11. chapter-writer (LLM #1: DeepSeek Flash · 90%流量)</text>
+  <text x="742" y="460" fill="#18181B" font-size="11">• 写入: teams/write/&lt;sec&gt;.md (一次只写指定节)</text>
+  <text x="742" y="478" fill="#18181B" font-size="11">• 内联锚点: {{slot}} + [^std:标准#条号 "逐字摘录"]</text>
+  <text x="742" y="496" fill="#18181B" font-size="11">• 合规标签: &lt;!-- verdict: std=...; result=六态; deps=... --&gt;</text>
+  <text x="742" y="514" fill="#18181B" font-size="11">• 80% 常规条款直读 L1；20% 长尾直调 N3 std_query</text>
+  <rect x="742" y="526" width="400" height="48" fill="#F4F4F5" stroke="#111111" stroke-width="1" stroke-dasharray="4,2"/>
+  <text x="752" y="544" fill="#111111" font-size="11" font-weight="700">按需临时 Explore Subagent (15% 复杂多跳 · 用完即弃)</text>
+  <text x="752" y="562" fill="#52525B" font-size="10.5">跨 6–8 本标准排查 / 大 PDF (&gt;15页) / Web 调研 → 返回 ≤800字摘要</text>
+
+  <!-- N12: submit_draft Hard Gate -->
+  <rect x="732" y="616" width="420" height="244" fill="#FFFFFF" stroke="#111111" stroke-width="2.2"/>
+  <rect x="732" y="616" width="420" height="26" fill="#111111"/>
+  <text x="742" y="633" fill="#FFFFFF" font-size="12" font-weight="700">N12. submit_draft 硬拦截门禁 (原 qa-selfcheck 下沉)</text>
+  <text x="742" y="658" fill="#18181B" font-size="11" font-weight="700">合并 self_check + audit_precheck + guard + argument (&lt;3s · 0 Tok)</text>
+  <text x="742" y="678" fill="#18181B" font-size="11">• V1 引文核验: 逐字摘录 ⊆ norm(sources.jsonl) + 记 pdf_pages</text>
+  <text x="742" y="696" fill="#18181B" font-size="11">• V2 数值来源追踪: 正文数字必须来自 slots/calc 或同句摘录</text>
+  <text x="742" y="714" fill="#18181B" font-size="11">• V3 缺口双向诚实: MISSING 必标“资料不足”；已确认禁标</text>
+  <text x="742" y="732" fill="#18181B" font-size="11">• V4 Tier 1–4 权威度防串值 · V5 跨章 verdict 一致性</text>
+  <text x="742" y="750" fill="#18181B" font-size="11">• V6 强条覆盖率 (coverage) · V7 human-owned 保护锁</text>
+  <line x1="742" y1="762" x2="1142" y2="762" stroke="#111111" stroke-width="1"/>
+  <text x="742" y="780" fill="#111111" font-size="11" font-weight="700">失败自愈路由 (model_router.yaml · 三段式精准报错):</text>
+  <text x="742" y="798" fill="#18181B" font-size="10.5">• Round 1–2: 回流 DeepSeek Flash 定向 Edit 自愈</text>
+  <text x="742" y="815" fill="#18181B" font-size="10.5">• Round 3: 自动升级 DeepSeek Reasoner 兜底修复</text>
+  <text x="742" y="832" fill="#52525B" font-size="10.5">• &gt;3 轮仍失败: 生成 build/escalation.md 交人工，绝不死循环</text>
+  <text x="742" y="850" fill="#52525B" font-size="10">注: 常规节过硬门禁后附加 1 次低成本 Flash R2/P5 文体越界快筛</text>
+
+  <!-- ==================== COL 4: AUDIT, BUILD & FEEDBACK ==================== -->
+  <!-- N13: audit-reviewer -->
+  <rect x="1192" y="116" width="296" height="224" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+  <rect x="1192" y="116" width="296" height="26" fill="#111111"/>
+  <text x="1202" y="133" fill="#FFFFFF" font-size="12" font-weight="700">N13. audit-reviewer (LLM #2: Reasoner)</text>
+  <text x="1202" y="160" fill="#18181B" font-size="11" font-weight="700">独立盲审 · 10% 流量 · 只判不改</text>
+  <text x="1202" y="178" fill="#18181B" font-size="11">• 禁读 gen/ 评分脚本与 _repair/</text>
+  <text x="1202" y="196" fill="#18181B" font-size="11">• 消费 audit-context (确定性哈希/checks)</text>
+  <text x="1202" y="216" fill="#18181B" font-size="11" font-weight="700">高风险靶向盲审 (省 ~70% 成本):</text>
+  <text x="1202" y="234" fill="#18181B" font-size="11">• 强条结论独立盲重推 (仅给 slots+原文)</text>
+  <text x="1202" y="252" fill="#18181B" font-size="11">• 跨章重大冲突 + 核心规模/投资论证</text>
+  <text x="1202" y="270" fill="#18181B" font-size="11">• 常规节 20% 强模型随机抽检</text>
+  <rect x="1202" y="284" width="276" height="44" fill="#F4F4F5" stroke="#111111" stroke-width="1"/>
+  <text x="1210" y="302" fill="#111111" font-size="10.5" font-weight="700">输出: evaluations + _audit/&lt;sec&gt;.md</text>
+  <text x="1210" y="319" fill="#52525B" font-size="10">FAIL (blocker≥1 | major≥3) → 回边修复</text>
+
+  <!-- N14: report_build Delivery -->
+  <rect x="1192" y="366" width="296" height="174" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="1192" y="366" width="296" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="1202" y="382" fill="#111111" font-size="12" font-weight="700">N14. report_build 编译交付 (build/)</text>
+  <text x="1202" y="408" fill="#18181B" font-size="11">• report.docx (Jinja2 + Pandoc + 节书签)</text>
+  <text x="1202" y="426" fill="#52525B" font-size="10.5">  封面约定: 仅用批注，勿直接开修订改字</text>
+  <text x="1202" y="446" fill="#18181B" font-size="11">• review_brief.md (风险分级审校简报)</text>
+  <text x="1202" y="464" fill="#18181B" font-size="11">• pdf_check_list.md (待核原PDF页码清单)</text>
+  <text x="1202" y="482" fill="#18181B" font-size="11">• data_request.md (按影响面排序提资单)</text>
+  <text x="1202" y="504" fill="#111111" font-size="10.5" font-weight="700">→ 交付人类总工/客户审校 (支持 git revert)</text>
+  <text x="1202" y="524" fill="#52525B" font-size="10">绑定具体 report_checkpoint HEAD</text>
+
+  <!-- N15: import_comments.py -->
+  <rect x="1192" y="566" width="296" height="130" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+  <rect x="1192" y="566" width="296" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="1202" y="582" fill="#111111" font-size="12" font-weight="700">N15. import_comments.py (批注回读)</text>
+  <text x="1202" y="608" fill="#18181B" font-size="11">• 解析回传 Word 的 &lt;w:comment&gt; 批注</text>
+  <text x="1202" y="626" fill="#18181B" font-size="11">• 按节书签映射 → add_rev_task / 批注</text>
+  <text x="1202" y="644" fill="#18181B" font-size="11">• 写 decisions.log → 更新 slots + calc</text>
+  <text x="1202" y="662" fill="#18181B" font-size="11">• 查 xref_index.json → 仅局部修补受影响节</text>
+  <text x="1202" y="682" fill="#52525B" font-size="10.5">检测到修订记录时不盲合，仅输出差异报告</text>
+
+  <!-- N16: Continuous Eval -->
+  <rect x="1192" y="722" width="296" height="138" fill="#FFFFFF" stroke="#111111" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <rect x="1192" y="722" width="296" height="24" fill="#F4F4F5" stroke="#111111" stroke-width="1.5"/>
+  <text x="1202" y="738" fill="#111111" font-size="12" font-weight="700">N16. 持续评测与回归闭环 (Phase 2)</text>
+  <text x="1202" y="764" fill="#18181B" font-size="11">• 北极星指标: 专家改动率 (每千字改动)</text>
+  <text x="1202" y="782" fill="#18181B" font-size="11">• 蜕变测试: 扰动 slots 验证结论随动</text>
+  <text x="1202" y="800" fill="#18181B" font-size="11">• 历史评审回归集: review_cases/*.yaml</text>
+  <text x="1202" y="818" fill="#18181B" font-size="11">• 机检误报率监控 (FPR ≤ 5%)</text>
+  <text x="1202" y="840" fill="#52525B" font-size="10.5">同类修正 ≥2次 → 沉淀为新规则/范例</text>
+
+  <!-- ==================== EDGES & CONNECTIONS ==================== -->
+  <!-- N1 inputs -> N6 DB (materials/slots) -->
+  <path d="M 332 168 L 352 168 L 352 380 L 368 380" fill="none" stroke="#111111" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="352" y="160" fill="#111111" font-size="9.5" text-anchor="middle">解析入库</text>
+
+  <!-- N2 JSONL -> N3 std_query (build hybrid index) -->
+  <path d="M 182 432 L 182 454" fill="none" stroke="#111111" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="236" y="447" fill="#111111" font-size="9.5">派生索引</text>
+
+  <!-- N2 JSONL -> N5 L1 hot_standards.md (compile) -->
+  <path d="M 332 280 L 358 280 L 358 232 L 368 232" fill="none" stroke="#111111" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="352" y="294" fill="#111111" font-size="9.5" text-anchor="middle">编译L1</text>
+
+  <!-- N6 DB <-> N7 calc -->
+  <path d="M 500 520 L 500 540" fill="none" stroke="#111111" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M 564 544 L 564 524" fill="none" stroke="#111111" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="488" y="534" fill="#111111" font-size="9.5" text-anchor="end">读slots</text>
+  <text x="572" y="534" fill="#111111" font-size="9.5">写回+附表</text>
+
+  <!-- N6 DB <-> N8 runtime/MCP -->
+  <path d="M 392 520 L 392 700" fill="none" stroke="#52525B" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arrGray)"/>
+  <path d="M 672 704 L 672 524" fill="none" stroke="#52525B" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arrGray)"/>
+
+  <!-- N5 packs -> N9 wave_runner (pack.yaml) -->
+  <path d="M 692 160 L 728 160" fill="none" stroke="#111111" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="710" y="152" fill="#111111" font-size="9.5" text-anchor="middle">pack</text>
+
+  <!-- N5 packs -> N10 context_assembler -->
+  <path d="M 692 250 L 712 250 L 712 310 L 728 310" fill="none" stroke="#111111" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- N6 DB -> N10 context_assembler -->
+  <path d="M 692 380 L 712 380 L 712 346 L 728 346" fill="none" stroke="#111111" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- N9 wave_runner -> N10 context_assembler -->
+  <path d="M 942 248 L 942 266" fill="none" stroke="#111111" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="984" y="261" fill="#111111" font-size="9.5">按Wave派发</text>
+
+  <!-- N10 context_assembler -> N11 chapter-writer -->
+  <path d="M 942 392 L 942 412" fill="none" stroke="#111111" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="984" y="406" fill="#111111" font-size="9.5">≤28K上下文</text>
+
+  <!-- N3 std_query <-> N11 chapter-writer (routed via bottom-mid lane) -->
+  <path d="M 332 560 L 352 560 L 352 690 L 712 690 L 712 496 L 728 496" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+  <text x="532" y="685" fill="#111111" font-size="9.5" text-anchor="middle">20% 长尾直调 std_query (Top-3 原文)</text>
+
+  <!-- N4 kb/web -> N11 Explore -->
+  <path d="M 332 872 L 352 872 L 352 872" fill="none"/>
+  <path d="M 182 860 L 182 888 L 718 888 L 718 552 L 728 552" fill="none" stroke="#52525B" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrGray)"/>
+  <text x="450" y="883" fill="#52525B" font-size="9.5" text-anchor="middle">15% 跨专业/Web/内库 → 临时 Explore Subagent</text>
+
+  <!-- N11 chapter-writer -> N12 submit_draft Hard Gate -->
+  <path d="M 982 586 L 982 612" fill="none" stroke="#111111" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="1032" y="603" fill="#111111" font-size="9.5" font-weight="700">submit_draft</text>
+
+  <!-- N12 Hard Gate FAIL -> N11 chapter-writer Self-Heal Loop -->
+  <path d="M 880 616 L 880 590" fill="none" stroke="#111111" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr)"/>
+  <text x="872" y="604" fill="#111111" font-size="9.5" font-weight="700" text-anchor="end">FAIL自愈(R1-2 Flash / R3 Reasoner)</text>
+
+  <!-- N8 MCP -> N12 submit_draft (implementation binding) -->
+  <path d="M 692 784 L 728 784" fill="none" stroke="#111111" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- N12 Hard Gate PASS -> N13 audit-reviewer -->
+  <path d="M 1152 670 L 1172 670 L 1172 220 L 1188 220" fill="none" stroke="#111111" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="1172" y="450" fill="#111111" font-size="9.5" font-weight="700" text-anchor="middle" transform="rotate(-90 1172 450)">PASS → 独立靶向盲审</text>
+
+  <!-- N13 audit-reviewer FAIL -> N11 chapter-writer repair -->
+  <path d="M 1192 310 L 1164 310 L 1164 468 L 1156 468" fill="none" stroke="#52525B" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrGray)"/>
+  <text x="1160" y="388" fill="#52525B" font-size="9" text-anchor="middle" transform="rotate(-90 1160 388)">FAIL 回边修复</text>
+
+  <!-- N13 audit-reviewer PASS -> N14 report_build -->
+  <path d="M 1340 340 L 1340 362" fill="none" stroke="#111111" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="1352" y="355" fill="#111111" font-size="9.5" font-weight="700">PASS</text>
+
+  <!-- N14 report_build -> N15 import_comments (Human Review Round-Trip) -->
+  <path d="M 1340 540 L 1340 562" fill="none" stroke="#111111" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr)"/>
+  <text x="1352" y="555" fill="#52525B" font-size="9.5">回传批注Word</text>
+
+  <!-- N15 import_comments -> N6 DB & N9 wave_runner (Global Propagation Loop along bottom) -->
+  <path d="M 1192 696 L 1180 696 L 1180 916 L 532 916 L 532 864" fill="none" stroke="#111111" stroke-width="1.6" marker-end="url(#arr)"/>
+  <path d="M 1180 916 L 942 916 L 942 864" fill="none" stroke="#111111" stroke-width="1.4" stroke-dasharray="4,2"/>
+  <text x="860" y="910" fill="#111111" font-size="10" font-weight="700" text-anchor="middle">局部批注回读 → 更新 slots + calc.py (0.1s) + 查 xref_index.json → 仅触发受影响节局部修补</text>
+
+  <!-- N14/N15 -> N16 Eval -->
+  <path d="M 1450 540 L 1450 554 L 1502 554 L 1502 790 L 1492 790" fill="none" stroke="#52525B" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arrGray)"/>
+
+  <!-- ==================== FOOTER & LEGEND ==================== -->
+  <line x1="24" y1="944" x2="1496" y2="944" stroke="#111111" stroke-width="1.2"/>
+  <!-- Legend items -->
+  <rect x="32" y="958" width="24" height="14" fill="#111111"/>
+  <text x="64" y="969" fill="#111111" font-size="10.5">核心运行时/硬门禁节点</text>
+
+  <rect x="206" y="958" width="24" height="14" fill="#F4F4F5" stroke="#111111" stroke-width="1.2"/>
+  <text x="238" y="969" fill="#111111" font-size="10.5">数据/资产/脚本模块</text>
+
+  <line x1="370" y1="965" x2="410" y2="965" stroke="#111111" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="418" y="969" fill="#111111" font-size="10.5">主控流 / 确定性数据流</text>
+
+  <line x1="566" y1="965" x2="606" y2="965" stroke="#52525B" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrGray)"/>
+  <text x="614" y="969" fill="#52525B" font-size="10.5">按需检索 / 失败回环 / 异步评测</text>
+
+  <text x="1488" y="969" fill="#52525B" font-size="10.5" text-anchor="end">v1.0 Technical Monochrome Blueprint · github.com/kenlinwei001-a11y/discussion/docs/writing-harness-technical-bw.svg</text>
+</svg>
