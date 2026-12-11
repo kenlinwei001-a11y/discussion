@@ -1,0 +1,104 @@
+# 《政府投资类可研报告写作专家团》架构评估与瘦身改造方案
+
+> **评估对象**：`政府投资类可研报告写作专家团.expert.zip`（格式：`workdsh-expert` v1，共 8 个文件）
+> **评估基准**：强编排模式（方案 A）、极简原生模式（方案 B）及面向 **DeepSeek Flash + 单垂类 MVP → 多行业平台** 的外重内轻融合模式（方案 C）
+> **核心结论**：**高度符合“强编排”模式标准（匹配度 ~90%），已具备教科书级的角色隔离、契约门禁与独立审核机制；但直接跑在 DeepSeek Flash 上存在“流程过重、软约束偏多、一处角色边界串台 Bug”等现实风险，建议保留核心底座，按方案 C 做定向瘦身与硬门禁下沉。**
+
+---
+
+## 1. 专家包结构全景拆解
+
+### 1.1 文件清单（8 个文件）
+
+| 文件 | 大小 | 作用 |
+| :--- | :--- | :--- |
+| `manifest.json` | 1.1 KB | 包格式声明（`workdsh-expert` v1）与 7 个文件的 SHA-256 完整性校验清单 |
+| `expert.json` | 22.1 KB | 专家团完整结构化快照 |
+| `README.md` | 1.0 KB | WorkDSH 导入、修改、发布说明 |
+| `team.md` | 2.4 KB | 团队编排头：声明 4 位成员与 2 条显式 DAG 工作流（`wf-chapter`、`wf-audit-only`） |
+| `agents/lead.md` | 7.7 KB | 主理人 Router（依赖 `graph-deductive-writing-skill`、`argument-brief`、`report-closeout` 等 5 个 Skill） |
+| `agents/chapter-writer.md` | 4.7 KB | 通用章节写手（依赖 `writing-core` + `ch01`–`ch10` + `argument-revision` 共 12 个 Skill） |
+| `agents/qa-selfcheck.md` | 1.9 KB | 团内质检员（依赖 `report-readiness-check`） |
+| `agents/audit-reviewer.md` | 3.4 KB | 独立审核员（独立判定 R1–R7 + P1–P6，写 `evaluations`） |
+
+### 1.2 核心工作流（`wf-chapter` 10 阶段 DAG）
+
+```text
+pipeline_gate (chapter-writer)
+  → write (chapter-writer)
+  → argument_revision (chapter-writer)
+  → selfcheck (qa-selfcheck)
+  → precheck (qa-selfcheck)
+  → readiness_evidence (qa-selfcheck)
+  → pipeline_audit_context (audit-reviewer)
+  → audit (audit-reviewer)
+  → repair (chapter-writer)
+  → recheck (audit-reviewer)
+```
+
+---
+
+## 2. 对标“强编排模式”的 4 大核心优势
+
+1. **严格的 4 角色权限与身份隔离**
+   - `lead`：负责按 `skills/index.yaml` 路由唯一章节 Skill、写论证计划与收尾，**不写正文、不判 PASS/FAIL**；
+   - `chapter-writer`：一次只加载一个章节 Skill，只写指定节，**不自审自判、不改他人正文**；
+   - `qa-selfcheck`：只跑机检出 `findings` 与 `_readiness/<section>.json` 证据，**不出 verdict、不改正文**；
+   - `audit-reviewer`：单节窄口径、**禁读 `gen/` 评分脚本与 `_repair/`**，只判不改，真正做到独立盲审。
+2. **显式上游契约与生产流水线消费（A7）**
+   - 派工前强制检查 `_argument/<section>.json` 与 `_pipeline/<section>.json`（`pipeline_consumer.py status` 要求 `ready_for_writing=true` 且 `verification.verdict=PASS`）；
+   - `chapter-writer` 严格按 `report_content_contract`（`objective` / `required_questions` / `claim_refs` / `standard_refs` / `calculation_refs` / `acceptance`）落点，不自行补算或改写 refs。
+3. **完备的工具链、版本追踪与人工改稿保护**
+   - `shape_package` MCP 覆盖取数、交稿、留白、冲突、影响面（`affected`）与 `propose_patch`（严禁直接覆盖 `human-owned` 段）；
+   - `report-runtime` 提供 `report_status`、`report_diff`、`report_checkpoint`、`report_build`，确保检查与审核绑定到具体 commit HEAD。
+4. **结构化自修与止损机制**
+   - 引入《错误模式库》（19 条现象→信号→自修动作），设定 3 轮 ReAct 上限与“同一信号连续 2 轮无改善即停手写缺口”的防死循环规则。
+
+---
+
+## 3. 发现的 4 个核心风险与具体 Bug
+
+### 问题 1（P0 Bug）：`agents/lead.md` 存在明显的“角色边界串台”
+- **位置**：`agents/lead.md` 顶部声明主理人 **“不写正文、不判 PASS/FAIL、不替代 audit”**；但在下半部分 `<!-- workdsh:boundaries -->` 中却混入了 `chapter-writer` 的任务目标、可写权限与 ReAct 循环：
+  - 写着 `**可写**：可研项目/<项目>/teams/write/*.md、_selfcheck/、_repair/`；
+  - 写着 `submit_draft`、`每节最多 3 轮 ReAct 改正文`、`收到 FAIL 后改正文`。
+- **影响**：主理人 Agent 读到自相矛盾的权限指令，极易越权下场写正文，破坏整个团队的职责隔离。
+
+### 问题 2（P0 适配风险）：10 阶段 + 20+ 工具/脚本，对 DeepSeek Flash 过重
+- 单章闭环需要流转 **10 个串行阶段**，涉及 `shape_package` MCP（12+ 工具）、`report-runtime`（6 工具）、6 个 Python 机检/流水线脚本及多份长篇规则文档（仅 `lead.md` + `chapter-writer.md` 就超过 12 KB，还不算外部 Skill 与错误模式库）。
+- **影响**：该复杂度适合 Claude Opus/Sonnet 等超强推理模型；若主力模型为 **DeepSeek Flash**，极易在多跳流转中出现**指令遗忘、跳过前置门禁、参数填错或单章返工率高**的问题。
+
+### 问题 3（P1 架构风险）：大量硬门禁停留在“Prompt 叮嘱”而非“运行时硬拦截”
+- 诸如“未跑 `pipeline_consumer.py status` 不得开写”、“未过 `argument_check.py` 不得 `submit_draft`”、“`body_stale=1` 不得报完工”目前主要写在 Markdown 中靠模型自觉执行。
+- **影响**：轻量模型在长上下文下必然会出现偶发跳过；应把确定性门禁下沉到工具服务端或 Hook 中强制执行。
+
+### 问题 4（P1 质量风险）：机检正则误报偏高 + 新标准 JSONL 包尚未打通
+- `agents/qa-selfcheck.md` 明文标注：`机检有已知误报（pid 尾数、子串碰撞、汉字/阿拉伯数字），逐条确认后写“已确认/误报理由”`。
+- **影响**：高频误报既消耗 Token，也会诱发模型习惯性编造“误报理由”绕过检查；同时当前标准核对仍依赖 `基准/标准原文/` 静态文件，尚未接入新抽取的 `STANDARD_JSONL_RUNTIME_V1` 标准图谱包。
+
+---
+
+## 4. 可执行瘦身与升级方案（保留资产，向方案 C 演进）
+
+**核心原则：绝不推倒重来**，完整保留 `workdsh-expert`、`writing-core`、`shape_package` 与 `report-runtime` 底座，按以下 4 步定向改造即可平滑适配 **DeepSeek Flash**：
+
+### 第 1 步：立刻修复 `agents/lead.md` 边界串台（Day 1）
+- 删除 `agents/lead.md` 中 `<!-- workdsh:boundaries -->` 下的 `chapter-writer` 任务完成定义、可写正文路径（`teams/write/*.md`）及 3 轮改稿 ReAct 段落；
+- 仅保留主理人专属权限：派工调度、维护 `argument-brief`、触发 `report_checkpoint` / `report_build`、处理升级的 blocker 与收尾。
+
+### 第 2 步：把 `wf-chapter` 从 10 阶段压缩为 4 阶段 + 硬门禁下沉（Week 1）
+
+| 原 10 阶段 | 压缩后 4 阶段 | 改造做法 |
+| :--- | :--- | :--- |
+| `pipeline_gate` + `write` + `argument_revision` | **1. `write`（含内置门禁）** | 将 `pipeline_consumer status` 设为开写前自动脚本，将 `argument_check.py` 内嵌进 `submit_draft` 服务端硬拦截（不通过直接拒绝提交并返回三段式报错） |
+| `selfcheck` + `precheck` + `readiness_evidence` | **2. `gate_check`（单条确定性脚本）** | 合并 3 个脚本为 1 条 `harness_gate.py`，由 PostToolUse Hook 自动执行，**不再让 Flash 分 3 步来回传话** |
+| `pipeline_audit_context` + `audit` | **3. `audit`（强模型盲审）** | 仅此阶段路由强推理模型（如 DeepSeek Reasoner），由脚本自动喂入 `audit-context` |
+| `repair` + `recheck` | **4. `repair_and_recheck`** | 仅当 `audit` 为 FAIL 时触发，Flash 定向修补后重跑 `harness_gate.py` 与 `audit` |
+
+### 第 3 步：双模型分级路由（Week 1–2）
+- **`lead` / `chapter-writer` / `qa-selfcheck`（90% 流量）**：使用 **DeepSeek Flash**，配合单章 ≤32K 上下文装配与范例驱动，压低延迟与成本；
+- **`audit-reviewer` 与第 3 轮自愈失败升级（10% 关键流量）**：路由至 **DeepSeek Reasoner** 或更强模型，守住最终合规底线。
+
+### 第 4 步：打通 JSONL 标准包与根治机检误报（Week 2）
+- **无缝接入新标准库**：用 `std_export.py` 将 `GB 50099-2011` 等 `STANDARD_JSONL_RUNTIME_V1` 包导出为一节一文件的 Markdown 树，直接放入 `基准/标准原文/`（自带条文说明、整表原文与 PDF 页码），现有 `chapter-writer` 与 `audit-reviewer` **零改造即可消费**；
+- **消除机检正则误报**：逐步引入**引文逐字摘录比对（V1）**与**模板变量数字污点追踪（V2）**替代脆弱的汉字/阿拉伯数字子串碰撞检查，把 `qa-selfcheck` 的误报率压到 5% 以下。
