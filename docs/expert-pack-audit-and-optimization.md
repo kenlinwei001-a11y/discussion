@@ -64,21 +64,19 @@ pipeline_gate (chapter-writer)
 
 ---
 
-## 2. 对标“强编排模式”的 4 大核心优势
+## 2. 对标“强编排模式”的核心优势
 
 1. **严格的 4 角色权限与身份隔离**
-   - `lead`：负责按 `skills/index.yaml` 路由唯一章节 Skill、写论证计划与收尾，**不写正文、不判 PASS/FAIL**；
-   - `chapter-writer`：一次只加载一个章节 Skill，只写指定节，**不自审自判、不改他人正文**；
-   - `qa-selfcheck`：只跑机检出 `findings` 与 `_readiness/<section>.json` 证据，**不出 verdict、不改正文**；
-   - `audit-reviewer`：单节窄口径、**禁读 `gen/` 评分脚本与 `_repair/`**，只判不改，真正做到独立盲审。
-2. **显式上游契约与生产流水线消费（A7）**
-   - 派工前强制检查 `_argument/<section>.json` 与 `_pipeline/<section>.json`（`pipeline_consumer.py status` 要求 `ready_for_writing=true` 且 `verification.verdict=PASS`）；
-   - `chapter-writer` 严格按 `report_content_contract`（`objective` / `required_questions` / `claim_refs` / `standard_refs` / `calculation_refs` / `acceptance`）落点，不自行补算或改写 refs。
-3. **完备的工具链、版本追踪与人工改稿保护**
-   - `shape_package` MCP 覆盖取数、交稿、留白、冲突、影响面（`affected`）与 `propose_patch`（严禁直接覆盖 `human-owned` 段）；
-   - `report-runtime` 提供 `report_status`、`report_diff`、`report_checkpoint`、`report_build`，确保检查与审核绑定到具体 commit HEAD。
-4. **结构化自修与止损机制**
-   - 引入《错误模式库》（19 条现象→信号→自修动作），设定 3 轮 ReAct 上限与“同一信号连续 2 轮无改善即停手写缺口”的防死循环规则。
+   - `lead.md`（主理人）：调度、论证计划、收尾，**不写正文、不判 PASS/FAIL**；
+   - `chapter-writer.md`（通用写手）：按 `skills/index.yaml` 确定性路由唯一章节 Skill，一次只写指定节，**不自审自判、不改他人正文**；
+   - `qa-selfcheck.md`（质检员）：只跑机检出 `findings` 与 `_readiness` 证据，**不出 verdict、不改正文**；
+   - `audit-reviewer.md`（独立审核员）：单节窄口径、**禁读 `gen/` 评分脚本和 `_repair/`**，只判不改、独立写 `evaluations`。
+2. **显式的 10 阶段确定性工作流（`team.md`）**
+   - `wf-chapter` 完整定义了 `pipeline_gate → write → argument_revision → selfcheck → precheck → readiness_evidence → pipeline_audit_context → audit → repair → recheck`，每一步都有明确的 `worker` 和 `dependsOn` 依赖边。
+3. **上游契约 + 机检体系 + 人工修改保护全齐**
+   - 有上游消费契约 `_pipeline/<section>.json`（`report_content_contract`：`objective` / `required_questions` / `claim_refs` / `standard_refs` / `calculation_refs` / `acceptance`）与 `_argument/<section>.json`（无论证计划不派工）；
+   - 有 `shape_package` MCP（`get_section_pack`、`submit_draft`、`get_conflicts`、`affected`、`can_deliver`、`propose_patch` 保护 `human-owned` 段）；
+   - 有 `report-runtime` 版本追踪（`report_status` / `report_diff` / `report_checkpoint` / `report_build`）和《错误模式库》（19 条自修模式）+ 3 轮止损机制（同一信号连续 2 轮无改善即停手写缺口）。
 
 ---
 
