@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>可研智写 · Writing Harness 工作台（Legora 风格原型）</title>
+<style>
+  :root {
+    /* Legora-inspired Nordic Minimalist Palette */
+    --bg-app: #FFFFFF;
+    --bg-sidebar: #F7F6F3;
+    --bg-panel: #FAF9F6;
+    --bg-hover: #EFECE6;
+    --bg-active: #E8E4DC;
+    --border: #E5E3DC;
+    --border-strong: #CFCBC0;
+    --ink-primary: #161614;
+    --ink-secondary: #5B5952;
+    --ink-muted: #8C8980;
+    --accent-dark: #1A1A18;
+    --chip-bg: #EEF2F7;
+    --chip-border: #C7D4E5;
+    --chip-ink: #1D4173;
+    --cite-bg: #F3F2EE;
+    --cite-border: #D5D2C8;
+    --cite-ink: #3B3A35;
+    --ok-bg: #ECF7F0;
+    --ok-border: #B7E1C6;
+    --ok-ink: #166534;
+    --warn-bg: #FEF7EC;
+    --warn-border: #F5D5A3;
+    --warn-ink: #9A5510;
+    --err-bg: #FEF2F2;
+    --err-border: #F5C2C2;
+    --err-ink: #991B1B;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+    --font-serif: "Songti SC", "Noto Serif SC", "Georgia", serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg-app); color: var(--ink-primary); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+
+  /* 3-Pane Shell */
+  .app-shell { display: grid; grid-template-columns: 244px 1fr 368px; height: 100vh; overflow: hidden; }
+
+  /* ==================== LEFT SIDEBAR ==================== */
+  .sidebar { background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  .brand-header { padding: 16px 16px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .brand-logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14.5px; letter-spacing: 0.2px; }
+  .brand-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent-dark); color: #FFF; display: grid; place-items: center; font-family: var(--font-serif); font-size: 13px; }
+  .model-pill { font-size: 10.5px; padding: 2px 7px; border-radius: 99px; background: #EAE7DF; color: var(--ink-secondary); font-weight: 600; }
+
+  .project-box { margin: 12px 12px 8px; padding: 10px 11px; background: #FFF; border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .project-title { font-size: 12.5px; font-weight: 600; color: var(--ink-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .project-meta { font-size: 11px; color: var(--ink-muted); margin-top: 2px; display: flex; justify-content: space-between; }
+
+  .nav-section { padding: 8px 10px 4px; }
+  .nav-label { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 8px 6px; }
+  .nav-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: var(--radius-sm); cursor: pointer; color: var(--ink-secondary); font-size: 13px; transition: background 0.12s; margin-bottom: 2px; }
+  .nav-item:hover { background: var(--bg-hover); color: var(--ink-primary); }
+  .nav-item.active { background: var(--bg-active); color: var(--ink-primary); font-weight: 600; }
+  .nav-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .nav-badge { font-size: 10.5px; padding: 1px 6px; border-radius: 99px; background: #E5E2D9; color: var(--ink-secondary); font-weight: 600; }
+  .nav-badge.warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-border); }
+
+  .chapter-scroll { flex: 1; overflow-y: auto; padding: 4px 10px 12px; }
+  .chapter-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 1px; }
+  .chapter-item:hover { background: var(--bg-hover); }
+  .chapter-item.active { background: #FFF; border: 1px solid var(--border); color: var(--ink-primary); font-weight: 600; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot.full { background: #16A34A; }
+  .dot.core { background: #D97706; }
+  .dot.skel { background: #A8A29E; }
+
+  .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .btn { border: 1px solid var(--border-strong); background: #FFF; color: var(--ink-primary); padding: 7px 11px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.12s; }
+  .btn:hover { background: var(--bg-hover); }
+  .btn-dark { background: var(--accent-dark); color: #FFF; border-color: var(--accent-dark); }
+  .btn-dark:hover { background: #2E2E2B; }
+  .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+  .btn-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
+  .btn-ok:hover { background: #DCF2E4; }
+
+  /* ==================== CENTER CANVAS ==================== */
+  .main-canvas { display: flex; flex-direction: column; overflow: hidden; background: var(--bg-app); }
+  .topbar { height: 52px; border-bottom: 1px solid var(--border); padding: 0 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-secondary); }
+  .breadcrumb strong { color: var(--ink-primary); font-weight: 600; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+  .segmented { display: inline-flex; background: var(--bg-sidebar); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 2px; }
+  .seg-btn { border: none; background: transparent; padding: 4px 10px; font-size: 11.5px; color: var(--ink-secondary); border-radius: 4px; cursor: pointer; font-weight: 500; }
+  .seg-btn.active { background: #FFF; color: var(--ink-primary); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+  .view-container { flex: 1; overflow-y: auto; padding: 28px 44px 64px; display: none; }
+  .view-container.active { display: block; }
+
+  /* Editor Typography & Blocks */
+  .doc-sheet { max-width: 780px; margin: 0 auto; }
+  .doc-kicker { font-size: 11.5px; color: var(--ink-muted); letter-spacing: 0.4px; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+  .doc-h1 { font-family: var(--font-serif); font-size: 26px; font-weight: 700; color: var(--ink-primary); margin-bottom: 20px; letter-spacing: 0.3px; }
+  .doc-h2 { font-size: 15.5px; font-weight: 700; color: var(--ink-primary); margin: 22px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+
+  .block { position: relative; padding: 10px 14px; border-radius: var(--radius-md); margin-bottom: 12px; border: 1px solid transparent; transition: all 0.15s; }
+  .block:hover { border-color: var(--border); background: #FCFBF9; }
+  .block-tag { position: absolute; right: 10px; top: 8px; font-size: 10px; color: var(--ink-muted); font-family: var(--font-mono); opacity: 0; transition: opacity 0.15s; }
+  .block:hover .block-tag { opacity: 1; }
+  .block p { font-size: 14.5px; line-height: 1.85; color: #222220; }
+
+  /* Human-Owned Locked Block */
+  .block.human-locked { background: #FAF9F5; border: 1px solid var(--border); border-left: 3px solid var(--accent-dark); }
+  .lock-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-secondary); background: #EFECE5; padding: 1px 7px; border-radius: 4px; margin-bottom: 6px; font-weight: 600; }
+
+  /* Inline SlotChip */
+  .slot-chip { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; margin: 0 2px; border-radius: 5px; background: var(--chip-bg); border: 1px solid var(--chip-border); color: var(--chip-ink); font-weight: 600; font-size: 13.5px; cursor: pointer; transition: all 0.15s; }
+  .slot-chip:hover { background: #DDE7F5; }
+  .slot-chip.updated { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+
+  /* Inline CitationPill */
+  .cite-pill { display: inline-flex; align-items: center; padding: 0 6px; margin: 0 2px; border-radius: 4px; background: var(--cite-bg); border: 1px solid var(--cite-border); color: var(--cite-ink); font-size: 11.5px; font-family: var(--font-mono); cursor: pointer; vertical-align: 1px; }
+  .cite-pill:hover { background: #E7E4DC; border-color: #B9B4A6; }
+
+  /* BlankBlock (Missing Data Card) */
+  .blank-card { background: var(--warn-bg); border: 1.5px dashed var(--warn-border); border-radius: var(--radius-md); padding: 14px 16px; margin: 14px 0; }
+  .blank-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .blank-title { font-weight: 700; font-size: 13px; color: var(--warn-ink); display: flex; align-items: center; gap: 6px; }
+  .blank-desc { font-size: 12.5px; color: #7C4A15; margin-bottom: 10px; }
+  .blank-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .blank-input { border: 1px solid var(--warn-border); background: #FFF; padding: 5px 9px; border-radius: var(--radius-sm); font-size: 12.5px; width: 120px; }
+
+  /* PatchSuggestion Card (Inline Diff) */
+  .patch-card { background: #FFF; border: 1.5px solid #161614; border-radius: var(--radius-md); padding: 14px 16px; margin: 16px 0; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .patch-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .patch-title { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .diff-del { background: var(--err-bg); color: var(--err-ink); text-decoration: line-through; padding: 2px 5px; border-radius: 3px; font-size: 13.5px; display: block; margin-bottom: 6px; }
+  .diff-add { background: var(--ok-bg); color: var(--ok-ink); padding: 4px 7px; border-radius: 4px; font-size: 13.5px; display: block; line-height: 1.7; }
+  .patch-foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; }
+
+  /* Auto Table */
+  .data-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.5px; border: 1px solid var(--border); }
+  .data-table th { background: var(--bg-sidebar); text-align: left; padding: 8px 11px; font-weight: 600; color: var(--ink-secondary); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+  .data-table td { padding: 8px 11px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: top; }
+  .data-table tr:hover td { background: #FCFBF8; }
+
+  /* Tabular Review (Legora Signature Grid) */
+  .grid-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .tabular-cell { cursor: pointer; transition: background 0.12s; }
+  .tabular-cell:hover { background: #F0EFEA !important; }
+  .cell-val { font-weight: 600; color: var(--ink-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .cell-src { font-size: 11px; color: var(--ink-muted); margin-top: 3px; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid var(--ok-border); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-border); }
+  .pill.err { background: var(--err-bg); color: var(--err-ink); border: 1px solid var(--err-border); }
+  .pill.neutral { background: #EFECE6; color: var(--ink-secondary); }
+
+  /* Standards & Workflow Cards */
+  .search-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+  .search-bar input { flex: 1; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; }
+  .std-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 10px; background: #FFF; cursor: pointer; }
+  .std-card:hover { border-color: var(--ink-primary); }
+  .wave-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .wave-col { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; background: var(--bg-panel); }
+
+  /* ==================== RIGHT PANEL ==================== */
+  .right-panel { background: var(--bg-panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  .panel-tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 12px; background: #F5F4F0; }
+  .panel-tab { padding: 13px 12px 11px; font-size: 12.5px; font-weight: 600; color: var(--ink-muted); cursor: pointer; border-bottom: 2px solid transparent; }
+  .panel-tab.active { color: var(--ink-primary); border-bottom-color: var(--ink-primary); }
+
+  .panel-body { flex: 1; overflow-y: auto; padding: 16px; display: none; }
+  .panel-body.active { display: flex; flex-direction: column; gap: 12px; }
+
+  /* Assistant Chat */
+  .source-toggles { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .toggle-chip { font-size: 11px; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border-strong); background: #FFF; color: var(--ink-secondary); cursor: pointer; }
+  .toggle-chip.on { background: var(--accent-dark); color: #FFF; border-color: var(--accent-dark); }
+  .msg { padding: 10px 12px; border-radius: var(--radius-md); font-size: 12.5px; line-height: 1.6; }
+  .msg.ai { background: #FFF; border: 1px solid var(--border); }
+  .msg.user { background: #EAE7DF; color: var(--ink-primary); align-self: flex-end; max-width: 90%; }
+  .chat-composer { border-top: 1px solid var(--border); padding: 12px; background: #FFF; }
+  .chat-composer textarea { width: 100%; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 8px 10px; font-family: inherit; font-size: 12.5px; resize: none; height: 64px; }
+  .composer-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+
+  /* Inspector & Audit Cards */
+  .info-card { background: #FFF; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; }
+  .info-card h4 { font-size: 12.5px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+  .quote-box { background: var(--bg-sidebar); border-left: 2.5px solid var(--ink-primary); padding: 8px 10px; font-size: 12px; color: var(--ink-primary); margin: 8px 0; line-height: 1.65; }
+  .gate-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F0EEE8; font-size: 12px; }
+  .gate-row:last-child { border-bottom: none; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent-dark); color: #FFF; padding: 9px 16px; border-radius: 8px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ==================== LEFT SIDEBAR ==================== -->
+  <aside class="sidebar">
+    <div class="brand-header">
+      <div class="brand-logo">
+        <div class="brand-mark">研</div>
+        <span>Harness OS</span>
+      </div>
+      <span class="model-pill">Flash + R1</span>
+    </div>
+
+    <div class="project-box">
+      <div class="project-title">XX市第一实验中学新建工程</div>
+      <div class="project-meta">
+        <span>行业包：edu-school</span>
+        <span id="sidebar-scale">36班 · 2.8万m²</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">工作台视图</div>
+      <div class="nav-item active" onclick="switchView('editor', this)">
+        <span class="nav-left">📄 富媒体共编工作台</span>
+        <span class="nav-badge warn" id="nav-blank-count">1 留白</span>
+      </div>
+      <div class="nav-item" onclick="switchView('tabular', this)">
+        <span class="nav-left">⊞ 项目事实矩阵</span>
+        <span class="nav-badge">6 槽位</span>
+      </div>
+      <div class="nav-item" onclick="switchView('standards', this)">
+        <span class="nav-left">§ 50+ 技术标准库</span>
+        <span class="nav-badge">41/47</span>
+      </div>
+      <div class="nav-item" onclick="switchView('workflows', this)">
+        <span class="nav-left">↻ 三波次与 Diff-Audit</span>
+        <span class="nav-badge">3 Wave</span>
+      </div>
+    </div>
+
+    <div class="nav-label" style="padding: 8px 18px 4px;">304 大纲章节（渐进生长）</div>
+    <div class="chapter-scroll">
+      <div class="chapter-item" onclick="toast('已切换：第一章 概述（Wave 3 待收口）')"><span>1. 概述</span><span class="dot skel" title="骨架"></span></div>
+      <div class="chapter-item" onclick="toast('已切换：第二章 建设背景与必要性（完整版）')"><span>2. 建设背景与必要性</span><span class="dot full" title="完整版"></span></div>
+      <div class="chapter-item" onclick="toast('已切换：第三章 需求分析与产出方案（完整版）')"><span>3. 需求分析与产出方案</span><span class="dot full"></span></div>
+      <div class="chapter-item" onclick="toast('已切换：第四章 选址与要素保障（核心版）')"><span>4. 选址与要素保障</span><span class="dot core"></span></div>
+      <div class="chapter-item active" onclick="switchView('editor', document.querySelectorAll('.nav-item')[0])"><span>5. 建设方案 · 5.2 教学用房</span><span class="dot core"></span></div>
+      <div class="chapter-item" onclick="toast('已切换：第六章 运营方案（核心版）')"><span>6. 运营方案</span><span class="dot core"></span></div>
+      <div class="chapter-item" onclick="toast('已切换：第七章 投融资与财务方案（核心版）')"><span>7. 投融资与财务方案</span><span class="dot core"></span></div>
+      <div class="chapter-item" onclick="toast('已切换：第八章 影响效果分析（骨架）')"><span>8. 影响效果分析</span><span class="dot skel"></span></div>
+      <div class="chapter-item" onclick="toast('已切换：第九章 风险管控方案（骨架）')"><span>9. 风险管控方案</span><span class="dot skel"></span></div>
+      <div class="chapter-item" onclick="toast('已切换：第十章 研究结论及建议（Wave 3）')"><span>10. 研究结论及建议</span><span class="dot skel"></span></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-dark" onclick="toast('已编译导出：XX市第一实验中学可研报告_v2.docx + 待核PDF清单')">导出报批 Word (.docx)</button>
+      <button class="btn" onclick="toast('已生成《客户补充提资单》：含 1 项高优缺失资料（教学楼层数）')">生成客户提资单</button>
+    </div>
+  </aside>
+
+  <!-- ==================== CENTER CANVAS ==================== -->
+  <main class="main-canvas">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>第五章 建设方案</span>
+        <span>/</span>
+        <strong id="topbar-title">5.2 教学及实验用房建设方案</strong>
+        <span class="pill ok" id="topbar-gate">硬门禁 V1–V7 通过</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="segmented" title="章节 3 态渐进生长模式">
+          <button class="seg-btn" onclick="setMaturity('skeleton', this)">骨架</button>
+          <button class="seg-btn active" onclick="setMaturity('core', this)">核心版</button>
+          <button class="seg-btn" onclick="setMaturity('full', this)">完整扩写</button>
+        </div>
+        <button class="btn btn-sm btn-dark" onclick="simulateGlobalChange()">⚡ 模拟变更：48班 / 6层</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: RICH-MEDIA CO-EDITING EDITOR -->
+    <section id="view-editor" class="view-container active">
+      <div class="doc-sheet">
+        <div class="doc-kicker">
+          <span>Wave 1 · 核心版（有据先写，缺料硬留白）</span>
+          <span>·</span>
+          <span>L1 热标准已预装（4条）</span>
+          <span>·</span>
+          <span>Commit: #c8a2f1</span>
+        </div>
+        <h1 class="doc-h1">5.2 教学及实验用房建设方案</h1>
+
+        <!-- Block 1: Dynamic SlotChips + Citations -->
+        <div class="block" contenteditable="true">
+          <span class="block-tag">blk_0502_01 · ai</span>
+          <p>
+            本项目规划办学规模为
+            <span class="slot-chip" contenteditable="false" onclick="inspectSlot('class_count')" id="chip-class">36 班</span>
+            完全中学（在校生
+            <span class="slot-chip" contenteditable="false" onclick="inspectSlot('total_students')" id="chip-students">1,800 人</span>），
+            规划地上计容建筑面积
+            <span class="slot-chip" contenteditable="false" onclick="inspectSlot('above_ground_area')" id="chip-area">28,000 m²</span>，
+            折合生均地上建筑面积为
+            <span class="slot-chip" contenteditable="false" onclick="inspectSlot('area_per_student')" id="chip-per-student">15.56 m²/人</span>。
+            依据规范要求，中小学校规划设计宜以可比容积率评价土地利用效率
+            <span class="cite-pill" contenteditable="false" onclick="inspectCite('4.2.3')">GB50099-2011 §4.2.3</span>，
+            扣除 200m 环形跑道用地后本项目可比容积率为
+            <span class="slot-chip" contenteditable="false" onclick="inspectSlot('comparable_far')" id="chip-far">1.07</span>。
+          </p>
+        </div>
+
+        <!-- Block 2: Human-Owned Locked Block -->
+        <div class="block human-locked" contenteditable="true">
+          <span class="block-tag">blk_0502_02 · human-owned</span>
+          <div class="lock-badge">🔒 人工已锁定 · 王总工润色（AI 仅可提议补丁，严禁覆盖）</div>
+          <p>
+            结合场地南低北高的自然坡度，教学区采用庭院式半围合布局，普通教室全部南向布置以保证冬季日照，实验楼独立设于基地北侧下风向，兼顾声学隔离与化学排风安全。
+          </p>
+        </div>
+
+        <!-- Block 3: BlankBlock (Missing Fact Card) -->
+        <div class="blank-card" id="blank-floors">
+          <div class="blank-head">
+            <div class="blank-title">⚠ 资料留白（暂不扩写）· 缺失字段：教学楼层数 (teaching_building_floors)</div>
+            <span class="pill warn">合规六态：资料不足</span>
+          </div>
+          <div class="blank-desc">
+            影响规范：<strong>GB 50099-2011 第 4.3.2 条</strong>（各类中学的主要教学用房不应设在五层以上）。因客户尚未提供方案平面图，本处按红线硬留白，已自动写入《客户补充提资单》。
+          </div>
+          <div class="blank-actions">
+            <input type="number" id="input-floors" class="blank-input" placeholder="输入层数如 5" min="1" max="12" />
+            <button class="btn btn-sm btn-dark" onclick="fillBlankFloors()">填写并解锁扩写</button>
+            <button class="btn btn-sm" onclick="inspectCite('4.3.2')">查看 4.3.2 原文与条文说明</button>
+          </div>
+        </div>
+
+        <!-- Dynamic PatchSuggestion Container (Revealed on Global Change or Blank Fill) -->
+        <div id="patch-container" style="display:none;">
+          <div class="patch-card">
+            <div class="patch-head">
+              <div class="patch-title">
+                <span>↻ Diff-Audit 联动建议卡</span>
+                <span class="pill err" id="patch-verdict-pill">强模型盲重推：4.3.2 不符合 / 冲突</span>
+              </div>
+              <span style="font-size:11px;color:var(--ink-muted);">blk_0502_03 · DeepSeek Flash 生成 + Reasoner 复核</span>
+            </div>
+            <span class="diff-del">旧内容：因教学楼层数尚未确定，GB 50099-2011 第 4.3.2 条暂判定为【资料不足】。</span>
+            <span class="diff-add" id="patch-new-text">
+              新建议：项目拟建教学楼 <strong>6 层</strong>，超出《中小学校设计规范》“各类中学的主要教学用房不应设在五层以上”的规定 [GB50099-2011 §4.3.2, PDF p.17]，合规判定为<strong>【不符合】</strong>（已登记冲突台账）。建议：① 调整主要教学用房不超过 5 层；或 ② 第 6 层仅布置行政办公/辅助用房并补充平面功能图。
+            </span>
+            <div class="patch-foot">
+              <span style="font-size:11.5px;color:var(--ink-secondary);">已自动联动：第3章规模、第7章投资（建安费同步重算）、第9章风险</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-sm" onclick="dismissPatch()">拒绝</button>
+                <button class="btn btn-sm btn-ok" onclick="acceptPatch()">✓ 接受联动建议</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Block 4: Lab Standard Clause -->
+        <div class="block" contenteditable="true">
+          <span class="block-tag">blk_0502_04 · ai</span>
+          <p>
+            综合实验室内沿侧墙及后墙设置固定实验桌并配置给排水、通风、电源及网络接口，实验室中部预留
+            <span class="cite-pill" contenteditable="false" onclick="inspectCite('5.3.25')">GB50099-2011 §5.3.25 · 100m²开敞空间</span>
+            以适应多学科实验教学模式变换；实验桌尺寸及净距按表 5.3.2 执行
+            <span class="cite-pill" contenteditable="false" onclick="inspectCite('5.3.2')">GB50099-2011 §5.3.2</span>。
+          </p>
+        </div>
+
+        <!-- Auto-computed Table -->
+        <div class="doc-h2">
+          <span>附表 5.2-1 主要建设规模与经济技术指标（calc 自动生成）</span>
+          <span class="pill neutral">0.1s 确定性联动</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>指标名称</th>
+              <th>当前数值</th>
+              <th>单位</th>
+              <th>来源 / 公式口径</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>办学规模</td>
+              <td id="tbl-class"><strong>36</strong></td>
+              <td>班</td>
+              <td>项目需求书.pdf P2</td>
+              <td><span class="pill ok">已确认</span></td>
+            </tr>
+            <tr>
+              <td>在校学生总数</td>
+              <td id="tbl-students"><strong>1,800</strong></td>
+              <td>人</td>
+              <td>calc: class_count × 50</td>
+              <td><span class="pill ok">自动派生</span></td>
+            </tr>
+            <tr>
+              <td>生均地上建筑面积</td>
+              <td id="tbl-per-student"><strong>15.56</strong></td>
+              <td>m²/人</td>
+              <td>calc: above_ground_area / total_students</td>
+              <td><span class="pill ok">自动派生</span></td>
+            </tr>
+            <tr>
+              <td>建安工程估算费用</td>
+              <td id="tbl-cost"><strong>15,400</strong></td>
+              <td>万元</td>
+              <td>calc: 28000 × 5500 元/m²</td>
+              <td><span class="pill ok">自动派生</span></td>
+            </tr>
+            <tr>
+              <td>教学楼层数</td>
+              <td id="tbl-floors"><strong style="color:var(--warn-ink);">缺失</strong></td>
+              <td>层</td>
+              <td>待补：方案平面图（影响 §4.3.2）</td>
+              <td id="tbl-floors-status"><span class="pill warn">资料不足</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TABULAR REVIEW (1:1 LEGORA MATRIX) -->
+    <section id="view-tabular" class="view-container">
+      <div class="grid-header">
+        <div>
+          <h2 style="font-size:18px;font-weight:700;">项目事实矩阵（Tabular Review · 唯一真相源）</h2>
+          <p style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">对应 <code>报告上下文.db (slots / blanks / v_conflicts)</code> · 点击任意单元格查看原件页码与溯源</p>
+        </div>
+        <button class="btn btn-sm btn-dark" onclick="toast('已锁定全部已确认事实，触发 calc 重算')">🔒 冻结已确认事实</button>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:170px;">来源文件 (inputs/)</th>
+            <th>办学规模</th>
+            <th>总用地面积</th>
+            <th>地上计容建面</th>
+            <th>教学楼层数</th>
+            <th>建安单方造价</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>项目需求书.pdf</strong><div class="cell-src">上传于 12-11 · 12页</div></td>
+            <td class="tabular-cell" onclick="inspectSlot('class_count')">
+              <div class="cell-val"><span id="grid-class">36 班 (50人/班)</span><span>🔒</span></div>
+              <div class="cell-src">P2 · “规划办学规模36个教学班”</div>
+            </td>
+            <td class="tabular-cell"><span style="color:var(--ink-muted);">— 未提及</span></td>
+            <td class="tabular-cell"><span style="color:var(--ink-muted);">— 未提及</span></td>
+            <td class="tabular-cell"><span class="pill warn">MISSING</span><div class="cell-src">已入提资单</div></td>
+            <td class="tabular-cell"><span style="color:var(--ink-muted);">— 未提及</span></td>
+          </tr>
+          <tr>
+            <td><strong>规划条件书.pdf</strong><div class="cell-src">上传于 12-11 · 3页</div></td>
+            <td class="tabular-cell"><span style="color:var(--ink-muted);">— 未提及</span></td>
+            <td class="tabular-cell" onclick="inspectSlot('site_area')">
+              <div class="cell-val"><span>32,000 m²</span><span>🔒</span></div>
+              <div class="cell-src">P1 · “总用地面积3.2万平方米”</div>
+            </td>
+            <td class="tabular-cell" onclick="inspectSlot('above_ground_area')">
+              <div class="cell-val"><span>≤ 28,000 m²</span><span>🔒</span></div>
+              <div class="cell-src">P1 · 规划红线上限</div>
+            </td>
+            <td class="tabular-cell"><span style="color:var(--ink-muted);">限高 24m (未定层数)</span></td>
+            <td class="tabular-cell"><span style="color:var(--ink-muted);">— 未提及</span></td>
+          </tr>
+          <tr>
+            <td><strong>投资估算说明.pdf</strong><div class="cell-src">上传于 12-11 · 8页</div></td>
+            <td class="tabular-cell"><span style="color:var(--ink-muted);">— 同需求书</span></td>
+            <td class="tabular-cell"><span style="color:var(--ink-muted);">— 未提及</span></td>
+            <td class="tabular-cell"><span style="color:var(--ink-muted);">— 同规划条件</span></td>
+            <td class="tabular-cell"><span style="color:var(--ink-muted);">— 未提及</span></td>
+            <td class="tabular-cell" onclick="inspectSlot('unit_cost')">
+              <div class="cell-val"><span>5,500 元/m²</span><span>🔒</span></div>
+              <div class="cell-src">P4 · 建安单方造价</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- VIEW 3: 50+ TECHNICAL STANDARDS -->
+    <section id="view-standards" class="view-container">
+      <div class="grid-header">
+        <div>
+          <h2 style="font-size:18px;font-weight:700;">50+ 技术标准双层检索台（L1 热引用 + L2 20ms 混合索引）</h2>
+          <p style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">优先级：全文强制 GB 55xxx &gt; 地方强标 &gt; 现行国标 · 本项目强条覆盖率 <strong>41 / 47</strong></p>
+        </div>
+        <span class="pill ok">索引延迟：18ms</span>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="std-search-input" placeholder="输入条号或术语，如：五层以上、可比容积率、开敞空间、实验桌..." oninput="filterStandards(this.value)" />
+        <button class="btn btn-dark" onclick="toast('已执行 std_query(specialty=建筑, top_k=3) · 耗时 18ms')">检索 std_query</button>
+      </div>
+      <div id="std-list">
+        <div class="std-card" data-kw="4.3.2 层数 五层 四层 教学用房" onclick="inspectCite('4.3.2')">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <strong>GB 50099-2011 · 第 4.3.2 条（教学用房层数限制）</strong>
+            <div><span class="pill ok">L1 热预装</span> <span class="pill neutral">PDF p.17</span></div>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-secondary);">各类小学的主要教学用房不应设在四层以上，各类中学的主要教学用房不应设在五层以上。</p>
+        </div>
+        <div class="std-card" data-kw="4.2.3 容积率 可比 土地利用" onclick="inspectCite('4.2.3')">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <strong>GB 50099-2011 · 第 4.2.3 条（学校可比容积率）</strong>
+            <div><span class="pill ok">L1 热预装</span> <span class="pill neutral">含公式 · PDF p.16</span></div>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-secondary);">中小学校的规划设计应提高土地利用率，宜以学校可比容积率判断并提高土地利用效率。</p>
+        </div>
+        <div class="std-card" data-kw="5.3.25 综合实验室 开敞空间 100m²" onclick="inspectCite('5.3.25')">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <strong>GB 50099-2011 · 第 5.3.25 条（综合实验室布置）</strong>
+            <div><span class="pill ok">L1 热预装</span> <span class="pill neutral">PDF p.26</span></div>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-secondary);">综合实验室内宜沿侧墙及后墙设置固定实验桌……实验室中部宜设 100m² 开敞空间。</p>
+        </div>
+        <div class="std-card" data-kw="5.3.2 实验桌 尺寸 表5.3.2 净距" onclick="inspectCite('5.3.2')">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <strong>GB 50099-2011 · 第 5.3.2 条（科学教室与实验室桌椅尺寸）</strong>
+            <div><span class="pill neutral">L2 混合检索</span> <span class="pill neutral">含整表 T-5.3.2 · PDF p.23</span></div>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-secondary);">实验桌平面尺寸应符合表 5.3.2 规定（双人单侧 1.20×0.60m、四人双侧 1.50×0.90m、岛式 1.80×1.25m）。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: 3-WAVE WORKFLOWS -->
+    <section id="view-workflows" class="view-container">
+      <div class="grid-header">
+        <div>
+          <h2 style="font-size:18px;font-weight:700;">三波次并行调度与 Diff-Audit 工作流</h2>
+          <p style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">确定性 Python 调度器（取代常驻主理人）· DeepSeek Flash (90%) + Reasoner (10%)</p>
+        </div>
+        <button class="btn btn-sm btn-dark" onclick="toast('已触发 wf-change-loop：增量重算 + Diff-Audit')">运行 Diff-Audit 闭环</button>
+      </div>
+      <div class="wave-grid">
+        <div class="wave-col">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>Wave 1 · 基础方案层</strong><span class="pill ok">运行中</span></div>
+          <p style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px;">第 2 / 3 / 4 / 5 章并行撰稿；细化工程量后自动回写 <code>slots</code> 并重跑 <code>calc</code>。</p>
+          <span class="pill neutral">模型：DeepSeek Flash</span>
+        </div>
+        <div class="wave-col">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>Wave 2 · 测算评估层</strong><span class="pill warn">待 Wave 1 锁数</span></div>
+          <p style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px;">第 6 / 7 / 8 / 9 章并行；强依赖 Wave 1 工程量、投资底座与风险点。</p>
+          <span class="pill neutral">模型：DeepSeek Flash</span>
+        </div>
+        <div class="wave-col">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>Wave 3 · 总纲收口层</strong><span class="pill neutral">排队中</span></div>
+          <p style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px;">第 1 章概述、第 10 章研究结论；汇总全篇指标、冲突与提资单。</p>
+          <span class="pill neutral">盲审：DeepSeek Reasoner</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== RIGHT CONTEXT & ASSISTANT PANEL ==================== -->
+  <aside class="right-panel">
+    <div class="panel-tabs">
+      <div class="panel-tab active" onclick="switchRightTab('assistant', this)">助手</div>
+      <div class="panel-tab" onclick="switchRightTab('inspector', this)" id="tab-inspector">溯源与原文</div>
+      <div class="panel-tab" onclick="switchRightTab('audit', this)" id="tab-audit">Diff-Audit</div>
+    </div>
+
+    <!-- TAB 1: ASSISTANT -->
+    <div id="rtab-assistant" class="panel-body active">
+      <div class="source-toggles">
+        <span class="toggle-chip on" onclick="this.classList.toggle('on')">50+ 标准库</span>
+        <span class="toggle-chip on" onclick="this.classList.toggle('on')">企业内库</span>
+        <span class="toggle-chip" onclick="this.classList.toggle('on')">官方公网</span>
+      </div>
+      <div id="chat-messages" style="display:flex;flex-direction:column;gap:10px;flex:1;">
+        <div class="msg ai">
+          已加载 <strong>5.2 教学及实验用房建设方案</strong>（核心版）。<br/><br/>
+          当前检测到 <strong>1 处资料留白</strong>（教学楼层数），已自动写入《客户提资单》。你可以直接点击左侧正文中的蓝色数据芯片或标准徽章查看溯源，或点击顶部 <strong>⚡ 模拟变更</strong> 体验全局联动。
+        </div>
+      </div>
+      <div class="chat-composer">
+        <textarea id="chat-input" placeholder="输入指令，支持 @规划条件书 或 @GB50099-2011 ..."></textarea>
+        <div class="composer-foot">
+          <span style="font-size:11px;color:var(--ink-muted);">上下文：18.4K / 28K tok</span>
+          <button class="btn btn-sm btn-dark" onclick="sendChat()">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SOURCE INSPECTOR -->
+    <div id="rtab-inspector" class="panel-body">
+      <div class="info-card" id="inspector-card">
+        <h4>
+          <span id="insp-title">点击正文中的芯片或引文徽章</span>
+          <span class="pill neutral" id="insp-badge">溯源面板</span>
+        </h4>
+        <div class="quote-box" id="insp-quote">
+          支持实时查看：
+          <br/>• 蓝色数据芯片 → 原始文件页码或 calc 计算公式
+          <br/>• 标准引文徽章 → sources.jsonl 逐字原文、条文说明与 PDF 页码
+        </div>
+        <div style="font-size:11.5px;color:var(--ink-muted);" id="insp-meta">唯一真相源：报告上下文.db / STANDARD_JSONL_RUNTIME_V1</div>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFF-AUDIT -->
+    <div id="rtab-audit" class="panel-body">
+      <div class="info-card">
+        <h4><span>submit_draft 硬拦截门禁（&lt;3s）</span><span class="pill ok" id="audit-gate-badge">7 / 7 PASS</span></h4>
+        <div class="gate-row"><span>V1 引文逐字摘录比对</span><span class="pill ok">通过</span></div>
+        <div class="gate-row"><span>V2 数值来源追踪 (slots)</span><span class="pill ok">通过</span></div>
+        <div class="gate-row"><span>V3 缺口双向诚实性</span><span class="pill ok">通过</span></div>
+        <div class="gate-row"><span>V4 四级权威度防串值</span><span class="pill ok">通过</span></div>
+        <div class="gate-row"><span>V5 跨章结论一致性</span><span class="pill ok">通过</span></div>
+        <div class="gate-row"><span>V6 强条覆盖率 (本章 4/4)</span><span class="pill ok">100%</span></div>
+        <div class="gate-row"><span>V7 人工锁定段保护</span><span class="pill ok">未覆盖</span></div>
+      </div>
+
+      <div class="info-card">
+        <h4><span>独立盲审 (DeepSeek Reasoner)</span><span class="pill neutral" id="blind-badge">待触发变更</span></h4>
+        <p style="font-size:12px;color:var(--ink-secondary);line-height:1.6;" id="blind-text">
+          盲审员与写手完全隔离（禁读修复日志），仅基于 <code>slots</code> 与条款原文独立重推强条结论。点击顶部 <strong>⚡ 模拟变更</strong> 查看冲突拦截效果。
+        </p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const CITES = {
+    '4.2.3': {
+      title: 'GB 50099-2011 · 第 4.2.3 条',
+      badge: 'PDF p.16 · 待核原件',
+      quote: '【正文】4.2.3 中小学校的规划设计应提高土地利用率，宜以学校可比容积率判断并提高土地利用效率。\n\n【公式】学校可比容积率 = 学校地上建筑面积总和 / 学校可比总用地（条文说明 p.75，扣除 200m 环形跑道等非比例用地）。',
+      meta: 'source_text_id: GB500992011-STX-BODY-4-2-3 · L1 热引用已预装'
+    },
+    '4.3.2': {
+      title: 'GB 50099-2011 · 第 4.3.2 条',
+      badge: 'PDF p.17 · 关键约束',
+      quote: '【正文】4.3.2 各类小学的主要教学用房不应设在四层以上，各类中学的主要教学用房不应设在五层以上。\n\n【条文说明 p.77】4层（小学生）和5层（中学生）是课间操后上楼的疲劳感转折点，且利于突发事件安全疏散。',
+      meta: 'source_text_id: GB500992011-STX-BODY-4-3-2 · 义务等级: SHOULD_NOT'
+    },
+    '5.3.25': {
+      title: 'GB 50099-2011 · 第 5.3.25 条',
+      badge: 'PDF p.26 · 实验室',
+      quote: '【正文】5.3.25 综合实验室内宜沿侧墙及后墙设置固定实验桌，其上装设给水排水、通风、热源、电源插座及网络接口等设施。实验室中部宜设 100m² 开敞空间。',
+      meta: 'source_text_id: GB500992011-STX-BODY-5-3-25 · 归一化比对通过'
+    },
+    '5.3.2': {
+      title: 'GB 50099-2011 · 第 5.3.2 条 + 表 5.3.2',
+      badge: 'PDF p.23 · 含整表',
+      quote: '【表 5.3.2 实验桌平面尺寸】\n• 双人单侧实验桌：1.20m × 0.60m\n• 四人双侧实验桌：1.50m × 0.90m\n• 岛式实验桌(6人)：1.80m × 1.25m\n• 教师演示桌：2.40m × 0.70m',
+      meta: 'source_text_id: GB500992011-STX-T-BODY-5.3.2 · 经 USES_TABLE 自动扩展'
+    }
+  };
+
+  const SLOTS = {
+    'class_count': { title: '槽位: class_count（办学规模）', badge: 'Tier 1 · 已锁定', quote: '当前值：36 班（每班 50 人）\n原文出处：inputs/项目需求书.pdf 第 2 页 — “规划办学规模36个教学班”', meta: '受影响派生项：total_students, area_per_student' },
+    'total_students': { title: '派生值: total_students（在校生数）', badge: 'calc 自动计算', quote: '公式：class_count × students_per_class\n当前结果：1,800 人（0.1s 确定性重算）', meta: '被引用位置：第1章、第3章、第5章、第7章' },
+    'above_ground_area': { title: '槽位: above_ground_area（地上建面）', badge: 'Tier 1 · 红线上限', quote: '当前值：28,000 m²\n原文出处：inputs/规划条件书.pdf 第 1 页 — “地上计容建筑面积不超过28000m²”', meta: '敏感性排名：Top 2（直接影响建安总投资）' },
+    'area_per_student': { title: '派生值: area_per_student（生均建面）', badge: 'calc 自动计算', quote: '公式：above_ground_area / total_students\n当前结果：15.56 m²/人', meta: '对比基准：建标 156-2016 完中指标' },
+    'comparable_far': { title: '派生值: comparable_far（可比容积率）', badge: 'GB 50099 公式', quote: '公式：地上建面 / (总用地 32,000 - 跑道 5,800)\n当前结果：1.07', meta: '公式来源：GB 50099-2011 第 4.2.3 条条文说明' },
+    'site_area': { title: '槽位: site_area（总用地面积）', badge: 'Tier 1 · 已锁定', quote: '当前值：32,000 m²\n原文出处：inputs/规划条件书.pdf 第 1 页 — “总用地面积3.2万平方米”', meta: '状态：CONFIRMED' },
+    'unit_cost': { title: '槽位: unit_construction_cost（单方造价）', badge: '敏感性 Top 1', quote: '当前值：5,500 元/m²（变动 ±10% 影响建安费 ±1,540 万元）\n原文出处：inputs/投资估算说明.pdf 第 4 页', meta: '建议总工优先核验此项' }
+  };
+
+  function switchView(viewId, el) {
+    document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + viewId).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+    const titles = {
+      editor: '5.2 教学及实验用房建设方案',
+      tabular: '项目事实矩阵（Tabular Review）',
+      standards: '50+ 技术标准双层检索台',
+      workflows: '三波次并行与 Diff-Audit 工作流'
+    };
+    document.getElementById('topbar-title').textContent = titles[viewId];
+  }
+
+  function switchRightTab(tabId, el) {
+    document.querySelectorAll('.panel-body').forEach(p => p.classList.remove('active'));
+    document.getElementById('rtab-' + tabId).classList.add('active');
+    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+
+  function inspectCite(code) {
+    const c = CITES[code];
+    if (!c) return;
+    document.getElementById('insp-title').textContent = c.title;
+    document.getElementById('insp-badge').textContent = c.badge;
+    document.getElementById('insp-quote').textContent = c.quote;
+    document.getElementById('insp-meta').textContent = c.meta;
+    switchRightTab('inspector', document.getElementById('tab-inspector'));
+  }
+
+  function inspectSlot(key) {
+    const s = SLOTS[key];
+    if (!s) return;
+    document.getElementById('insp-title').textContent = s.title;
+    document.getElementById('insp-badge').textContent = s.badge;
+    document.getElementById('insp-quote').textContent = s.quote;
+    document.getElementById('insp-meta').textContent = s.meta;
+    switchRightTab('inspector', document.getElementById('tab-inspector'));
+  }
+
+  function simulateGlobalChange() {
+    // Switch to editor view first
+    switchView('editor', document.querySelectorAll('.nav-item')[0]);
+    // Update chips & tables (0.1s calc simulation)
+    const setUpdated = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = text; el.classList.add('updated'); }
+    };
+    setUpdated('chip-class', '48 班');
+    setUpdated('chip-students', '2,400 人');
+    setUpdated('chip-per-student', '11.67 m²/人');
+    document.getElementById('tbl-class').innerHTML = '<strong>48</strong>';
+    document.getElementById('tbl-students').innerHTML = '<strong>2,400</strong>';
+    document.getElementById('tbl-per-student').innerHTML = '<strong style="color:var(--warn-ink);">11.67</strong>';
+    document.getElementById('tbl-floors').innerHTML = '<strong style="color:var(--err-ink);">6</strong>';
+    document.getElementById('tbl-floors-status').innerHTML = '<span class="pill err">冲突 · 超5层</span>';
+    document.getElementById('sidebar-scale').textContent = '48班 · 6层(冲突)';
+    document.getElementById('grid-class').textContent = '48 班 (用户覆盖)';
+
+    // Hide blank, show PatchSuggestion
+    document.getElementById('blank-floors').style.display = 'none';
+    document.getElementById('patch-container').style.display = 'block';
+    document.getElementById('nav-blank-count').textContent = '1 冲突';
+    document.getElementById('nav-blank-count').className = 'nav-badge warn';
+
+    // Update Diff-Audit panel
+    document.getElementById('topbar-gate').textContent = '发现 1 项强条冲突';
+    document.getElementById('topbar-gate').className = 'pill err';
+    document.getElementById('blind-badge').textContent = '不符合 · 拦截';
+    document.getElementById('blind-badge').className = 'pill err';
+    document.getElementById('blind-text').innerHTML =
+      '<strong>DeepSeek Reasoner 盲重推告警：</strong><br/>输入 <code>teaching_building_floors = 6</code>，对照 GB 50099-2011 第 4.3.2 条（中学主要教学用房不应设在五层以上），独立判定为 <strong>【不符合】</strong>。已生成红绿建议卡并写入冲突台账，人工锁定段（blk_0502_02）保持原样未改动。';
+    switchRightTab('audit', document.getElementById('tab-audit'));
+    toast('已触发全篇联动：calc 重算完成，发现 4.3.2 层数冲突！');
+  }
+
+  function fillBlankFloors() {
+    const val = parseInt(document.getElementById('input-floors').value, 10);
+    if (!val) { toast('请输入有效层数（如 5 或 6）'); return; }
+    document.getElementById('blank-floors').style.display = 'none';
+    document.getElementById('patch-container').style.display = 'block';
+    document.getElementById('tbl-floors').innerHTML = '<strong>' + val + '</strong>';
+    if (val <= 5) {
+      document.getElementById('patch-verdict-pill').textContent = '强模型盲重推：4.3.2 符合';
+      document.getElementById('patch-verdict-pill').className = 'pill ok';
+      document.getElementById('patch-new-text').innerHTML =
+        '新建议：项目拟建教学楼 <strong>' + val + ' 层</strong>，满足《中小学校设计规范》“各类中学的主要教学用房不应设在五层以上”的规定 [GB50099-2011 §4.3.2, PDF p.17]，合规判定为<strong>【符合】</strong>。';
+      document.getElementById('tbl-floors-status').innerHTML = '<span class="pill ok">符合</span>';
+      document.getElementById('nav-blank-count').textContent = '0 留白';
+      toast('已解锁留白：层数 ' + val + ' 层符合规范，已生成扩写建议卡');
+    } else {
+      simulateGlobalChange();
+    }
+  }
+
+  function acceptPatch() {
+    const txt = document.getElementById('patch-new-text').innerHTML;
+    document.getElementById('patch-container').innerHTML =
+      '<div class="block" contenteditable="true"><span class="block-tag">blk_0502_03 · merged</span><p>' + txt.replace('新建议：', '') + '</p></div>';
+    toast('已接受联动建议并自动生成新版本快照 #c8a2f2');
+  }
+
+  function dismissPatch() {
+    document.getElementById('patch-container').style.display = 'none';
+    document.getElementById('blank-floors').style.display = 'block';
+    toast('已拒绝建议，恢复原留白状态');
+  }
+
+  function setMaturity(mode, btn) {
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const labels = { skeleton: '骨架模式：仅展示必写槽位与留白清单', core: '核心版：有据先写，缺料硬留白', full: '完整扩写版：需先清零全部留白后解锁终稿' };
+    toast(labels[mode]);
+  }
+
+  function filterStandards(q) {
+    q = q.trim().toLowerCase();
+    document.querySelectorAll('#std-list .std-card').forEach(card => {
+      const kw = (card.getAttribute('data-kw') + card.textContent).toLowerCase();
+      card.style.display = !q || kw.includes(q) ? 'block' : 'none';
+    });
+  }
+
+  function sendChat() {
+    const input = document.getElementById('chat-input');
+    const val = input.value.trim();
+    if (!val) return;
+    const box = document.getElementById('chat-messages');
+    box.innerHTML += '<div class="msg user">' + val + '</div>';
+    input.value = '';
+    setTimeout(() => {
+      box.innerHTML += '<div class="msg ai">已收到指令，正在调用 <code>std_query</code>（20ms）与 <code>报告上下文.db</code> 核验依据，稍后将以 <strong>PatchSuggestion 建议卡</strong> 形式呈现在正文中（不覆盖人工锁定段）。</div>';
+      box.scrollTop = box.scrollHeight;
+    }, 300);
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._t);
+    window._t = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+</script>
+</body>
+</html>
