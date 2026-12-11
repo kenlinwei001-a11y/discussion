@@ -1,8 +1,8 @@
-# 可研 Writing Harness 三种架构模式对比与「方案 C：外重内轻」落地方案
+# 可研 Writing Harness 三种架构模式对比与「方案 C：外重内轻」详细工程设计
 
 > **业务约束基线**：
 > - **主力模型**：DeepSeek Flash（高速、低成本、轻量推理模型）
-> - **当前目标**：单垂类 MVP（以中小学/高校可研为首个落地场景）
+> - **当前目标**：单垂类 MVP（以中小学/高校可研 `packs/edu-school/` 为首个落地场景）
 > - **长期演进**：多行业工程咨询写作平台（医院、产业园、市政道路等）
 >
 > **关联文档**：
@@ -14,119 +14,257 @@
 
 ## 1. 三种架构模式全景对比
 
-| 维度 | 方案 A：强编排模式 | 方案 B：极简原生模式 | **方案 C：外重内轻融合模式（推荐）** |
+| 维度 | 方案 A：强编排模式 | 方案 B：极简原生模式 v2 | **方案 C：外重内轻融合模式（推荐）** |
 | :--- | :--- | :--- | :--- |
-| **核心假设** | 模型能力有限，靠固定多 Agent 流水线 + DAG 扶稳 | 顶级旗舰模型，靠开放式单主循环 + `Bash/rg` 自主规划 | **轻量高速模型（DeepSeek Flash）+ 强确定性外框 + 极简执行内核** |
-| **跨章调度** | 显式多阶段固定流水线 | 自由推进或简单并行 | **双契约冻结（`facts.yaml` + `section_contract.yaml`）+ 3 波次（Wave 1→2→3）调度** |
-| **单章执行** | 4 个固定 Subagent 传 `brief.json` | 1 个强主循环 + 临时 `Explore` | **单章轻量循环 + 临时 `Explore`**（不传重型 `brief.json`，但由确定性脚本预注入本章强条清单） |
-| **标准库访问** | SQLite FTS5 + 向量 + 5 个 MCP Tools | 标准编译成文件树 + `rg` / `cat` | **标准文件树 + `rg/cat`**（零检索服务，零工具选择负担） |
+| **核心假设** | 中小模型，靠固定多 Agent 流水线 + DAG 扶稳 | 顶级旗舰模型，靠单主循环 + `Bash/rg` 自主规划 | **DeepSeek Flash（90%）+ 强模型兜底（10%）+ 确定性外框 + 极简内核** |
+| **跨章调度** | 显式多阶段固定流水线 | 自由推进 | **双契约冻结（`facts.yaml` + `section_contract.yaml`）+ 3 波次（Wave 1→2→3）调度** |
+| **单章执行** | 4 个固定 Subagent 传 `brief.json` | 1 个开放主循环 + 临时 `Explore` | **确定性上下文装配器（≤32K）+ 单章 Flash 循环 + 强条预注入 + 临时 `Explore`** |
+| **标准库访问** | SQLite FTS5 + 向量 + 5 个 MCP Tools | 标准编译成文件树 + `rg` / `cat` | **标准文件树 + `rg/cat`**（零检索服务，零工具选型负担） |
 | **数值与联动** | 手写 4 层语义 DAG + 变更分类器 | `facts.yaml` + `calc.py` + `xref_index.json` | **`facts.yaml` + `calc.py` + `xref_index.json`**（0.1s 确定性重算，绝不让 Flash 心算） |
-| **防幻觉与质检** | 事前 3 层漏斗 + 独立盲审 | Hook 强制 `verify`（V1–V7）+ 盲重推 + 蜕变测试 | **Hook 强制 `verify`（V1–V7）+ 关键节点模型分级兜底**（强条盲重推用强推理模型） |
+| **防幻觉与质检** | 事前 3 层漏斗 + 独立盲审 | Hook 强制 `verify`（V1–V7）+ 盲重推 + 蜕变测试 | **Hook 强制 `verify`（V1–V7）+ 自愈第 3 轮自动升级强模型 + 强条盲重推** |
 | **人机交互** | Gate 1/2/3 审批流 + 钉钉/飞书 | `git diff` + `@agent` 批注 | **内核 Git + 外衣企业化**（Word 只收批注、风险分级审校简报、客户提资单） |
-| **多行业扩展** | 第一天建完整插件体系（偏重） | 靠 `examples/` + `CLAUDE.md`（难规模化） | **目录物理隔离（`packs/<industry>/`）**：MVP 不写插件市场代码，第 2 个行业零重构直接复用底座 |
-| **适配 DeepSeek Flash？** | 可跑，但研发周期太长、MVP 过重 | **高风险**：开放式长循环易跑偏、漏查强条、偷懒 | **最佳适配**：用确定性外框补齐规划短板，用极简内核释放 Flash 极速/低成本优势 |
+| **多行业扩展** | 第一天建完整插件体系（偏重） | 靠 `examples/` + `CLAUDE.md`（难规模化） | **目录物理隔离（`core/` vs `packs/<industry>/`）**：MVP 不写插件市场，第 2 个行业零重构接入 |
 
 ---
 
-## 2. 为什么 DeepSeek Flash 必须避开“纯方案 B”与“纯方案 A”？
-
-### 2.1 为什么不能直接裸跑纯方案 B？
-纯方案 B（写作版 Claude Code）隐含了一个强前提：**模型自己具备极强的长程自主规划能力**（知道什么时候该查哪本标准、什么时候该写脚本、怎么从 20 个 `rg` 结果里精准收敛）。
-直接拿 DeepSeek Flash 跑完全开放的 Bash 循环，实战中大概率出现 3 个问题：
-1. **漏查规范**：以为自己懂了，跳过 `rg` 直接凭记忆写条款；
-2. **工具漂移**：在多步长上下文里忘记更新 `facts.yaml` 或漏改跨章呼应；
-3. **复杂合规推理深度不够**：面对“条文 + 条文说明 + 例外条件”的多跳推理时容易给出表面化结论（套话）。
-
-### 2.2 为什么也不能一上来做纯方案 A？
-纯方案 A 要建 SQLite+向量检索服务、手写 4 层 DAG、写 4 套 Subagent 编排和完整插件市场——研发周期长达 2–3 个月，**违背“单垂类 MVP 快速验证”的目标**，且维护成本高。
-
-### 2.3 方案 C 的破局思路：**“确定性外框 + 极简内核 + 10% 强模型兜底”**
-- **把 Flash 最擅长的事做到极致**：写作速度快、成本极低 → 非常适合 **3 波次并发写正文** 和 **Hook 报错后的多轮 `Write → Verify → Fix` 快速自愈**（改 3 轮的成本和耗时都极低）。
-- **把 Flash 不擅长的事全部剥离给确定性代码**：
-  - 数学/财务/定额计算 → 100% 交给 `calc.py`；
-  - 强条漏查 → 100% 交给 `coverage.yaml` + `verify V6` 硬拦；
-  - 引文编造 → 100% 交给 `verify V1` 逐字摘录比对硬拦；
-  - 跨章数字与结论打架 → 100% 交给 `{{变量}}` + `xref_index.json` + `verify V2/V5` 硬拦。
-- **仅在 10% 高风险推理节点路由强模型**：
-  - **90% 任务（DeepSeek Flash）**：文档初抽、单章初稿生成、按 `verify` 报错自愈、提资单/审校简报生成、局部文字修补；
-  - **10% 关键节点（DeepSeek Reasoner / 旗舰模型）**：① 强条合规结论的**盲重推**；② 客户方案与规范强条发生**重大冲突时的方案裁决建议**；③ 里程碑级的**评审意见回归检查**。
-
----
-
-## 3. 方案 C（「外重内轻」）总体架构
+## 2. 方案 C 总体架构（外重内轻）
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  【宏观外层：确定性骨架 + 企业级交付外衣】（弥补轻量模型规划短板）        │
-│  • 1. 双契约冻结：facts.yaml + calc.py（数值） + section_contract.yaml   │
-│  • 2. 3 波次调度：Wave 1(方案) → Wave 2(测算/评估) → Wave 3(概述/结论)   │
-│  • 3. 行业资产物理隔离：packs/edu-school/（MVP 零额外开发，未来秒变插件）│
-│  • 4. 面向总工/客户：风险分级审校简报 + 提资单 + Word 只收批注协议        │
+│  【宏观外层：确定性骨架 + 企业级交付外衣】（补齐 Flash 长程规划短板）      │
+│  • 1. 行业包声明：packs/<industry>/pack.yaml（章节依赖、强条、计算、模板）│
+│  • 2. 双契约冻结：facts.yaml + calc.py（数值） + section_contract.yaml   │
+│  • 3. 3 波次调度器（core/wave_runner.py）：Wave 1 → Wave 2 → Wave 3      │
+│  • 4. 确定性上下文装配器（≤28K Budget）：强制预注入本章强条与 1 份范例    │
+│  • 5. 企业交付外衣：风险分级审校简报 + 客户提资单 + Word 只收批注回读     │
 └────────────────────────────────────┬─────────────────────────────────────┘
                                      ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  【微观内核：纯极简执行 + 铁面校验】（释放 DeepSeek Flash 极速与低成本）  │
+│  【微观内核：纯极简执行 + 铁面校验】（释放 Flash 极速与低成本优势）       │
 │  • 1. 标准文件树（standards/）+ rg/cat（无 SQLite/向量检索服务）         │
 │  • 2. 单章轻量循环（DeepSeek Flash）+ 按需临时 Explore Subagent          │
 │  • 3. 编译期倒排索引（build/xref_index.json）+ 0.1s 确定性重算           │
-│  • 4. Hook 强制 verify（V1–V7，≤3轮自愈，失败生成 escalation.md）        │
-│  • 5. 10% 关键节点强模型兜底：强条盲重推 + 蜕变测试 + 评审意见回归集      │
+│  • 4. Hook 强制 verify（V1–V7，三段式报错自愈，第3轮自动升级强模型）      │
+│  • 5. 10% 关键节点强模型路由（model_router.yaml）：强条盲重推与冲突裁决  │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 4. 从“单垂类 MVP”平滑演进到“多行业平台”的目录设计
+## 3. 平台目录物理隔离设计（单垂类 MVP → 多行业平台零重构）
 
-**核心技巧**：MVP 阶段**不写一行插件市场代码**，但从第一天就强制把 **“通用底座”** 和 **“行业资产包”** 按目录物理隔离：
+MVP 阶段**不写任何插件市场代码**，但从第一天就按 `core/` 与 `packs/` 物理隔离：
 
 ```text
 writing-harness-platform/
-├── core/                              # 【通用底座 · 100% 跨行业复用，绝不写死任何行业逻辑】
-│   ├── std_export.py                  # 标准 JSONL → Markdown 文件树编译器
-│   ├── verify.py                      # 确定性校验器（V1–V7）+ Hook 入口
-│   ├── xref.py                        # 30 行正则扫描生成 build/xref_index.json
-│   ├── wave_runner.py                 # 3 波次（Wave 1→2→3）worktree 并行调度器
-│   ├── builder.py                     # Jinja2 渲染 + Pandoc 导出 Word + 提资单 + 审校简报
-│   └── import_comments.py             # Word 批注导入 → <!-- @agent -->
+├── core/                               # 【通用底座 · 100% 跨行业复用，严禁硬编码行业逻辑】
+│   ├── model_router.yaml               # 双模型路由策略（Flash 90% + Reasoner 10%）
+│   ├── std_export.py                   # 标准 JSONL → Markdown 文件树编译器
+│   ├── context_assembler.py            # 确定性上下文装配器（严控 ≤28K Token + 强条预注入）
+│   ├── wave_runner.py                  # 3 波次调度器（按 pack.yaml 自动分波次并行）
+│   ├── verify.py                       # 确定性校验器（V1–V7 + 三段式机器可读报错）
+│   ├── xref.py                         # 编译期正则扫描生成 build/xref_index.json
+│   ├── builder.py                      # Jinja2 渲染 + Pandoc Word + 提资单 + 审校简报
+│   └── import_comments.py              # Word 批注导入 → <!-- @agent -->
 │
-├── packs/                             # 【行业资产包 · MVP 先只做 1 个，未来加行业只增目录】
-│   ├── edu-school/                    # 第 1 个垂类（MVP）：中小学/高校可研
-│   │   ├── pack.yaml                  # 行业元信息、默认标准清单、Wave 章节映射
-│   │   ├── CLAUDE.md                  # 本行业写作约定
-│   │   ├── calc_template.py           # 面积定额/可比容积率/投资估算计算模板
-│   │   ├── mandatory_official.yaml    # 官方强条清单（人工维护，防自动抽取误标）
-│   │   ├── examples/                  # 2–3 份通过评审的脱敏范例（按章拆分）
-│   │   ├── review_cases/              # 本行业历史专家评审意见回归集
-│   │   └── reference.docx             # 报批 Word 样式模板
-│   │
-│   ├── hospital/                      # [未来扩展] 医院建筑可研包（复用 100% core/）
-│   └── industrial-park/               # [未来扩展] 产业园区可研包（复用 100% core/）
+├── packs/                              # 【行业资产包 · 新增行业只需新增目录】
+│   ├── edu-school/                     # [MVP 第1个垂类] 中小学/高校可研
+│   │   ├── pack.yaml                   # 行业契约：标准清单、Wave 依赖、章节→强条映射
+│   │   ├── CLAUDE.md                   # 本行业写作约定
+│   │   ├── calc_template.py            # 面积定额 / 可比容积率 / 投资估算计算模板
+│   │   ├── mandatory_official.yaml     # 官方强条清单（人工维护，防自动抽取误标）
+│   │   ├── examples/                   # 2–3 份通过评审的脱敏范例（ch01.md..ch10.md）
+│   │   ├── review_cases/               # 本行业历史专家评审意见回归集
+│   │   └── reference.docx              # 政府报批 Word 样式模板
+│   ├── hospital/                       # [未来扩展] 医院可研包（复用 100% core/）
+│   └── industrial-park/                # [未来扩展] 产业园可研包（复用 100% core/）
 │
-└── projects/                          # 【具体客户项目实例（每个项目一个 Git 仓库）】
-    └── 2026-hz-no1-school/            # 绑定 pack: edu-school，独立存放 inputs/facts/drafts/build
+└── projects/                           # 【项目实例 · 每个项目独立 Git 仓库】
+    └── 2026-hz-no1-school/
+        ├── project.yaml                # 仅 3 行：声明绑定 pack: edu-school 与项目元数据
+        ├── inputs/                     # 客户原始文件（只读）
+        ├── facts.yaml                  # 本项目原始事实单源
+        ├── section_contract.yaml       # 本项目跨章方案契约
+        ├── calc.py                     # 从 pack 复制并按本项目微调的计算脚本
+        ├── decisions.log               # 客户决策事件日志
+        ├── sources/                    # web_evidence.yaml + kb_evidence.yaml
+        ├── drafts/                     # ch01.md..ch10.md
+        └── build/                      # computed.json + xref_index.json + tables/ + report.docx
 ```
 
-**演进红利**：
-- **第 1 个月（单垂类 MVP）**：全队只聚焦打磨 `core/` + `packs/edu-school/`，把中小学/高校可研的“专家改动率”压下来；
-- **第 2 个行业切入时**：业务专家只需准备 `packs/hospital/` 里的范例、强条清单、计算公式和 Word 模板，`core/` 一行不改即可上线新行业；
-- **平台化成熟期**：只需在 `packs/` 外面套一层注册表与权限管理，就自然变成了多行业插件平台。
-
 ---
 
-## 5. 针对 DeepSeek Flash 的 4 条专属工程优化
+## 4. 核心工程契约设计（研发可直接照此编码）
 
-1. **单章上下文严控在 32K 以内**：Wave 调度器启动每个章节任务时，只注入 `CLAUDE.md` + `facts.yaml` + `section_contract.yaml` + 本章对应的 1 份 `examples/chXX.md` + 本章涉及的强条清单，避免长上下文稀释 Flash 注意力。
-2. **用“范例 + 报错自愈”代替长 Prompt 说教**：Flash 对“具体范例 + 精准行号报错”的遵从度远高于几千字的抽象规则。`verify` 报错必须直接给出可执行改法（例如：`第78行无来源数字 28000m² → 请改为 {{ facts.above_ground_area }}`）。
-3. **预置标准强条清单注入（防 Flash 漏搜）**：单章启动前，由 `wave_runner.py` 确定性地把 `coverage.yaml` 中归属本章的 `mandatory_official` 条款文件路径直接列在任务开头，强制 Flash 必读，不赌模型自己想起来去搜。
-4. **双模型路由配置化**：在 `core/model_router.yaml` 中按任务类型配置模型（`writing / explore / patch → deepseek-flash`；`blind_rederive / conflict_adjudication → deepseek-reasoner`），随时可随模型升级一键切换，零代码改动。
+### 4.1 行业包契约：`packs/edu-school/pack.yaml`
 
----
+`core/wave_runner.py` 与 `core/context_assembler.py` **完全由 `pack.yaml` 驱动**，不写死任何章节名或规范号：
 
-## 6. 方案 C 分阶段落地计划
+```yaml
+pack_id: "edu-school"
+display_name: "中小学及高校教育建筑可行性研究报告"
+outline_standard: "发改投资规〔2023〕304号"
+default_standards:
+  - code: "GB 50099-2011"
+    mandatory_file: "mandatory_official.yaml"
+  - code: "建标 156-2016"
 
-| 阶段 | 周期 | 交付目标 | 验收标准 |
+waves:
+  - wave: 1
+    name: "基础方案层"
+    chapters: ["ch02_background", "ch03_demand", "ch04_site", "ch05_scheme"]
+    post_wave_hook: "sync_facts_and_recalc"   # 若 ch05 细化出新工程量，回写 facts.yaml 并重跑 calc.py
+  - wave: 2
+    name: "测算与评估层"
+    depends_on_waves: [1]
+    chapters: ["ch06_operation", "ch07_finance", "ch08_impact", "ch09_risk"]
+  - wave: 3
+    name: "总纲收口层"
+    depends_on_waves: [1, 2]
+    chapters: ["ch01_overview", "ch10_conclusion"]
+
+chapter_specs:
+  ch05_scheme:
+    title: "第五章 建设方案"
+    example_file: "examples/ch05_scheme.md"
+    required_clauses:                         # 确定性预注入，绝不赌 Flash 自己记得搜
+      - "GB50099-2011#4.3.2"
+      - "GB50099-2011#5.1.16"
+      - "GB50099-2011#5.3.2"
+      - "GB50099-2011#5.3.25"
+    required_tables: ["build/tables/tech_econ_summary.md"]
+    context_token_budget: 28000
+```
+
+### 4.2 跨章接口契约：`section_contract.yaml`
+
+解决“各章之间有论证、方案、复用和引用依赖”的核心文件——**类似软件工程的 `.h` 头文件，先定死各章核心方案接口，再按 Wave 并行写实现**：
+
+```yaml
+contract_version: "1.0"
+frozen_at: "2026-12-11T17:30:00+08:00"
+
+scale_anchor:
+  summary: "36班完全中学，在校生 {{ computed.total_students }} 人，地上建面 {{ facts.above_ground_area }} m²"
+  owner_chapter: "ch03_demand"
+
+technical_decisions:
+  structure_system: "钢筋混凝土框架结构，抗震设防烈度7度"
+  building_floors: "待定（MISSING，暂按资料不足处理）"
+  green_building: "二星级绿色建筑"
+  hvac_scheme: "空气源热泵 + 分体多联机"
+  owner_chapter: "ch05_scheme"
+
+investment_and_schedule:
+  construction_period_months: 24
+  funding_source: "市级财政全额拨款"
+  owner_chapter: "ch07_finance"
+
+cross_chapter_refs:
+  - from: "ch07_finance"
+    to: "ch05_scheme"
+    topic: "主要工程量与设备清单"
+  - from: "ch09_risk"
+    to: "ch05_scheme"
+    topic: "教学楼层数未定导致的合规不确定性"
+```
+
+### 4.3 确定性上下文装配器（`core/context_assembler.py`）— 专治 DeepSeek Flash 短板
+
+DeepSeek Flash 上下文过长时会注意力稀释、忘记规则，因此 `context_assembler.py` 为每章组装**固定顺序（命中提示缓存）且严格 ≤ 28K Tokens** 的输入包：
+
+| 槽位顺序（前 3 项固定以命中 Prompt Cache） | 来源文件 | Token 上限 | 作用 |
 | :--- | :--- | :--- | :--- |
-| **Phase 1：单垂类 MVP 闭环** | 第 1–2 周 | `core/`（`std_export` + `verify` V1–V5 + `xref` + `builder`）+ `packs/edu-school/`（基于 `GB 50099-2011`） | 用 DeepSeek Flash 跑通 1 个完整学校项目：初稿生成 → 0 Error 通过 verify → 导出报批 `.docx` + 提资单 |
-| **Phase 2：联动与质量闭环** | 第 3–4 周 | `wave_runner`（3 波次并行）+ V6/V7 + `import_comments`（Word 批注回读）+ 强模型盲重推 + 首批 30 条 `review_cases` | 跑通“改班数/层数 → 0.1s 重算 → 局部修补 → 风险分级简报”；开始按章统计**专家改动率** |
-| **Phase 3：多行业平台复制** | 第 2 个月起 | 新增第 2 个行业包（如 `packs/hospital/` 或 `packs/industrial-park/`）+ 蜕变测试 + 红队回归 | `core/` 零业务耦合改造，2 周内上线第 2 个行业可研能力 |
+| 1. 写作宪章 | `packs/<id>/CLAUDE.md` | ≤ 1,200 | 固定红线与输出格式 |
+| 2. 项目事实与派生值 | `facts.yaml` + `build/computed.json` | ≤ 3,500 | 唯一真相源 |
+| 3. 跨章方案契约 | `section_contract.yaml` | ≤ 1,500 | 锁定与其他章节的接口口径 |
+| 4. **本章强条原文（强制预注入）** | `pack.yaml` 指定条款的 `standards/*.md` | ≤ 6,500 | **直接喂给 Flash，彻底消除漏查强条** |
+| 5. 本章脱敏范例 | `packs/<id>/examples/chXX.md` | ≤ 6,000 | 模仿论证结构、语气与表格样式 |
+| 6. 本章已清洗外部证据 | `sources/web_evidence.yaml` + `kb_evidence.yaml` | ≤ 3,000 | 仅注入与本章相关的 Tier 2–4 摘录 |
+| 7. 预留工作区 | 模型输出 + ≤3 轮 `verify` 报错自愈 | ~ 6,300 | 保证整章执行始终在 32K 黄金窗口内 |
+
+### 4.4 双模型路由配置：`core/model_router.yaml`
+
+90% 常规任务用 **DeepSeek Flash** 控成本提速度，10% 高风险推理节点自动路由到强推理模型（`deepseek-reasoner`），随时可配置切换：
+
+```yaml
+models:
+  fast:
+    provider: "deepseek"
+    model: "deepseek-flash"
+    temperature: 0.2
+  strong:
+    provider: "deepseek"
+    model: "deepseek-reasoner"
+    temperature: 0.1
+
+routing:
+  explore_pdf_and_web: "fast"
+  chapter_drafting: "fast"
+  verify_self_heal_round_1_2: "fast"
+  verify_self_heal_round_3: "strong"        # Flash 连续 2 轮修不好，第 3 轮自动升级强模型
+  blind_rederive_mandatory: "strong"        # 强条结论盲重推固定走强模型
+  conflict_adjudication: "strong"           # 重大合规冲突与方案建议走强模型
+  review_cases_llm_judge: "strong"          # 历史专家评审意见回归判分
+  data_request_and_brief: "fast"
+```
+
+### 4.5 面向 DeepSeek Flash 的“三段式机器可读报错”（`core/verify.py`）
+
+轻量模型面对模糊报错容易越改越乱，`verify.py`（复用方案 B 的 V1–V7 算法）的每条报错必须严格输出**位置 + 原因 + 精确动作**：
+
+```text
+[ERROR][V2] drafts/ch05_scheme.md:78
+  原因: 检测到硬编码派生数字 "28000m²"
+  动作: 请将该处替换为 "{{ facts.above_ground_area }} m²"，严禁手写具体数值
+
+[ERROR][V1] drafts/ch05_scheme.md:42
+  原因: 引文摘录与 standards/GB50099-2011/4.3.2.md 原文不匹配
+  动作: 请先运行 `cat standards/GB50099-2011/4.3.2.md`，复制原文中连续 ≥8 字替换引号内摘录
+
+[ERROR][V3] drafts/ch05_scheme.md:91
+  原因: deps=facts.teaching_building_floors 当前为 MISSING，但 verdict 写为 "符合"
+  动作: 请将 verdict 的 result 改为 "资料不足"，并删除正文中的肯定性合规结论
+```
+
+**自愈与升级状态机**：
+- Round 1 & 2：`deepseek-flash` 按三段式报错定向 `Edit`；
+- Round 3：若仍有 Error，自动切换 `deepseek-reasoner` 修复；
+- Round 3 仍失败：写入 `build/escalation.md`（列出剩余错误与前 3 轮修改记录）并优雅放行交人工处理，绝不死循环。
+
+### 4.6 局部修改 → 全局联动执行流（方案 C 完整闭环）
+
+1. **入口统一**：客户新指令先入 `decisions.log`；客户 Word 意见统一通过 `import_comments.py`（只收批注、不收修订）转为 `<!-- @agent -->`；
+2. **改事实 + 0.1s 重算**：更新 `facts.yaml` → 跑 `python calc.py` 刷新 `build/computed.json` 与 `build/tables/*.md`；
+3. **查倒排表 + 最小修补**：扫描 `build/xref_index.json`：
+   - 纯数字引用（`variable_refs`）：重新渲染即更新，**0 次 LLM 调用**；
+   - 受影响的论证与 `verdict` 段落（通常 5–15 处）：仅把对应段落 + 新 `computed.json` 交给 `deepseek-flash` 做局部 `Edit`（V7 保护 `<!-- lock:user-edited -->`）；
+4. **强条复检 + 简报交付**：涉及强条 `verdict` 变更时，自动触发 `deepseek-reasoner` 盲重推一次；最后跑 `builder.py` 输出风险分级审校简报 `build/review_brief.md` 与新版 `build/report.docx`。
+
+---
+
+## 5. 从单垂类 MVP 扩展到第 2 个行业的 6 步标准 SOP
+
+当团队准备从 `edu-school` 扩展到第 2 个行业（如 `packs/hospital/`）时，`core/` 代码 **0 行修改**，业务与研发只需完成 6 个文件：
+
+1. 将新行业的技术标准 JSONL 包跑一遍 `python core/std_export.py` 输出到标准树；
+2. 人工核对并填写 `packs/hospital/mandatory_official.yaml`；
+3. 编写 `packs/hospital/calc_template.py`（床均面积、门诊急诊配比、医疗专项投资估算等）；
+4. 放入 2–3 份脱敏的优质医院可研到 `packs/hospital/examples/`；
+5. 录入首批 20–30 条医院可研专家评审意见到 `packs/hospital/review_cases/`；
+6. 配置 `packs/hospital/pack.yaml` 与政府报批样式 `reference.docx` → 即可上线。
+
+---
+
+## 6. 方案 C 专属验收标准（AT-C1 ~ AT-C6）
+
+除继承方案 B 的 V1–V7 校验测试外，方案 C 交付必须通过以下 6 条平台与模型适配验收：
+
+| 编号 | 测试内容 | 验收通过条件 |
+| :--- | :--- | :--- |
+| **AT-C1 上下文预算** | 运行 `context_assembler.py` 装配 `ch05_scheme` | 装配后总 Token ≤ 28,000，且前 3 项前缀字节级稳定（可命中 Prompt Cache），`pack.yaml` 声明的 4 条强条 100% 在上下文中 |
+| **AT-C2 波次依赖门禁** | 运行 `wave_runner.py` 执行全篇生成 | Wave 2 必须在 Wave 1 全部通过 `verify` 且 `calc.py` 重算完成后才启动；Wave 3 必须在 Wave 1–2 完成后才启动 |
+| **AT-C3 失败自动升级** | 故意构造一条 Flash 连续 2 轮无法修复的冲突报错 | 第 3 轮日志明确记录路由切换至 `strong`（`deepseek-reasoner`）；若第 3 轮仍失败，生成 `build/escalation.md` 并退出 |
+| **AT-C4 强条盲重推** | 修改 `teaching_building_floors = 6`，草稿故意写“符合” | 盲重推（独立上下文 + `strong` 模型）输出“不符合”，并在 `build/review_brief.md` 第 1 位标红预警 |
+| **AT-C5 全局联动零漏改** | 将 `class_count` 从 36 改为 48 | `calc.py` + `xref_index.json` 在 1 秒内标出全部受影响行；渲染成品中零残留旧值 `1800` 或 `15.56` |
+| **AT-C6 零改底座切行业** | 新建最小化测试包 `packs/demo-park/` 绑定新项目 | 不修改 `core/` 任何一行代码，完整跑通 `std_export → wave_runner → verify → builder` 闭环 |
