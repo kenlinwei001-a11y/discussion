@@ -270,9 +270,8 @@ pipeline_gate (chapter-writer)
 ### 8.1 MVP 必须补齐的 3 个高杠杆模块
 1. **标准混合检索与热引用编译模块**（详见第 6.4–6.5 节）：L1 自动编译 Skill `references/hot_standards.md`（覆盖 80% 高频条款）+ L2 `std_query` 20ms 混合索引（SQLite FTS5 + 50 MB 内存 `numpy` 向量，覆盖 20% 长尾与地标）。
 2. **分专业确定性计算模块（`calc`）**（详见第 4 步、第 6.3 节）：覆盖面积定额、容积率、投资估算与财务 IRR，直接读写 `报告上下文.db` 的 `slots` 并生成标准附表，彻底杜绝 DeepSeek Flash 心算。
-3. **Word 批注回读模块（`import_comments`）**：
-   - 配合现有 `report_build`：导出报批 `.docx` 时在每节标题写入隐式书签锚点，并在封面约定**“请使用批注提出意见，勿直接开修订改字”**；
-   - 客户/总工回传 Word 后，`import_comments` 仅解析批注（`<w:comment>`）并按节锚点自动转成 `shape_package` 待改任务（`add_rev_task`）或正文 `<!-- @agent -->` 批注，避开复杂的 Word 修订嵌套合并工程，快速闭环局部修改与全局联动。
+3. **人机共编富媒体编辑器与报批导出闭环**（详见第 9 节）：
+   - 协同改稿、补料留白与 Diff 审校全部在富媒体编辑器内完成，Word（`report_build`）退化为**单向最终报批导出**（仅对离线外部审校保留可选的 `import_comments` 批注回读兜底）。
 
 ### 8.2 MVP 阶段明确“不做”的插件（防拖慢上线）
 - ❌ **通用插件市场 / 动态插件加载器**：仅 1 个垂类时属于过度设计；先用 `packs/edu-school/` 目录物理隔离行业资产，等第 2 个行业切入时 1 天即可抽成标准插件。
@@ -282,3 +281,64 @@ pipeline_gate (chapter-writer)
 ### 8.3 Phase 2 优先引入的 2 项长期护城河
 - **专家改动率（北极星指标）**：对比 AI 初稿与总工定稿的每千字改动量，按章统计，用真实数据驱动范例与机检规则迭代；
 - **蜕变测试（改输入看结论）**：对关键强条扰动 `slots`（如层数 4 → 6）验证合规结论是否随之变化，防止“格式引文全对但论证是套话”。
+
+---
+
+## 9. 渐进式生长与人机共编富媒体编辑器设计（补齐最后 20% 闭环）
+
+真实可研并非“一键生成全篇”，而是**“预设规范槽位 → 先写有据核心、缺料硬留白 → 客户不断补料/直接改稿 → 每次变更触发推演与 `Diff-Audit LOOP`”**。
+
+### 9.1 原 ZIP 对 3 项动态能力的逐行核对结果
+
+经逐行检索原 ZIP 全部 Markdown 文件，原专家团已具备 **75%–85%** 的底层原语，仅差最后 3 块拼图：
+
+| 核心能力 | 原 ZIP 满足度 | 已有原语（带原文件行号证据） | 剩余待补拼图 |
+| :--- | :---: | :--- | :--- |
+| **1. 先写核心、缺料留白、补料逐步扩写** | **~70%** | `lead.md L112`（`需材料则改〔待补〕并写责任方`）；`lead.md L94/105`（`blanks` 表、`list_blanks`/`close_blank`）；`chapter-writer.md L60`（`intake_batch → 按 rewrite_at 补写`） | 缺少显式的 **3 态渐进成熟度开关**（`SKELETON → CORE → FULL`），材料齐时仍倾向一次写满 |
+| **2. 不断补新文件 + 用户直接改正文** | **~80%** | `chapter-writer.md L53/59`（`human-owned` 保护，遇人改段走 `propose_patch`，不直接 `submit_draft`） | 缺少“用户直接改数字/方案 → 反向回写 `slots` 触发全篇重算”的明确链路 |
+| **3. 变更推演 → 判差异 → `Diff-Audit LOOP`** | **~85%** | `lead.md L6/94`（`affected` 影响面、`add_rev_task`）；`chapter-writer.md L62`（`body_stale=1` 与 `SYNC/CAUSAL/REVIEW` 待办回推）；`qa-selfcheck.md L29` & `audit-reviewer.md L39`（`report_diff(from_id, to_id)` 只看变更节） | `team.md` 仅定义了 `wf-chapter` 与 `wf-audit-only`，漏写了显式的第 3 条工作流 **`wf-change-loop`** |
+
+### 9.2 章节 3 态渐进生长模型（告别一次性硬写）
+1. **`SKELETON`（预设盘点态）**：按 304 规范与行业模板展开本章必写槽位，对照客户材料标出 `READY` 与 `MISSING`，直接吐出首版《客户提资单》；
+2. **`CORE`（核心版：只写有据，缺口硬留白）**：DeepSeek Flash 只把 `READY` 槽位写成核心论证与指标，`MISSING` 处绝不凑字，直接插入显式留白块；
+3. **`FULL`（逐步扩写完整态）**：客户每补一批新文件，解锁对应留白块，仅对新解锁块与关联受影响段落做局部扩写，直至 `open_blanks == 0` 进入终稿。
+
+### 9.3 人机共编富媒体编辑器：4 种自定义节点
+
+建立基于 **TipTap / ProseMirror / Lexical** 的 Block 块级富媒体编辑器，将底层数据模型直接映射为 4 种自定义组件（彻底消除 Word 修订回读地狱与行号漂移）：
+
+| 自定义节点 | 底层绑定 | 人机交互体验 |
+| :--- | :--- | :--- |
+| **1. 动态数据芯片 (`SlotChip`)** | `报告上下文.db` 的 `slots` + `calc` | 数值以可点击芯片嵌入正文（悬停看来源页码与公式）；改芯片值 → 0.1s 重跑 `calc`，**全篇关联芯片与附表实时联动刷新** |
+| **2. 资料留白卡片 (`BlankBlock`)** | `blanks` 表 | 缺料处渲染为待补卡片（显示缺项、影响的标准条款、`[直接填写]`/`[上传文件]`），补齐即解锁并触发局部扩写 |
+| **3. 标准引文徽章 (`CitationPill`)** | `std_query` + `source_text_id` + `pdf_pages` | 点击徽章，右侧栏直接展开标准原文、条文说明与原 PDF 页码高亮，总工 10 秒核验真伪 |
+| **4. 联动建议卡 (`PatchSuggestion`)** | `propose_patch` + `report_diff` + `audit` | AI 修改绝不覆盖 `owner="human"` 块，一律以红绿 Diff 建议卡 + 审核徽章呈现，用户逐条点 `[接受]`/`[拒绝]` |
+
+### 9.4 Block 级 `Diff-Audit LOOP` 与 2 条研发落地纪律
+
+```text
+[用户在编辑器直接改字 / 改 SlotChip / 传文件解锁 BlankBlock]
+        │  原生输出精确到 block_id + slot_id 的结构化 Diff
+        ▼
+① 变更分类（确定性判断）
+   • 改普通段落 → 自动标 owner="human" 锁定保护（含数值变动时提示是否同步 slots）
+   • 改 SlotChip 或传新文件 → 更新 slots + 跑 calc (0.1s) + 记 decisions.log
+        │
+        ▼
+② 影响推演（查 affected + xref_index）
+   • 全篇所有 SlotChip 与附表自动刷新（0 次 LLM 调用）
+   • 精准标脏受影响的 5–15 个文字 Block 与新解锁的 BlankBlock
+        │
+        ▼
+③ 局部扩写 / 最小修补（DeepSeek Flash）
+   • 仅针对标脏 Block 与解锁 BlankBlock 生成 PatchSuggestion（不碰其他块）
+        │
+        ▼
+④ 定向 Diff-Audit（`wf-change-loop`：只审本次 Diff）
+   • `submit_draft` 硬门禁校验 + Reasoner 仅盲审本次变动涉及的高风险 Block 与强条
+   • 编辑器右侧输出《本次变更 Diff 审计面板》，用户一键 Accept 即打新 checkpoint
+```
+
+**2 条研发防踩坑纪律**：
+1. **Block AST 存储 + `<block id>` 轻量投影**：编辑器底层存 ProseMirror/TipTap JSON（保证 `block_id` 与组件稳定），传给 DeepSeek Flash 时仅将当前节的标脏 Block 投影成极简 `<block id="...">` 文本，AI 只返回对应 `block_id` 的补丁，兼顾轻量模型上下文与精确回填。
+2. **人机并发乐观锁**：人类光标所在 Block 自动加短锁，AI 后台推演出的所有改动一律进入 `PatchSuggestion`（建议态），不抢光标、不静默覆盖。
