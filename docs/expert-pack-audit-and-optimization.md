@@ -36,6 +36,32 @@ pipeline_gate (chapter-writer)
   → recheck (audit-reviewer)
 ```
 
+### 1.3 ZIP 交付包专项评估（完整性、依赖耦合与 6 维度打分）
+
+对 ZIP 压缩包本体进行逐文件解包、SHA-256 验签与引用扫描后，评估结果如下：
+
+#### ① 打包完整性：通过（7 / 7）
+- `manifest.json` 中声明的 7 个文件（`expert.json`、`team.md`、`README.md` 与 4 个 `agents/*.md`）经实测 **字节数与 SHA-256 哈希 100% 匹配**，打包结构干净规范。
+- 需注意：`expert.json`（22 KB）是 `agents/*.md` 的结构化快照，因此 `agents/lead.md` 中的边界串台 Bug 也被同步固化在 `expert.json` 中，修复后须通过 WorkDSH 界面重新保存导出（不可手工篡改原 ZIP）。
+
+#### ② 自包含性与外部依赖耦合（纯声明壳，强外部依赖）
+整个 ZIP 总大小仅 ~44 KB，属于**纯声明式编排壳（Manifest-only Package）**，实际运行强依赖 **4 类外部环境**（均未内置在 ZIP 中）：
+- **18 个外部 Skills**：`writing-core`、`ch01-overview`~`ch10-conclusion`、`argument-brief`、`argument-revision`、`report-readiness-check`、`report-closeout`、`graph-deductive-writing-skill`、`knowledge-asset-consumption`、`document-parsing-skill`（且硬编码引用 `$HOME/.agents/skills/writing-core/TEAM-ROUTER.md`）；
+- **8 个外部 Python 脚本**：`$HOME/.agents/skills/writing-core/scripts/argument_check.py`、`pipeline_consumer.py`、`evo_eval_record.py`，以及项目目录 `gen/self_check.py`、`gen/audit_precheck.py`、`gen/audit_run.py`、`gen/guard_selfcheck.py`、`gen/refresh_index.py`；
+- **2 套外部服务/运行时**：`shape_package` MCP（12+ 工具）与 `report-runtime`（读写 `报告上下文.db`）；
+- **项目级约定文件**：`错误模式库.md`、`基准/标准原文/`、`基准/政策原文/`，以及一处**带具体日期的硬编码文件名 `运动员规则-20261204.md`**（跨项目/跨日期复用时易失效，建议改为泛型名或配置项）。
+
+#### ③ 6 维度综合评估打分
+
+| 评估维度 | 得分 | 评估依据 |
+| :--- | :---: | :--- |
+| **打包完整性与校验规范** | **9.5 / 10** | `manifest.json` 7/7 SHA-256 全部验签通过，`workdsh-expert` 结构清晰 |
+| **编排与流程规范性** | **9.0 / 10** | 10 阶段 DAG 依赖明确，区分 `wf-chapter` 与 `wf-audit-only` 双工作流 |
+| **角色权限与独立盲审** | **8.5 / 10** | 4 角色隔离极严（审核员禁读 `gen/` 与 `_repair/`）；扣分项为 `lead.md` 边界串台 Bug |
+| **确定性门禁与溯源意识** | **8.5 / 10** | 机检、版本 diff、证据落库设计齐全；扣分项为软约束偏多且机检存在已知正则误报 |
+| **DeepSeek Flash 开箱适配度** | **5.5 / 10** | 10 阶段 + 20+ 工具 + 超长规则文本，轻量模型开箱直接跑易漂移 |
+| **环境自包含与可移植性** | **5.0 / 10** | 强耦合 18 个外部 Skill、8 个外部脚本及带日期硬编码文件，换机器部署门槛较高 |
+
 ---
 
 ## 2. 对标“强编排模式”的 4 大核心优势
