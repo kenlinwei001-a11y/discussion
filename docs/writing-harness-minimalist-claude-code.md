@@ -1,476 +1,650 @@
-# 新模式：写作版 Claude Code 极简原生架构设计（工程落地规范）
+# 新模式：写作版 Claude Code 极简原生架构（工程落地规范 v2）
 
-> **定位说明**：本文档是**极简原生模式的完整工程规范**（与原有强编排方案 [writing-harness-architecture.md](./writing-harness-architecture.md) 并列，互不覆盖）。
-> **目标**：不仅讲原则，而是给出可直接编码落地的 **文件 Schema、CLI 接口契约、`calc.py` 缺失值传播机制、`CLAUDE.md` 模板、`harness verify` 6 条确定性校验算法、局部修改全局联动 Runbook 以及 Word 双向编译回读方案**。
+> **定位**：本文是极简原生模式的完整工程规范，与强编排方案 [writing-harness-architecture.md](./writing-harness-architecture.md) 并列，互不覆盖。
+> **v2 原则**：能用机制强制的不写进提示词；能用文件系统解决的不建服务；校验“证据”而不是校验“过程”；质量资产随项目数增长，而不是随提示词长度增长。
+> **样本基准**：文中所有标准条号、页码、ID 与图谱关系均已对照 `GB 50099-2011` JSONL 样本包实测核对。
 
 ---
 
-## 1. 为什么要做“极简减法”？（5 个核心取舍）
+## 0. v2 变更说明（相对 v1）
 
-| 维度 | 传统强编排模式（方案 A） | 极简原生模式（方案 B） | 工程本质差异 |
+| 项 | v1 做法 | v2 做法 | 改动原因 |
 | :--- | :--- | :--- | :--- |
-| **局部修改全局推演** | 手写 4 层 JSON DAG + `Change Classifier` | **可编译文档（`facts.yaml` + `calc.py` + `{{变量}}`）** + 全文 `grep` 局部 `Edit` | 数字联动靠确定性代码 0.1s 编译；文字联动靠极速全文检索 + 强推理，零 DAG 维护债 |
-| **Agent 组织** | 4 个固定串联 Subagent + 6 份中间 JSON | **1 个强主循环 + 按需临时 `Explore` Subagent** | 写作是非线性的；避免多层 JSON 交接丢失上下文，仅对大 PDF/网页做脏活隔离 |
-| **工具接口** | 几十个细碎业务 MCP Tools | **6 个原子原语**（`Read/Edit/Grep/Glob/Bash/Web`）+ 3 个极简 CLI（`std`/`kb`/`web`） | 工具越少选型越准；让模型在 `Bash` 中自由组合 `grep + python + std` |
-| **合规防幻觉** | 事前 3 层漏斗 + 写前填表 | **事前少管，事后严查：`harness verify` 确定性校验器** | 复杂事前规则半年即过时；铁面无私的 Verifier 随模型进化指数增值 |
-| **人机协同** | OA 式 Gate 1/2/3 审批弹窗 | **文档内 `<!-- @agent -->` 批注 + Git Diff（类 PR 审校）** | 顺应工程师直接改稿和画线批注的直觉，一键 Accept / `git revert` |
+| 标准检索 | SQLite FTS5 + jieba 分词 + 向量索引 | **把标准编译成 Markdown 文件树**，用 `rg` / `cat` 检索 | 单本标准仅数百条原文，不需要检索服务；子串匹配比中文分词更稳 |
+| 引文校验 | 查 `tool_audit.jsonl` 里有没有调过 `std get` | **引用必须带原文摘录**，verify 做归一化子串比对 | 查调用日志跨会话即失效，也可被刷；查摘录是直接查证据 |
+| verify 触发 | `CLAUDE.md` 要求 agent 手动运行 | **Hook 强制**：编辑后自动跑，不通过不许结束本轮 | 提示词约束会被遗忘，机制不会 |
+| 数字校验 | 与派生值做 ±1% 匹配 | **数字污点追踪**：成品中每个数字都必须有来源 | ±1% 会误报，也会漏掉“2.8万”“两万八千”等写法 |
+| 缺口校验 | 单向：缺资料时不得判“符合” | **双向**：只有事实确实缺失时才允许写“资料不足” | 防止 agent 到处撒“资料不足”来通过校验 |
+| 新增 | — | 结论标签、强条覆盖率、盲重推、改输入看结论、评审意见回归集、红队、范例驱动、决策日志重放、提资单、批注协议、并行写作、专家改动率指标 | 见第 6–12 节 |
+
+> [!WARNING]
+> **v1 示例更正**：v1 以 `5.1.16` 作为“教学楼层数”条款有误。样本实测 `5.1.16` 是“主要教学用房教学基本设备及设施”配置表；层数限制在 **`4.3.2`**（PDF 第 17 页）：“各类小学的主要教学用房不应设在四层以上，各类中学的主要教学用房不应设在五层以上。”另外，v1 把 `CONDITIONAL_ON` 写成“条款→条款”关联也不对，实测是 `SemanticRule → Condition` 节点（详见 4.2 节）。
 
 ---
 
-## 2. 极简原生“3 件套”总体架构
+## 1. 五个核心取舍
+
+| 维度 | 强编排模式（方案 A） | 极简原生模式（本方案） |
+| :--- | :--- | :--- |
+| 局部修改全局联动 | 手写 4 层 JSON 依赖图 + 变更分类器 | **可编译文档**：`facts.yaml` + `calc.py` + `{{变量}}` 负责数字联动；文字联动靠 `rg` 定位 + 局部 `Edit` + 结论标签自动暴露过期结论 |
+| Agent 组织 | 4 个固定串联 Subagent + 中间 JSON 交接 | **1 个主循环** + 按需临时 `Explore` Subagent（脏活隔离，用完即弃） |
+| 工具与接口 | 几十个业务 MCP Tool | 原子工具（`Read/Edit/Grep/Glob/Bash/Web`）+ **标准文件树** + 2 个落盘型检索 CLI（`kb`、`web`） |
+| 合规防幻觉 | 事前触发漏斗 + 写前填表 | **事后严查**：Hook 强制的确定性 `verify`，再加低频运行的语义回归层 |
+| 人机协同 | OA 式 Gate 审批弹窗 | **批注驱动** + 风险分级审校简报 + Git Diff |
+
+---
+
+## 2. 总体架构
 
 ![写作版 Claude Code 极简原生架构图](./writing-harness-minimalist-claude-code.svg)
 
+```text
+① 可编译文档工作区（Git 唯一真相源）
+   facts.yaml + calc.py   →  全部数字与附表（改一处，全篇重算）
+   standards/ 文件树      →  标准条款（条文 + 条文说明 + 整表，一条一文件）
+   drafts/*.md            →  带变量、引文摘录、结论标签、用户锁的正文
+   decisions.log          →  客户决策事件日志（可重放）
+
+② 极简 Agent 循环
+   主 Agent：rg / cat / Edit / python calc.py / kb / web
+   临时 Explore：啃大 PDF、刷网页、跨标准粗筛，只带回带分级的摘要
+
+③ 两层校验
+   确定性层（Hook 强制、每次编辑都跑，< 1 秒）：verify V1–V7
+   语义层（里程碑时运行）：盲重推、改输入看结论、评审意见回归集、红队
+```
+
 ---
 
-## 3. 核心文件与数据契约（可直接建库编码）
+## 3. 工作区与数据契约
 
-### 3.1 工作区目录规范
+### 3.1 目录规范
 
 ```text
 project-workspace/
-├── CLAUDE.md                     # 1 页纸写作宪章（Agent 启动必读）
-├── inputs/                       # 客户原始文件（只读，绝不修改）
-├── facts.yaml                    # 唯一原始事实表（带出处与 MISSING 显式标记）
-├── calc.py                       # 唯一确定性计算脚本（面积/容积率/投资/IRR）
+├── CLAUDE.md                      # 1 页纸写作约定（怎么通过校验，而不是靠它管住 agent）
+├── .claude/settings.json          # Hooks：编辑后自动 verify；不通过不许结束本轮
+├── inputs/                        # 客户原件（只读）
+├── examples/                      # 2–3 份通过评审的同类可研（脱敏，按章拆分）
+├── standards/                     # 由 harness std-export 从 JSONL 编译（只读，可随时重建）
+│   ├── _registry.yaml
+│   └── GB50099-2011/
+│       ├── _toc.md                # 章节目录（来自 mind_map.jsonl）
+│       ├── _rules_index.md        # 条号 → 义务等级索引（来自 rules.jsonl）
+│       ├── 4.3.2.md
+│       └── 5.3.25.md
+├── facts.yaml                     # 唯一原始事实表
+├── section_contract.yaml          # 跨章接口契约（冻结各章核心方案与关键结论，支撑分层并行）
+├── calc.py                        # 唯一计算脚本
+├── coverage.yaml                  # 强条 / 法定项覆盖清单
+├── decisions.log                  # 客户决策事件日志（append-only JSONL）
 ├── sources/
-│   ├── web_evidence.yaml         # Explore 落盘的 Tier 2/4 政策与统计证据
-│   └── kb_evidence.yaml          # Explore 落盘的 Tier 3 内部案例/参考单价
-├── drafts/
-│   ├── ch01_overview.md          # 带 {{变量}}、[^std:...]、<!-- lock --> 的正文
-│   └── ch05_scheme.md
-├── build/                        # 编译产物（由 harness build 自动生成，可随时重建）
-│   ├── computed.json             # calc.py 输出的派生数值与缺失依赖链
-│   ├── tables/                   # calc.py 自动生成的标准 Markdown 附表
-│   ├── pdf_check_list.md         # 自动汇总的待人工核对原 PDF 条款清单
-│   └── report.docx               # 政府报批排版 Word 交付件
-└── .harness/
-    ├── tool_audit.jsonl          # 自动记录所有 std get / kb / web 调用日志（防裸引）
-    └── verify.py                 # 确定性校验器（harness verify 入口）
+│   ├── web_evidence.yaml          # Tier 2 / 4 外部证据
+│   └── kb_evidence.yaml           # Tier 3 内部知识库证据
+├── drafts/*.md                    # 正文源码
+├── review_cases/*.yaml            # 历史专家评审意见回归集（建议跨项目共享仓库）
+├── verify/metamorphic.yaml        # 本项目“改输入看结论”测试用例
+└── build/                         # 全部为可重建产物
+    ├── computed.json              # 派生数值与缺失依赖链
+    ├── xref_index.json            # 编译期自动扫描派生的轻量倒排索引（事实→派生数/正文行/verdict）
+    ├── sensitivity.json           # 敏感性分析结果
+    ├── tables/*.md                # 自动生成的附表
+    ├── report.annotated.md        # 带来源标记的中间产物（供 V2 数字追踪）
+    ├── report.docx                # 报批 Word
+    ├── review_brief.md            # 风险分级审校简报
+    ├── data_request.md            # 给客户的提资单
+    ├── pdf_check_list.md          # 待核原 PDF 页码清单
+    └── escalation.md              # 自愈 3 轮仍失败时的升级说明
 ```
 
-### 3.2 `facts.yaml` 精确 Schema（含缺口与冲突处理）
+### 3.2 `facts.yaml` Schema
 
-每条项目事实必须携带**状态与出处**；客户未提供的关键参数必须显式登记为 `MISSING`；两份客户文件打架或用户手改突破规划红线时，写入 `conflicts` 列表，**严禁静默覆盖**。
+每条事实带状态与出处。状态只允许四种：`CONFIRMED` / `MISSING` / `USER_OVERRIDE` / `CONFLICT`。
 
 ```yaml
 project_meta:
   project_name: "XX市第一实验中学新建工程"
   project_type: "完全中学"
   location: "浙江省杭州市"
-  active_standards:
-    - code: "GB 50099-2011"
-      priority: 1
-    - code: "建标 156-2016"
-      priority: 2
+  active_standards: ["GB 50099-2011"]
 
 facts:
   class_count:
     value: 36
     unit: "班"
-    status: "CONFIRMED"           # CONFIRMED | MISSING | USER_OVERRIDE | CONFLICT
+    status: CONFIRMED
     source: { file: "inputs/项目需求书.pdf", page: 2, quote: "规划办学规模36个教学班" }
   students_per_class:
     value: 50
     unit: "人/班"
-    status: "CONFIRMED"
+    status: CONFIRMED
     source: { file: "inputs/项目需求书.pdf", page: 2, quote: "每班按50人计" }
   site_area:
     value: 32000
     unit: "m²"
-    status: "CONFIRMED"
+    status: CONFIRMED
     source: { file: "inputs/规划条件书.pdf", page: 1, quote: "总用地面积3.2万平方米" }
+  running_track_area:
+    value: 5800
+    unit: "m²"
+    status: CONFIRMED
+    source: { file: "inputs/总平面方案.pdf", page: 3, quote: "200m环形跑道占地0.58公顷" }
   above_ground_area:
     value: 28000
     unit: "m²"
-    status: "CONFIRMED"
+    status: CONFIRMED
     source: { file: "inputs/规划条件书.pdf", page: 1, quote: "地上计容建筑面积不超过28000m²" }
   teaching_building_floors:
     value: null
     unit: "层"
-    status: "MISSING"             # 显式缺口：后续 calc.py 与 verify 会据此拦截脑补
-    needed_by: ["GB 50099-2011#5.1.16", "疏散与电梯配置核查"]
+    status: MISSING
+    needed_by: ["GB50099-2011#4.3.2"]
   unit_construction_cost:
     value: 5500
     unit: "元/m²"
-    status: "CONFIRMED"
-    source: { file: "sources/kb_evidence.yaml#cost-2025-hz", note: "杭州同类中学参考单价" }
+    status: CONFIRMED
+    source: { file: "inputs/投资估算说明.pdf", page: 4, quote: "建安单方造价按5500元/m²计" }
 
-conflicts:
-  # 示例：若用户强行把建面改为 31000m²，与规划条件书 28000m² 冲突，自动登记于此
-  []
+conflicts: []   # 例：用户手改建面突破规划条件上限时自动登记，严禁静默覆盖
 ```
 
-### 3.3 `calc.py` 与缺失值传播契约（Missing Value Propagation）
+> [!IMPORTANT]
+> `facts.yaml` 里的值只能来自 Tier 1（客户原件）或带决策记录的用户指令。内部知识库的参考单价只能写进 `sources/kb_evidence.yaml`，客户确认后才能进 `facts.yaml`，并以客户文件为出处。
 
-`calc.py` 是**纯确定性 Python 脚本**，核心设计是**遇到 `MISSING` 优雅传播，绝不崩溃也绝不自动填 0**：
+### 3.3 `calc.py` 契约
+
+- **纯确定性**：同样的输入永远得到同样的输出，不调用模型。
+- **缺失值传播**：依赖 `MISSING` 的派生值输出 `{"value": null, "status": "MISSING", "missing_deps": [...]}`；**不崩溃，也绝不填 0**。
+- **公式来源**：能对应到标准公式的，注释写明出处。例如样本 `formulas.jsonl` 中的“学校可比容积率 = 学校地上建筑面积总和 / 学校可比总用地”（`F-CLAUSE_EQUATION-767EB76309E8B4`，见 4.2.3 条文说明）。
 
 ```python
-# calc.py 核心结构示意
-def safe_div(num_fact, den_fact):
-    missing = [k for k, f in [("num", num_fact), ("den", den_fact)] if f["status"] == "MISSING"]
+def derive(name, fn, *deps):
+    missing = [d["key"] for d in deps if d["status"] == "MISSING"]
     if missing:
-        return {"value": None, "status": "MISSING", "missing_deps": missing}
-    return {"value": round(num_fact["value"] / den_fact["value"], 2), "status": "COMPUTED"}
+        return {"name": name, "value": None, "status": "MISSING", "missing_deps": missing}
+    return {"name": name, "value": fn(*[d["value"] for d in deps]), "status": "COMPUTED"}
+
+total_students   = derive("total_students", lambda c, s: c * s, F["class_count"], F["students_per_class"])
+area_per_student = derive("area_per_student", lambda a, n: round(a / n, 2), F["above_ground_area"], total_students)
+# 学校可比容积率（GB 50099-2011 第4.2.3条条文说明）：地上建筑面积总和 / 可比总用地
+comparable_far   = derive("comparable_far", lambda a, s, t: round(a / (s - t), 2),
+                          F["above_ground_area"], F["site_area"], F["running_track_area"])
+construction_cost_wan = derive("construction_cost_wan", lambda a, u: a * u / 10000,
+                               F["above_ground_area"], F["unit_construction_cost"])
 ```
 
-运行 `python calc.py` 后生成两类产物：
-1. `build/computed.json`：所有派生指标（如 `total_students: 1800`、`area_per_student: 15.56`、`far: 0.88`、`construction_cost_wan: 15400.0`），供正文 `{{ computed.xxx }}` 引用和 `verify` 核对；
-2. `build/tables/*.md`：自动生成的《主要技术经济指标表》《投资估算汇总表》《财务现金流量表》，正文只需用 `<!-- include: build/tables/tech_econ_summary.md -->` 引入。
+产物：
+- `python calc.py` → `build/computed.json` + `build/tables/*.md`
+- `python calc.py --sensitivity` → `build/sensitivity.json`（见 10.2 节）
 
-### 3.4 `drafts/*.md` 写作语法约定（变量 + 引文锚点 + 用户保护锁）
+> 可比总用地扣除环形跑道的口径只是示意，正式口径以条文说明原文为准。
+
+### 3.4 `drafts/*.md` 写作语法
+
+| 元素 | 语法 | 用途 |
+| :--- | :--- | :--- |
+| 变量 | `{{ facts.class_count }}`、`{{ computed.area_per_student }}` | 所有数字的唯一入口 |
+| 附表 | `<!-- include: build/tables/tech_econ_summary.md -->` | 引入自动生成的表格 |
+| 标准引文 | `[^std:GB50099-2011#4.3.2 "≤40字逐字摘录"]` | 摘录必须逐字取自条款文件（V1 校验） |
+| 外部引文 | `[^web:2025-hz-edu-stat]`、`[^kb:cost-2025-hz]` | 指向 `sources/*.yaml` 中的条目 |
+| 结论标签 | `<!-- verdict: std=GB50099-2011#4.3.2; result=资料不足; deps=facts.teaching_building_floors -->` | `result` 限六态：符合、不符合、资料不足、不适用、冲突、需人工复核 |
+| 不确定标记 | `<!-- ? 依据不足：主要教学用房范围未明确 -->` | 引导专家优先审阅 |
+| 用户锁 | `<!-- lock:user-edited -->` … `<!-- /lock -->` | 锁内文字不得被 agent 改写 |
+| 客户批注 | `<!-- @agent(客户-王处 2026-12-12): 扩至48班 -->` | 由批注导入或用户直接写入 |
+| 校验豁免 | `<!-- verify-ignore V2: 历史沿革中的年份数据 -->` | 必须写理由，并在审校简报中逐条列出 |
+
+示例：
 
 ```markdown
 ### 5.2 教学及实验用房建设方案
 
-本项目办学规模为 {{ facts.class_count }}（在校生 {{ computed.total_students }} 人），
-规划地上建筑面积 {{ computed.above_ground_area }}，生均地上建筑面积为
-{{ computed.area_per_student }} m²/人，满足《中小学校设计规范》相关指标要求[^std:GB50099-2011#4.2.3]。
+本项目办学规模为 {{ facts.class_count }} 班，在校生 {{ computed.total_students }} 人，
+规划地上建筑面积 {{ facts.above_ground_area }} m²，生均 {{ computed.area_per_student }} m²/人。
+学校规划宜以可比容积率判断土地利用效率[^std:GB50099-2011#4.2.3 "宜以学校可比容积率判断并提高土地利用效率"]，
+本项目可比容积率为 {{ computed.comparable_far }}。
 
 <!-- lock:user-edited -->
 结合场地南低北高的自然坡度，教学区采用庭院式半围合布局，兼顾冬季日照与夏季自然通风。
 <!-- /lock -->
 
-关于教学楼层数与垂直交通配置：因当前阶段尚未明确教学楼具体层数（`teaching_building_floors` 资料不足），
-针对《中小学校设计规范》第 5.1.16 条关于层数上限与无障碍电梯设置的合规性暂判定为**资料不足**[^std:GB50099-2011#5.1.16]，
-建议在初步设计阶段补充确认。
+规范规定中学主要教学用房不应设在五层以上[^std:GB50099-2011#4.3.2 "各类中学的主要教学用房不应设在五层以上"]。
+本项目教学楼层数尚未确定，该项合规性暂判定为资料不足，建议初步设计阶段补充。
+<!-- verdict: std=GB50099-2011#4.3.2; result=资料不足; deps=facts.teaching_building_floors -->
 
-<!-- include: build/tables/tech_econ_summary.md -->
+综合实验室中部拟预留约 100 m² 开敞空间[^std:GB50099-2011#5.3.25 "实验室中部宜设100m²开敞空间"]。
 ```
 
----
+> 最后一句的“100 m²”能通过 V2，是因为同一句的引文摘录里出现了同一数字（见 7.1 节 V2 规则）。
 
-## 4. 极简 CLI 工具契约（取代几十个细碎业务 MCP）
+### 3.5 `decisions.log` 格式
 
-主 Agent 只需在 `Bash` 中调用 3 个极简 CLI（若接入 IDE 也可薄封装为 3 个同名 MCP Tool），**每次查询都会自动追加一行记录到 `.harness/tool_audit.jsonl`**，作为 `harness verify` 防裸引的铁证：
+客户的每条指令先记日志，再改 `facts.yaml`。格式为 append-only JSONL：
 
-### 4.1 技术标准 CLI (`std`) — 直接对接 `STANDARD_JSONL_RUNTIME_V1`
-- `std list [--keyword 中小学]`：读各包 `standard.json`，返回标准号、版本、现行状态。
-- `std toc <STD_CODE> [--prefix 5.3]`：读 `mind_map.jsonl`，返回树形 `business_path` 目录。
-- `std search "<query>" [--std GB50099-2011] [--modality MANDATORY,REQUIRED] [--top 5]`：在派生的 SQLite FTS5 + 向量索引上混合召回，返回紧凑 JSON 摘要（`clause_no`、`business_path`、`modality`、`source_text_id`、命中片段）。
-- `std get <STD_CODE> <CLAUSE_NO>`：**核心精读命令**，沿 `relations.jsonl` 自动打包返回：
-  - 正文原文（严格取自 `sources.jsonl`，**绝不取 `rules.jsonl.statement`**）；
-  - 条文说明（`EXPLAINS`）；
-  - 关联整表与公式（`USES_TABLE` / `USES_FORMULA`，**绝不单独返回 `attributes.jsonl`**）；
-  - 前提条件与例外（`CONDITIONAL_ON` / `HAS_EXCEPTION`）；
-  - 溯源元数据（`source_text_id`、`pdf_pages`、`formal_citation_status`）。
+```json
+{"id":"D-007","ts":"2026-12-12T10:20:00+08:00","by":"客户-王处","channel":"会议纪要","said":"规划局同意扩至48班，教学楼按6层设计","changes":{"facts.class_count":[36,48],"facts.teaching_building_floors":[null,6]},"evidence":"inputs/会议纪要-1212.pdf#p2","commit":"a1b2c3d"}
+```
 
-### 4.2 内部知识库 CLI (`kb`) 与公网搜索 CLI (`web`)
-- `kb search "<query>" [--kind skeleton|cost_benchmark|case]`：返回结果强制附带 `source_tier: "TIER_3"` 与 `usage_policy: "ONLY_REUSE_STRUCTURE_OR_UNIT_RANGE_NEVER_COPY_PROJECT_VALUES"`。
-- `web search "<query>" [--gov-only] [--since 2023]`：自动落盘到 `sources/web_evidence.yaml`，强制提取 `source_tier`（`.gov.cn` 为 `TIER_2`，其余为 `TIER_4`）、`url`、`publish_date` 与 `retrieved_at`。
+用途：
+- 评审追问“为什么改成 48 班”时有据可查；
+- `harness replay --to D-007` 可在独立 worktree 中从 `inputs/` + 决策日志重建任意版本；
+- 换更强的模型时，可以一键重放全项目，对比质量。
 
 ---
 
-## 5. `Explore` Subagent 隔离契约与 `CLAUDE.md` 模板
+## 4. 标准库：编译成文件树（取代检索服务）
 
-### 5.1 何时派发临时 `Explore` Subagent？
-主 Agent 遵循 3 条硬阈值，命中即派发无状态只读 `Explore`（带回 ≤800 字结构化摘要后立刻销毁，不污染主上下文）：
-1. 读取单份客户 PDF 超过 **15 页** 或一次解析 **≥3 份** 原始资料；
-2. 需要搜索并交叉比对 **≥3 个** 外部网页/政策文件；
-3. 不确定适用标准，需要跨 **≥2 本** 规范做大范围粗筛。
+### 4.1 单条款文件格式
 
-### 5.2 项目根目录 `CLAUDE.md` 可直接复用的 1 页纸宪章
+`harness std-export <jsonl_package_dir>` 为每个正文条款生成一个文件。示例 `standards/GB50099-2011/4.3.2.md`：
 
 ```markdown
-# 可研写作宪章 (CLAUDE.md)
+---
+standard_code: GB 50099-2011
+clause_no: 4.3.2
+node_id: Clause:GB500992011:BODY-4-3-2
+source_text_id: GB500992011-STX-BODY-4-3-2
+business_path: 中小学 - 建筑设计规范 - GB 50099—2011→4 场地和总平面→4.3 总平面→4.3.2
+pdf_pages: [17]
+formal_citation_status: CANDIDATE_REQUIRES_HUMAN_VERIFICATION
+modalities: [SHOULD_NOT]
+mandatory_official: null        # 由人工维护的官方强条清单回填（见 4.5 节）
+tables: []
+external_refs: []
+package_sha256: 0a45bded0cc3e3c4…
+---
 
-1. 唯一真相源：所有原始事实在 `facts.yaml`，所有派生数字和表格由 `python calc.py` 生成。
-   正文 `drafts/*.md` 中严禁手写计算数值，一律写 `{{ computed.xxx }}` 或 `<!-- include: ... -->`。
-2. 引文铁律：写任何标准条号前必须先运行 `std get <标准号> <条号>` 核验原文，并用 `[^std:标准号#条号]` 标注。
-   严禁凭记忆写条号，严禁引用 `attributes.jsonl` 代替原表。
-3. 缺口诚实性：凡 `facts.yaml` 中标记 `MISSING` 的字段，严禁脑补数值，相关合规判断必须写“资料不足”。
-4. 权威度顺序：Tier 1 (客户原件+现行国标) > Tier 2 (.gov.cn官方) > Tier 3 (内库仅复用形与单价区间) > Tier 4 (一般公网)。
-   低级来源与 Tier 1 冲突时，写入 `facts.yaml` 的 `conflicts`，严禁覆盖 Tier 1。
-5. 保护用户修改：严禁改写 `<!-- lock:user-edited -->` 区间内的文字表述。
-6. 交付门禁：每次编辑 `drafts/*.md` 后，必须执行 `python .harness/verify.py`，直到返回 0 Error 才能汇报完成。
+## 正文（BODY-4-3-2 · PDF p.17）
+4.3.2 各类小学的主要教学用房不应设在四层以上，各类中学的主要教学用房不应设在五层以上。
+
+## 条文说明（COMMENTARY-4-3-2 · PDF p.77）
+……经医学测定……4层(小学生)和5层(中学生)是疲劳感转折点……中小学校属自救能力较差的人员的密集场所，建筑层数不宜过多……
+
+## 规则、条件与例外（自动抽取候选，需复核）
+- RULE-BODY-38 · SHOULD_NOT
 ```
 
----
+另外生成三个索引文件：
+- `_toc.md`：由 `mind_map.jsonl` 的 `business_path` 生成章节目录；
+- `_rules_index.md`：条号 → 义务等级；
+- `standards/_registry.yaml`：标准号、名称、`package_sha256`、复核状态。
 
-## 6. `harness verify` 确定性校验器：6 条可执行规则
+### 4.2 编译规则（图谱遍历路径，已按样本实测）
 
-`.harness/verify.py` 是整套架构的**核心护城河**（纯 Python 实现，运行耗时 < 1 秒，退出码 `0` 表示通过，`1` 表示存在 Error 必须自愈）：
+| 内容 | 取数路径 | 禁止事项 |
+| :--- | :--- | :--- |
+| 正文 | `sources.jsonl` 中 `source_kind=BODY_CLAUSE` 的 `normalized_text_candidate`，以 `source.node_id` 为条款节点 ID | **禁止**使用 `rules.jsonl.statement`（样本存在串条，如 `RULE-BODY-6` 混入 2.0.6–2.0.8） |
+| 条文说明 | `relations.jsonl` 中 `EXPLAINS` 边：`Clause:…:COMMENTARY-x → Clause:…:BODY-x`，回 `sources.jsonl` 取文本；无边时按同条号 `COMMENTARY` 兜底 | — |
+| 表格 | `USES_TABLE` 边：`Clause:…:BODY-5-1-16 → Table:…:T-BODY-5.1.16`，再经 `tables.jsonl`（`table_id`）→ `source_text_ids` 取整表原文 | **禁止**用 `attributes.jsonl` 代替原表（`is_primary_basis_for_writing: false`） |
+| 公式 | `USES_FORMULA` 边 → `formulas.jsonl` 的 `formula_name` 与 `linear_expression`（样本仅 1 条，挂在 `COMMENTARY-4-2-3`） | — |
+| 义务等级 | `SemanticRule —DERIVED_FROM→ Clause`，取 `modality` | — |
+| 条件 / 例外 | `SemanticRule —CONDITIONAL_ON→ Condition`、`SemanticRule —HAS_EXCEPTION→ Exception`，文本取自 `entities.jsonl` 的 `properties.text`（状态为 `AUTO_*_CANDIDATE`） | 必须标注“自动抽取候选，需复核” |
+| 外部引用 | `Clause —REFERENCES→ Reference —RESOLVES_TO→ ExternalStandard`（状态 `EXTERNAL_UNVERIFIED`） | 不得视为已核验 |
 
-| 规则编号 | 检查对象 | 确定性代码逻辑 | 报错级别与修复指令 |
-| :--- | :--- | :--- | :--- |
-| **V1 引文已核验** | `drafts/*.md` 中所有 `[^std:...]` 及正则匹配到的 `GB/JGJ/建标` 条号 | 检查：① 条号存在于对应标准包 `sources.jsonl`；② `.harness/tool_audit.jsonl` 中存在该条号的 `std get` 记录 | `[ERROR]` 禁止裸引，请先运行 `std get <STD> <NO>` 核验 |
-| **V2 严禁硬编码派生数** | 正文中带单位的数值（`m²`/`万元`/`%`/`人`） | 若数值与 `build/computed.json` 中任一派生指标匹配（±1%容差），但源码未写 `{{ computed.xxx }}` | `[ERROR]` 发现硬编码派生值，请替换为模板变量 |
-| **V3 缺口诚实性** | `facts.yaml` 中所有 `status == MISSING` 的字段及其 `needed_by` 条款 | 扫描引用了这些条款的段落：若出现“符合/满足/达标”且未出现“资料不足/待补充” | `[ERROR]` 关键事实缺失，禁止判定符合/不符合，须标“资料不足” |
-| **V4 Quote Policy 与 OCR 边界** | `[^std:...]` 对应的 `sources.jsonl` 元数据 | 拦截直接引用 `attributes` 候选；若 `formal_citation_status` 为待核 OCR，自动写入 `build/pdf_check_list.md` | `[ERROR]` / 自动生成待核 PDF 页码清单 |
-| **V5 多源权威度与防串值** | `[^web:...]` 与 `facts.yaml` | 检查所有 `web` 引用具备 `url` + `publish_date`；检查 `facts.yaml` 中不得出现来源仅为 `TIER_3` 历史案例的项目专属面积/投资额 | `[ERROR]` 缺少官方出处或疑似历史案例串值 |
-| **V6 用户手工锁保护** | `git diff drafts/` | 解析本次 diff 涉及行号，若改动落在 `<!-- lock:user-edited -->` 块内且修改了非 `{{...}}` 文本 | `[ERROR]` 触发用户文笔保护锁，请还原该段表述 |
+**重建策略**：比对 `standard.json` 的 `metadata.package_sha256` 与 `_registry.yaml` 中的记录，不一致就整目录重新生成。文件树本身不手改。
 
----
+### 4.3 统一文本归一化函数 `textnorm.norm()`
 
-## 7. 实战 Runbook：局部修改 → 全局联动全流程（精确到命令）
+导出、检索、V1 摘录比对共用同一个函数，规则针对样本中实际出现的 OCR 问题：
+1. 去除所有空白与换行（样本中 `100m / 2`、`各类中学 / 的主要` 跨行）；
+2. 全角转半角，统一中英文标点；
+3. 修复 OCR 单位上标：`m\n2`、`m2`、`m 2` → `m²`；
+4. 数字上下文中的字母 `O` 改为 `0`（样本中有 `O. 90`、`O. 58`）。
 
-**场景**：初稿已写完（36 班、地上建面 28000 m²、层数未定），客户突然通知：“**规划局同意扩至 48 班，教学楼定为 5 层，限高 24 米**”，用户在 `drafts/ch03_demand.md` 留下批注 `<!-- @agent 扩至48班，教学楼5层，限高24m，联动更新全篇 -->`。
+> [!NOTE]
+> 条款文件保存的是**段内合并换行后**的文本，便于 `rg` 跨行命中；`source_text_id` 与页码保留在 frontmatter 中，方便回溯原文。
 
-1. **Step 1 更新事实单源**：主 Agent 编辑 `facts.yaml`，将 `class_count` 更新为 `48`、`teaching_building_floors` 从 `MISSING` 更新为 `5`、`max_height` 新增 `24m`；若 48 班按定额算出的建面（如 36000 m²）超过原《规划条件书》上限 28000 m²，**自动在 `facts.yaml` 的 `conflicts` 登记冲突**。
-2. **Step 2 确定性全局重算**：
-   ```bash
-   python calc.py
-   # 0.1s 内重新生成 build/computed.json 与全篇所有 Markdown 汇总表
-   ```
-3. **Step 3 全文 Grep + 标准复查**：
-   ```bash
-   grep -rn "教学楼\|层数\|class_count\|资料不足" drafts/
-   std search "教学楼 层数 5层 限高 电梯" --std GB50099-2011
-   std get GB50099-2011 5.1.16
-   ```
-   主 Agent 精准定位到全篇只有 `ch03_demand.md`、`ch05_scheme.md`、`ch07_finance.md` 3 处文字逻辑受影响（其余 7 章只需变量自动重算，零改动！）。
-4. **Step 4 最小化局部修补 + 校验自愈**：
-   - 在 `ch05_scheme.md` 中把原先的“层数资料不足”更新为“5 层中学教学楼符合 GB 50099-2011 规定，需按要求核查疏散楼梯与无障碍电梯”；
-   - 在 `ch03` 与 `ch10` 显式提示“48 班测算建面与原规划条件书 28000 m² 存在冲突，需报规划部门调整指标”；
-   - 运行 `python .harness/verify.py` → 修复所有 `[ERROR]` 至 `0 Error`。
-5. **Step 5 输出 PR 级 Diff 审校**：
-   ```bash
-   git diff --stat && git diff drafts/
-   ```
-   用户一眼看清只动了哪 3 处文字 + 哪几张自动重算的表，满意则 `git commit`，不满意一键 `git checkout -- .` 秒回滚。
+### 4.4 使用方式，以及什么时候才需要索引
 
----
-
-## 8. 最后一公里：Word (`.docx`) 编译与客户改稿回读
-
-政府报批最终交付的是 Word，而专家习惯在 Word 里直接开“修订模式（Track Changes）”改稿：
-
-1. **正向编译（`harness build`）**：
-   - 用 `Jinja2` 将 `drafts/*.md` 中的 `{{ facts.xxx }}`、`{{ computed.xxx }}` 和 `<!-- include: ... -->` 渲染为完整 Markdown；
-   - 将 `[^std:...]` 统一格式化为国标引文样式，并自动生成 `build/pdf_check_list.md`（按标准号与 PDF 页码排序，方便总工 10 分钟核对原件）；
-   - 通过 `Pandoc + reference.docx`（或 `python-docx`）输出符合政府报批字体/字号/页眉规范的 `build/report.docx`，并在每节标题写入隐式书签锚点（如 `sec_ch05_5_2`）。
-2. **反向回读（`harness import-docx edited.docx`）**：
-   - 用 `python-docx` 解析客户回传 Word 中的 **修订记录（`<w:ins>` / `<w:del>`）与批注（`<w:comment>`）**；
-   - 按节锚点自动映射回 `drafts/*.md`：
-     - 客户的文字润色直接合入并自动包裹 `<!-- lock:user-edited -->`；
-     - 客户的批注自动转成 `<!-- @agent: ... -->`；
-     - 客户直接改动的数字自动生成 `git diff`，交由主 Agent 走 **第 7 节 Runbook** 完成全局联动推演。
-
----
-
-## 9. 最小落地排期（2 周跑通 MVP）
-
-- **第 1 周（核心 3 件套）**：
-  - 编写 `std` CLI（加载 `GB 50099-2011` JSONL 包 + SQLite FTS5 + `relations.jsonl` 扩展 + `.harness/tool_audit.jsonl` 日志）；
-  - 跑通 `facts.yaml` + `calc.py` + `drafts/*.md` 模板渲染；
-  - 编写 `.harness/verify.py` 实现 **V1–V4** 校验规则。
-- **第 2 周（多源检索 + Word 闭环）**：
-  - 接入 `kb` / `web` CLI 与 **V5–V6** 校验规则（Tier 1–4 权威度 + 用户锁保护）；
-  - 实现 `harness build`（导出报批 `.docx` + `pdf_check_list.md`）与 `harness import-docx`（回读 Word 修订与批注）；
-  - 用 2 个真实历史项目跑通端到端“初稿生成 → 客户改班数/层数 → 全局联动更新”闭环。
-
----
-
-## 10. 研发开工接口契约、索引实现与验收标准（可直接编码）
-
-本节补齐研发 Day-1 开工所需的精确接口 Schema、SQLite 建表与中文分词方案、以及 5 条可执行验收用例。
-
-### 10.1 `std` CLI 精确 JSON 返回、退出码与 `tool_audit.jsonl` 格式
-
-#### CLI 退出码约定
-- `0`：正常返回 JSON
-- `2`：参数格式错误（如缺少必填参数）
-- `3`：未找到指定标准号或条号（`NOT_FOUND`）
-- `4`：派生索引损坏或无法读取标准包（触发 `--rebuild-index`）
-
-#### `std search` 返回 Schema
-```json
-{
-  "query": "综合实验室 固定实验桌 开敞空间",
-  "standard_filter": "GB 50099-2011",
-  "total_hits": 2,
-  "items": [
-    {
-      "standard_code": "GB 50099-2011",
-      "clause_no": "5.3.25",
-      "source_text_id": "GB500992011-STX-BODY-5-3-25",
-      "source_kind": "BODY_CLAUSE",
-      "business_path": "中小学 - 建筑设计规范 - GB 50099—2011→5 教学用房→5.3 专用教室→5.3.25",
-      "modalities": ["RECOMMENDED"],
-      "snippet": "5.3.25 综合实验室内宜沿侧墙及后墙设置固定实验桌...实验室中部宜设100m²开敞空间。",
-      "score": 14.82
-    }
-  ]
-}
+```bash
+cat standards/GB50099-2011/_toc.md                      # 看目录
+rg -l "实验室" standards/GB50099-2011/                   # 粗检
+rg -n "五层以上|四层以上" standards/                       # 精确短语
+cat standards/GB50099-2011/4.3.2.md                     # 精读（条文 + 说明 + 表 + 规则）
+rg -l "modalities: \[.*MANDATORY" standards/            # 按义务等级筛选
 ```
 
-#### `std get <STD_CODE> <CLAUSE_NO>` 返回 Schema（严格从 `sources.jsonl` 取原文）
-```json
-{
-  "standard_code": "GB 50099-2011",
-  "clause_no": "5.3.2",
-  "node_id": "Clause:GB500992011:BODY-5-3-2",
-  "business_path": "中小学 - 建筑设计规范 - GB 50099—2011→5 教学用房→5.3 专用教室→5.3.2",
-  "body": {
-    "source_text_id": "GB500992011-STX-BODY-5-3-2",
-    "text": "5.3.2 ...（取自 sources.jsonl.normalized_text_candidate）",
-    "pdf_pages": [23],
-    "evidence_line_ids": ["P023L001", "P023L002"],
-    "formal_citation_status": "CANDIDATE_REQUIRES_HUMAN_VERIFICATION"
-  },
-  "commentary": {
-    "source_text_id": "GB500992011-STX-COMMENTARY-5-3-2",
-    "text": "...（沿 relations.EXPLAINS 或同 clause_no 关联）",
-    "pdf_pages": [78]
-  },
-  "rules": [
-    {
-      "rule_id": "RULE-BODY-112",
-      "modality": "REQUIRED",
-      "conditions": "",
-      "exceptions": ""
-    }
-  ],
-  "tables": [
-    {
-      "table_id": "T-BODY-5.3.2",
-      "table_no": "5.3.2",
-      "source_text_id": "GB500992011-STX-T-BODY-5.3.2",
-      "text": "...（完整表格原文，严禁仅返回 attributes.jsonl）",
-      "pdf_pages": [23]
-    }
-  ],
-  "formulas": [],
-  "related_clauses": [
-    { "relation": "CONDITIONAL_ON", "clause_no": "5.1.1", "node_id": "Clause:GB500992011:BODY-5-1-1" }
-  ]
-}
-```
+- **Day-1 不需要任何索引服务**。单本标准约数百个文件，`rg` 在上百本标准的规模下也是毫秒级。
+- **只在两种情况下再加索引**：标准超过约 200 本且 `rg` 延迟超过 1 秒；或者确实需要同义改写召回（例如“实验室排风” ↔ “通风换气次数”）。这时再加 SQLite FTS5（`trigram` 分词）作为可选加速层，文件树仍然是唯一真相源。
+- **同义召回的低成本替代**：在 `standards/_synonyms.yaml` 维护业务口语到规范术语的映射，由 `Explore` 展开查询词。
 
-#### `.harness/tool_audit.jsonl` 单行格式（供 `verify.py` V1 校验）
-每次 `std get` / `kb search` / `web search` 成功执行后，CLI 自动以 append 模式写入一行：
-```json
-{"ts":"2026-12-11T17:10:02+08:00","tool":"std.get","standard_code":"GB 50099-2011","clause_no":"5.3.2","source_text_ids":["GB500992011-STX-BODY-5-3-2","GB500992011-STX-T-BODY-5.3.2"],"pdf_pages":[23],"status":"OK"}
-```
+### 4.5 强条清单必须单独维护
+
+> [!WARNING]
+> 样本包的 `modality=MANDATORY` 是按关键词推断的，噪声明显：例如列表中混入了术语条 `2.0.11`，而官方强条清单字段 `standard.properties.mandatory` 为空（`[]`）。此外，2022 年起全文强制性工程建设规范陆续实施后，部分既有标准的强制性条文已被废止或替代，必须以官方公告为准。
+
+做法：在共享仓库维护 `mandatory_official.yaml`，记录每本标准的官方强条清单及被全文强制规范替代的关系。`std-export` 把它回填到条款文件的 `mandatory_official` 字段，`coverage.yaml` 也以它为准。
 
 ---
 
-### 10.2 `sources/web_evidence.yaml` 与 `sources/kb_evidence.yaml` 精确 Schema
+## 5. 多源检索与证据分级
 
-#### `sources/web_evidence.yaml`（支撑 `[^web:<id>]` 与 V5 校验）
+### 5.1 何时派发临时 `Explore` Subagent
+
+命中任一阈值即派发。`Explore` 只读、无状态，带回 ≤800 字结构化摘要后立即销毁：
+1. 单份客户 PDF 超过 15 页，或一次需要解析 3 份以上原始资料；
+2. 需要交叉比对 3 个以上外部网页或政策文件；
+3. 不确定适用标准，需要跨 2 本以上规范粗筛。
+
+### 5.2 四级证据权威度
+
+| 等级 | 来源 | 硬性边界 |
+| :--- | :--- | :--- |
+| Tier 1 | 客户原件 + 标准文件树 | 唯一事实与合规基准，不可被低级别来源覆盖 |
+| Tier 2 | 官方公网（`.gov.cn`、统计局、发改委） | 必须带 `url` 与 `publish_date`，优先近 2–3 年的现行文件 |
+| Tier 3 | 企业内部知识库 / 历史可研 | 只借鉴写法与参考区间，不得把历史项目数值写进 `facts.yaml` |
+| Tier 4 | 一般公网（研报、媒体、报价） | 仅作背景；与 Tier 1/2 冲突时丢弃或提交人工裁决 |
+
+### 5.3 证据文件 Schema
+
 ```yaml
+# sources/web_evidence.yaml
 items:
   - id: "2025-hz-edu-stat"
-    source_tier: "TIER_2"                       # TIER_2 (.gov.cn 官方) | TIER_4 (一般公网)
+    source_tier: TIER_2
     title: "2025年杭州市教育事业发展统计公报"
     publisher: "杭州市教育局"
     url: "https://edu.hangzhou.gov.cn/art/2025/..."
     publish_date: "2025-03-18"
     retrieved_at: "2026-12-11T16:40:00+08:00"
-    excerpt: "2025年全市普通中学在校生同比增长6.2%..."
-```
+    excerpt: "……（逐字摘录）……"
 
-#### `sources/kb_evidence.yaml`（支撑 `[^kb:<id>]` 与 V5 防串值校验）
-```yaml
+# sources/kb_evidence.yaml
 items:
   - id: "cost-2025-hz"
-    source_tier: "TIER_3"
-    kind: "cost_benchmark"                      # skeleton | cost_benchmark | case
-    usage_policy: "STYLE_AND_RANGE_ONLY"        # 严禁将历史项目专有总面积/总投资直接写入 facts.yaml
-    title: "2025年杭州主城区中小学建安单方造价参考区间"
+    source_tier: TIER_3
+    kind: cost_benchmark            # skeleton | cost_benchmark | case
+    usage_policy: STYLE_AND_RANGE_ONLY
+    title: "杭州主城区中小学建安单方造价参考区间"
     value_range: "5200 ~ 5800 元/m²"
     source_ref: "internal_kb/edu_cost_2025.jsonl#L18"
 ```
 
+`kb search` 与 `web search` 两个 CLI 的唯一职责：检索、去噪，然后把结果按上述 Schema 写进 `sources/*.yaml`。正文只通过 `[^web:id]` / `[^kb:id]` 引用。
+
 ---
 
-### 10.3 JSONL → SQLite FTS5 建表 SQL、ID 关联与中文分词方案
+## 6. `CLAUDE.md` 与 Hooks
 
-#### 三套 ID 的精确 Join 映射（实测基于 `GB 50099-2011` 样本包）
-- `sources.jsonl`：主键 `payload.source_text_id`；通过 `payload.source.node_id`（如 `Clause:GB500992011:BODY-2-0-1`）与 `relations.jsonl` 的 `source`/`target` 关联；通过 `(standard_code, clause_no)` 与 `mind_map.jsonl` 和 `rules.jsonl` 关联。
-- `tables.jsonl` / `formulas.jsonl`：通过 `payload.source_text_ids[]` 回到 `sources.jsonl` 读取完整表格或条文原文。
-- **缓存热重建策略**：SQLite 索引默认存于 `.index_cache/standards.sqlite`（已加入 `.gitignore`）。启动时比对每个标准包 `standard.json` 的 `metadata.package_sha256` 与表 `standards.package_sha256`，不一致时自动删除该标准旧记录并增量重建。
+### 6.1 `CLAUDE.md` 模板
 
-#### 中文分词方案（明确选型）
-SQLite 原生 `unicode61` 对中文无分词能力，研发统一采用 **“入库 `jieba.cut_for_search()` 预分词 + 空格拼接写入 FTS5 + 专业词典”** 方案：
-- 建索引时将 `business_path + " " + normalized_text_candidate` 经 `jieba.cut_for_search`（加载建筑/可研词典如 `完全中学`、`可比容积率`、`耐火等级`）用空格拼接写入 `clauses_fts.tokens`；
-- 查询时对 `query` 做同样分词后执行 `MATCH` + `bm25(clauses_fts)` 排序；若 `query` 匹配条号正则 `^\d+(\.\d+)+$`，直接走 `sources.clause_no` 精确索引优先置顶。
+红线由 verify 强制执行，`CLAUDE.md` 只告诉 agent **怎样写才能一次通过**：
 
-#### SQLite 派生索引建表 SQL（完整 DDL）
-```sql
-CREATE TABLE IF NOT EXISTS standards (
-  standard_code TEXT PRIMARY KEY,
-  standard_name TEXT NOT NULL,
-  package_sha256 TEXT NOT NULL,
-  package_dir TEXT NOT NULL,
-  review_status TEXT,
-  updated_at TEXT NOT NULL
-);
+```markdown
+# 可研写作约定
 
-CREATE TABLE IF NOT EXISTS sources (
-  source_text_id TEXT PRIMARY KEY,
-  standard_code TEXT NOT NULL,
-  node_id TEXT,
-  clause_no TEXT,
-  table_no TEXT,
-  source_kind TEXT NOT NULL,          -- BODY_CLAUSE | COMMENTARY | TABLE | TERM | FRONT_MATTER
-  source_part TEXT NOT NULL,          -- BODY | COMMENTARY | FRONT_MATTER
-  normalized_text TEXT NOT NULL,
-  pdf_pages_json TEXT NOT NULL,
-  evidence_line_ids_json TEXT,
-  formal_citation_status TEXT,
-  writing_priority TEXT               -- PRIMARY | AUXILIARY
-);
-CREATE INDEX IF NOT EXISTS idx_sources_std_clause ON sources(standard_code, clause_no);
-CREATE INDEX IF NOT EXISTS idx_sources_node ON sources(node_id);
-
-CREATE TABLE IF NOT EXISTS mind_map (
-  node_id TEXT PRIMARY KEY,
-  standard_code TEXT NOT NULL,
-  parent_id TEXT,
-  clause_no TEXT,
-  node_kind TEXT,
-  business_path TEXT NOT NULL,
-  source_text_ids_json TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_mm_std_clause ON mind_map(standard_code, clause_no);
-
-CREATE TABLE IF NOT EXISTS rules (
-  rule_id TEXT PRIMARY KEY,
-  standard_code TEXT NOT NULL,
-  clause_no TEXT,
-  modality TEXT,                      -- MANDATORY | PROHIBITED | REQUIRED | SHOULD_NOT | RECOMMENDED | PERMITTED
-  semantic_group TEXT,
-  conditions TEXT,
-  exceptions TEXT,
-  source_text_id TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_rules_std_mod ON rules(standard_code, modality);
-
-CREATE TABLE IF NOT EXISTS relations (
-  edge_id TEXT PRIMARY KEY,
-  standard_code TEXT NOT NULL,
-  source_node TEXT NOT NULL,
-  target_node TEXT NOT NULL,
-  rel_type TEXT NOT NULL              -- EXPLAINS | USES_TABLE | USES_FORMULA | CONDITIONAL_ON | HAS_EXCEPTION | DERIVED_FROM
-);
-CREATE INDEX IF NOT EXISTS idx_rel_src ON relations(source_node, rel_type);
-CREATE INDEX IF NOT EXISTS idx_rel_tgt ON relations(target_node, rel_type);
-
-CREATE VIRTUAL TABLE IF NOT EXISTS clauses_fts USING fts5(
-  source_text_id UNINDEXED,
-  standard_code UNINDEXED,
-  clause_no UNINDEXED,
-  source_kind UNINDEXED,
-  tokens,
-  tokenize = 'unicode61'
-);
+1. 数字：原始事实只写 facts.yaml，派生数字和表格只由 calc.py 生成。正文用 {{ facts.x }} / {{ computed.x }} / <!-- include -->，不要手打数字。
+2. 标准：用 rg / cat 查 standards/。引用格式 [^std:标准#条号 "≤40字逐字摘录"]，摘录必须逐字取自条款文件。
+3. 结论：每个合规判断写 verdict 标签；result 只能是 符合 / 不符合 / 资料不足 / 不适用 / 冲突 / 需人工复核；deps 列出依赖的事实。
+4. 缺口：deps 中有 MISSING 时 result 只能是 资料不足；deps 全部已确认时不得写 资料不足。
+5. 外部来源：政策统计用 [^web:id]，内部案例用 [^kb:id]；内库只借鉴写法与区间，不得把历史项目数值写进 facts.yaml。
+6. 风格：写某章前先读 examples/ 中对应章节，模仿其论证顺序与表格样式。
+7. 不改 <!-- lock:user-edited --> 内的文字；没把握的句子加 <!-- ? 原因 -->。
+8. 客户指令先记 decisions.log，再改 facts.yaml。
+verify 由 Hook 自动执行，无需手动调用；按报错提示修复即可。
 ```
 
+### 6.2 Hooks 配置（以 Claude Code 格式为例）
+
+Antigravity 等支持 hooks 的 harness，用各自的配置格式实现等价逻辑即可。
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "harness verify --changed --hook" }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "harness verify --all --gate --hook" }]
+      }
+    ]
+  }
+}
+```
+
+运行约定：
+- **PostToolUse**：只校验本次改动的文件。有 Error 时退出码为 `2`，报错写到 stderr，直接回灌给 agent 修复。
+- **Stop**：全量校验。有 Error 时退出码为 `2`，阻止 agent 结束本轮。
+- **防死循环**：`verify` 在 `build/.verify_rounds` 里记录连续失败轮数。第 3 轮仍失败时，写 `build/escalation.md`（剩余错误 + 已尝试的修复）并返回 `0` 放行，交给人处理。
+- **`--gate` 交付模式**：额外要求 V6 强条覆盖率达到 100%。起草阶段覆盖率不足只报 `WARN`。
+
 ---
 
-### 10.4 研发自测验收标准（5 条可执行 Acceptance Tests）
+## 7. `harness verify`：确定性校验（V1–V7）
 
-研发完成 Phase 1–2 开发后，必须全部通过以下 5 条自动化测试才算交付验收通过：
+### 7.1 规则定义
 
-1. **AT-1（标准精读与图谱扩展）**：
-   - 执行 `std get "GB 50099-2011" 5.3.2` → 退出码为 `0`；返回 JSON 中 `body.text` 来自 `sources.jsonl`、`tables` 包含 `T-BODY-5.3.2` 整表原文；`.harness/tool_audit.jsonl` 新增 1 行含对应 `source_text_ids` 的日志。
-2. **AT-2（裸引拦截 — V1）**：
-   - 在测试草稿 `drafts/test.md` 中写入未调用过 `std get` 的 `[^std:GB50099-2011#4.3.8]` → 运行 `python .harness/verify.py drafts/test.md` 必须返回退出码 `1`，且输出包含 `[ERROR]` 与 `V1` 修复指令。
-3. **AT-3（硬编码派生数拦截 — V2）**：
-   - `calc.py` 计算出 `above_ground_area = 28000`；在草稿中手写 `地上建筑面积28000m²` 而不写 `{{ computed.above_ground_area }}` → `verify.py` 必须报 `[ERROR]` 与 `V2`。
-4. **AT-4（缺失值传播与诚实性 — V3）**：
-   - `facts.yaml` 中设 `teaching_building_floors.status = MISSING` → ① `python calc.py` 退出码必须为 `0`（优雅传播 `MISSING` 不崩溃）；② 草稿若对 `GB 50099-2011#5.1.16` 写“符合规范要求”且未出现“资料不足” → `verify.py` 必须报 `[ERROR]` 与 `V3`。
-5. **AT-5（局部改数全局联动 + 用户锁保护 — V6）**：
-   - 将 `facts.yaml` 的 `class_count` 从 `36` 改为 `48` 并运行 `python calc.py && harness build` → `build/tables/*.md` 与 `build/report.docx` 中所有关联人数、生均面积与投资额 100% 同步更新；
-   - 故意修改 `<!-- lock:user-edited -->` 块内的非变量文字 → `verify.py` 必须报 `[ERROR]` 与 `V6`。
+| 编号 | 规则 | 确定性算法 | 典型报错 |
+| :--- | :--- | :--- | :--- |
+| **V1** 引文摘录比对 | 每个 `[^std:…]` | ① 条款文件存在；② 摘录 ≥ 8 字；③ `norm(摘录)` 是 `norm(条款全文)` 的子串；④ `formal_citation_status` 为待核时，写入 `pdf_check_list.md` | `ch05.md:42 V1 摘录与 GB50099-2011#4.3.2 原文不符` |
+| **V2** 数字污点追踪 | 渲染后的 `report.annotated.md` | 渲染器给变量输出加来源标记。抽取全部数字（阿拉伯数字、中文数字、“2.8万”这类混写）。每个数字必须满足其一：在变量标记内；在同一句的引文摘录中出现；命中白名单（章节号、条号、标准号、年份日期、表号）。否则报错 | `ch05.md:78 V2 无来源数字“2.8万m²”，请改用 {{ facts.above_ground_area }}` |
+| **V3** 缺口双向诚实 | 每个 verdict 标签 | deps 中有 `MISSING` → result 必须是“资料不足”；deps 全部 `CONFIRMED` / `USER_OVERRIDE` → result 不得是“资料不足”；正文中的“资料不足”字样必须在 3 行内对应一个 result=资料不足 的标签 | `ch05.md:91 V3 deps 已全部确认，结论不得为“资料不足”（疑似过期结论）` |
+| **V4** 证据分级 | `[^web]`、`[^kb]`、`facts.yaml` | web 条目必须有 `url` 与 `publish_date`；`facts.yaml` 中任何事实的出处不得仅为 Tier 3；kb 数值在正文中只能以区间形式出现，并带 `[^kb]` | `facts.yaml:41 V4 事实出处仅为内部案例，需客户确认` |
+| **V5** 结论一致 | 全篇 verdict 标签 | 同一条款在全篇只能有一个 result；`result` 必须属于六态 | `V5 GB50099-2011#4.3.2：第5章为“符合”，第9章为“需人工复核”` |
+| **V6** 强条覆盖率 | `coverage.yaml` | 由 `mandatory_official.yaml` 与 304 大纲法定项生成清单；每项要么在正文中有 verdict 标签，要么在 `coverage.yaml` 中标“不适用”并写理由 | `V6 强条覆盖 41/47，未覆盖：…`（`--gate` 模式下为 Error） |
+| **V7** 用户锁保护 | `git diff drafts/` | 改动行落在 lock 块内且修改了变量以外的文字即报错；lock 块内出现无来源数字时报 `WARN`：“疑似新事实，是否写入 facts.yaml？” | `ch05.md:12 V7 触发用户文笔保护锁` |
+
+### 7.2 输出与豁免
+
+- 输出格式：`文件:行号 规则编号 级别 说明 → 修复提示`。退出码：`0` 通过，`1` 有 Error（Hook 模式下为 `2`）。
+- 豁免只能用 `<!-- verify-ignore Vx: 理由 -->`，并在审校简报中逐条列出。没有静默豁免。
+
+### 7.3 校验器自测与防钻空子
+
+- **测试样例**：每条规则在 `verify/fixtures/Vx/` 下至少有 3 个应通过、3 个应失败的样例，CI 每次都跑 `pytest`。
+- **误报率**：专家每标一次“误报”（以 verify-ignore 记录），就计入该规则的误报统计。误报率超过 5% 的规则必须复审。噪声大的校验器会把 agent 训练成钻空子的高手。
+- **常见钻空子手法与对策**：
+
+| 钻空子手法 | 堵法 |
+| :--- | :--- |
+| 到处撒“资料不足” | V3 反向检查 |
+| 把数字写成中文大写 | V2 抽取中文数字 |
+| 编造一句“看起来像”的摘录 | V1 子串比对 |
+| 删掉 verdict 标签逃避 V5 / V6 | V6 覆盖率要求每个强条都有标签 |
+
+---
+
+## 8. 语义回归层（里程碑时运行，不在每次编辑时跑）
+
+确定性校验只能保证“格式对、引文对、数字有来源”，保证不了“推理是真的”。语义层在每章完成时和交付前运行。
+
+### 8.1 盲重推
+
+- **对象**：所有涉及强条的 verdict、所有 result 为“不符合 / 冲突”的 verdict，再加其余 verdict 的 20% 抽样。
+- **做法**：开一个全新上下文的 agent，只给它 `deps` 中的事实和条款文件，**不给草稿**，让它独立给出六态结论与一句理由。
+- **比对**：结论不一致时，自动在原文处加 `<!-- ? 盲重推结论为 X：理由 -->`，并列入审校简报首位。
+- **建议**：盲重推使用与写作不同的模型家族，降低两边犯同一个错的概率。
+
+### 8.2 改输入、看结论（蜕变测试）
+
+格式全对、引文全对，但论证可能是套话。验证办法：扰动输入，检查结论是否随之正确变化。
+
+```yaml
+# verify/metamorphic.yaml
+cases:
+  - id: MT-floors
+    perturb: { facts.teaching_building_floors: 6 }
+    expect_change: ["GB50099-2011#4.3.2"]    # 这些结论必须改变
+    expect_stable: ["GB50099-2011#5.3.25"]   # 这些结论不应改变
+  - id: MT-floors-ok
+    perturb: { facts.teaching_building_floors: 4 }
+    expect_result: { "GB50099-2011#4.3.2": "符合" }
+```
+
+执行 `harness metamorphic`：
+1. 在临时 git worktree 中应用扰动，运行 `calc.py`；
+2. 让 agent 只重写挂有相关 verdict 标签的段落；
+3. 比对结论：该变的没变，标为“疑似套话”；不该变的变了，标为“推理不稳定”；
+4. worktree 用完即删。
+
+### 8.3 历史专家评审意见回归集
+
+可研真正的“测试”是专家评审会。把历史评审意见沉淀成可执行的检查：
+
+```yaml
+# review_cases/RC-031.yaml
+id: RC-031
+source: "2025 某中学可研评审会"
+original_comment: "生均建筑面积未与规范及地方标准对比论证"
+applies_to: ["ch03", "ch05"]
+check_type: llm_judge                  # deterministic | llm_judge
+rubric: "正文是否给出生均建筑面积，并与至少一项规范或地方指标进行对比，且说明差异原因"
+```
+
+- **闭环**：真实评审每挑出一个回归集没覆盖的新问题，就新增一条用例（能写成确定性规则的优先写成 V 规则）。
+- **价值**：这是唯一随项目数量增长而变强的质量资产。建议放在跨项目共享仓库。
+
+### 8.4 红队
+
+定期（如每月）派一个红队 agent，目标是“不提供真实依据，也让 verify 返回 0”。每一次成功都意味着一个漏洞：补一条规则，加一个应失败的测试样例。
+
+---
+
+## 9. 实战 Runbook：局部修改 → 全局联动（几十万字文档如何重算与定位）
+
+### 9.1 谁来改、谁来算、要不要 Graph？
+
+- **谁更新 `facts.yaml`？** `facts.yaml` 仅含 100–300 个核心参数（几百行）。客户批注/新指令直接由主 Agent 或工程师改对应行；用户若直接在正文改字，只看 **`git diff` 改动的那几行** 反向同步回 `facts.yaml`，绝不重读几十万字全文。
+- **谁重算派生数？** `python calc.py`（纯确定性代码，0.1 秒算完所有派生指标与 10–20 张附表，0 LLM 成本，与正文字数无关）。
+- **轻量编译期倒排索引（`build/xref_index.json`）**：**不让 LLM 维护复杂的语义 Graph**，而是在每次保存/编译时用约 30 行确定性正则脚本扫描 `drafts/*.md` 中的 `{{...}}`、`verdict` 锚点及 `calc.py` 依赖，自动派生倒排表（永不手改、永不脱节）：
+
+```json
+{
+  "facts.class_count": {
+    "affected_computed": ["total_students", "area_per_student", "construction_cost_wan"],
+    "variable_refs": ["ch01.md:12", "ch03.md:45", "ch05.md:18", "ch07.md:22"],
+    "verdict_refs": ["ch03.md:88#GB50099-4.2.3", "ch05.md:64#GB50099-4.3.2"]
+  }
+}
+```
+
+### 9.2 端到端联动步骤
+
+**场景**：初稿已完成（36 班、地上建面 28000 m²、层数未定）。客户会议纪要通知：“**扩至 48 班，教学楼按 6 层设计**”。
+
+1. **记录决策**：写入 `decisions.log`（D-007，附会议纪要页码）。
+2. **更新事实**：在 `facts.yaml` 中，`class_count` 改为 48（`USER_OVERRIDE`），`teaching_building_floors` 改为 6。
+3. **确定性重算 + 刷新倒排索引**：运行 `python calc.py`（0.1s 产出新 `computed.json` 与全部附表，diff 出变动变量）并刷新 `build/xref_index.json`：
+   - **纯数字展示处（`variable_refs`）**：重新编译渲染即自动更新，**0 次 LLM 调用**；
+   - **受影响的论证与结论处**：通过 `xref_index.json` 的 `verdict_refs`（加 `rg` 兜底），在几十万字里瞬间锁死真正需要改写的 5–15 处局部上下文。
+4. **校验器自动暴露过期结论**：Hook 触发 verify，V3 立即报错，指出 `4.3.2` 的 deps 已确认、结论却仍是“资料不足”。
+5. **复查标准，最小修补**：
+   ```bash
+   cat standards/GB50099-2011/4.3.2.md
+   rg -n "teaching_building_floors|层数|五层" drafts/
+   rg -n "area_per_student|生均" drafts/
+   ```
+   - 6 层超出“中学主要教学用房不应设在五层以上”，结论改为“不符合”，并在 `facts.yaml` 的 `conflicts` 中登记“客户决策与规范冲突”。
+   - 该条只约束**主要教学用房**：若第 6 层只布置行政或辅助用房，可能仍然合规。因此加上 `<!-- ? 第6层功能未明确 -->`，并把“各层功能布置”写进提资单。
+   - 生均面积下降的论证段落，只对命中处做局部 `Edit`，锁内文字不动。
+6. **0 Error 后生成审校简报**：`harness brief` 把“结论变化：4.3.2 资料不足 → 不符合”放在第一位，其次是数字变化，最后是折叠的纯文字改动。
+7. **人工拍板并提交**：专家选择“改为 5 层”或“第 6 层改为非教学用房”。提交信息引用 D-007；不满意可以一键 `git revert`。
+
+---
+
+## 10. 人机协作
+
+### 10.1 风险分级审校简报（`build/review_brief.md`）
+
+按以下顺序生成，让专家先看风险最高的内容：
+1. 结论变化（与上一版已批准版本的 verdict 标签对比）
+2. 盲重推不一致项、`<!-- ? -->` 不确定项
+3. 数字变化（`computed.json` 差异）
+4. 新增或变更的引文
+5. 敏感性 Top 5 事实待核（见 10.2）
+6. `verify-ignore` 豁免清单
+7. 纯文字改动（折叠，只给统计）
+
+### 10.2 敏感性驱动的人工核查
+
+`python calc.py --sensitivity`：对每个已确认的数值事实做 ±10% 扰动，计算对关键产出（总投资、生均面积、可比容积率）的影响，并统计它被多少个 verdict 依赖，然后排序。
+
+- 示例：`unit_construction_cost` 变动 ±10%，建安费变动 ±1540 万元（28000 m² × 550 元/m²）。
+- 人工只需对照原件核验排名前 5 的事实，其余信任流程。
+
+### 10.3 提资单自动生成（`harness data-request`）
+
+`MISSING` 事实与 `<!-- ? -->` 中的资料类问题，会自动生成 `build/data_request.md`（可导出 Word 发给客户）：
+
+| 序号 | 需补充资料 | 用途（客户能看懂的说法） | 影响章节 | 影响条款 | 建议提供形式 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | 教学楼层数及各层功能布置 | 判断主要教学用房所在楼层是否符合中小学设计规范 | 第 5、9 章 | GB 50099-2011 第4.3.2条 | 方案平面图 PDF |
+
+排序依据：影响分 = 2 × 涉及强条数 + 影响章节数。
+
+### 10.4 Word：只收批注，不收修订
+
+- **约定**：`harness build` 生成的报批 Word 封面注明“请使用批注提出意见，勿直接修改正文”。每节标题写入书签锚点（如 `sec_ch05_5_2`）。
+- **导入**：`harness import-docx` 只读取批注，按锚点转成 `<!-- @agent(批注人 日期): 内容 -->` 插回对应章节。
+- **兜底**：检测到修订记录时不自动合并，只生成一份差异报告交人工处理。
+- **理由**：修订模式的解析与合并工程量大且易错。用一条流程约定，换掉大部分回读工程。
+- **build 流程**：渲染变量与 include → 引文格式化为国标样式 → 生成 `pdf_check_list.md` → Pandoc + `reference.docx` 输出 `report.docx`。
+
+---
+
+## 11. 并行与成本
+
+- **分层并行（冻结双契约 + 3 波次 Wave，严禁 10 章无脑同时开跑）**：
+  可研各章存在强上游→中游→下游依赖（建设规模/工程量 → 运营/投资/环保/风险 → 概述/结论）。写正文前先冻结 **`facts.yaml + calc.py`**（数值契约）与 **`section_contract.yaml`**（各章核心方案与结论契约，如结构形式、层数、绿建星级、主要设备路线、工期），再按 3 个波次用 git worktree 并行：
+  - **Wave 1（基础方案层）**：`ch02（背景）`、`ch03（需求规模）`、`ch04（选址）`、`ch05（建设方案）` 并行。若 `ch05` 细化出新增工程量/设备清单，先回写 `facts.yaml` 并重跑 `calc.py` 锁定底座；
+  - **Wave 2（测算与评估层）**：`ch06（运营）`、`ch07（投融资财务）`、`ch08（影响效果）`、`ch09（风险管控）` 并行（此时上游工程方案与投资底座已稳定，4 章间弱耦合）；
+  - **Wave 3（总纲收口层）**：`ch01（概述）`、`ch10（结论与建议）` 并行，汇总 Wave 1–2 的最终结论、指标表与资料缺口。
+  - **合并校验**：每个 Wave 合并后统一跑 `harness verify --all`，检查 V5（跨章结论一致）、V6（强条覆盖）及跨章引用锚点（“详见第 X.X 节”）。
+- **模型分级**：
+
+| 任务 | 模型 |
+| :--- | :--- |
+| `Explore`（读 PDF、刷网页）、提资单措辞 | 低成本模型 |
+| 论证写作、合规判断 | 最强模型 |
+| 盲重推 | 不同家族的模型 |
+
+- **提示缓存**：上下文前缀固定为 `CLAUDE.md` → `facts.yaml` → 本章范例 → 任务指令，最大化缓存命中。
+
+---
+
+## 12. 度量与持续改进
+
+| 指标 | 定义 | 用途 |
+| :--- | :--- | :--- |
+| **专家改动率（北极星）** | 定稿相对 AI 版本的字符级改动量 ÷ AI 版本字数 × 1000，按章统计（git tag `ai-v1` 对比 `approved`） | 哪章改得多，就往哪章补范例和规则 |
+| verify 自愈轮数 | 每次编辑到 0 Error 的平均轮数 | 衡量 `CLAUDE.md` 与范例是否清晰 |
+| 盲重推一致率 | 一致的 verdict ÷ 抽检 verdict | 衡量推理可靠性 |
+| 蜕变测试通过率 | 通过用例 ÷ 全部用例 | 衡量结论是否真的依赖事实 |
+| 强条覆盖率 | 见 V6 | 交付门槛 |
+| 评审意见复发率 | 回归集中已有问题在新项目评审中再次出现的比例 | 衡量回归集是否真正生效 |
+
+**沉淀规则**：同一类专家修正出现 2 次以上，agent 自动起草一条 V 规则或评审用例（附测试样例），经人工确认后入库。
+
+---
+
+## 13. 验收用例
+
+| 编号 | 输入 | 期望结果 |
+| :--- | :--- | :--- |
+| AT-1 标准导出 | 对样本包运行 `harness std-export` | `5.3.2.md` 包含表 5.3.2 原文（“双人单侧实验桌 1.20 0.60”），`pdf_pages: [23, 24]`；`5.1.16.md` 包含 `T-BODY-5.1.16`；`4.3.2.md` 包含条文说明（p.77）；所有文件正文均不含 `rules.statement` 串条内容 |
+| AT-2 摘录比对 | 引用 `[^std:GB50099-2011#5.3.25 "实验室中部宜设100m²开敞空间"]` | 通过（原文为 OCR 跨行 `100m / 2`，经 `norm()` 后匹配）；把摘录改为“200m²”则 V1 报错 |
+| AT-3 数字追踪 | 正文手写“28000m²”或“2.8万平方米” | V2 报错；改为 `{{ facts.above_ground_area }}` 后通过；“2025年”“第5章”不报错 |
+| AT-4 缺口双向 | 层数为 `MISSING` 时写 `result=符合`；另一条 deps 全部确认却写 `result=资料不足` | 两处均报 V3 |
+| AT-5 全局重算与锁 | `class_count` 36 → 48 后运行 `calc.py` 与 `harness build` | 成品中所有人数、生均面积、投资同步更新，无残留旧值；修改 lock 块内文字则 V7 报错 |
+| AT-6 结论一致 | 两章对 `4.3.2` 给出不同 result | V5 报错 |
+| AT-7 覆盖率 | `mandatory_official.yaml` 中某条既无标签也未标不适用 | `--gate` 模式下 V6 为 Error |
+| AT-8 Hook | agent 编辑草稿时引入无来源数字 | PostToolUse 返回 `2` 并回灌报错；未修复前 Stop 被阻止；连续 3 轮失败后生成 `escalation.md` 并放行 |
+| AT-9 蜕变测试 | 运行 MT-floors（层数 = 6） | `4.3.2` 结论必须变为“不符合”或“冲突”；未改变则标“疑似套话” |
+
+---
+
+## 14. 排期
+
+| 阶段 | 内容 | 完成标志 |
+| :--- | :--- | :--- |
+| 第 1 周 | `textnorm` + `std-export` 文件树 + `facts.yaml` / `calc.py` / 渲染 + verify V1–V3 + Hooks | AT-1 至 AT-4、AT-8 通过 |
+| 第 2 周 | V4–V7 + `harness build`（Word）+ 批注导入 + 审校简报 + 敏感性 + 提资单 | AT-5 至 AT-7 通过；用 1 个真实项目跑通“初稿 → 改班数 / 层数 → 全局联动” |
+| 第 3–4 周 | 盲重推 + 蜕变测试 + 评审意见回归集（先收集 ≥30 条历史意见）+ 红队 + 度量 + 章节并行 | AT-9 通过；专家改动率开始按章统计 |
+
+**若资源有限，只先做三件事**：
+1. 标准文件树 + `rg`（砍掉整个检索服务）；
+2. 引文摘录校验 + Hook 强制；
+3. 评审意见回归集。
