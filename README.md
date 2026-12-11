@@ -1,0 +1,27 @@
+# 可研报告技术标准知识库与 MCP 检索项目
+
+本项目用于沉淀「AI 撰写可行性研究报告」场景下，基于标准 JSONL 运行时包（`STANDARD_JSONL_RUNTIME_V1`）的 Writing Agent 自动检索触发机制、MCP Server 索引与图谱扩展方案及后续代码实现。
+
+## 目录结构
+
+```text
+feasibility-standard-mcp/
+├── README.md                                  # 项目说明与同事接力指南
+├── .gitignore                                 # 忽略派生索引缓存与运行期临时文件
+├── .agents/
+│   └── rules/
+│       └── standard-retrieval.md              # Antigravity 项目级共享规则（打开仓库自动生效）
+├── docs/
+│   └── feasibility-standard-mcp-design.md     # 核心架构设计方案（含 GB 50099-2011 样本实测分析）
+├── samples/                                   # 存放轻量技术标准 JSONL 样本包（大库建议走对象存储/Git LFS）
+└── src/
+    └── mcp_server/                            # 后续 MCP Server 原型与实现代码目录
+```
+
+## 同事接力指南（Antigravity）
+
+1. 克隆或拉取本仓库到本地，在 **Antigravity** 中将本目录设为当前 **Workspace / Project**（`.agents/rules/standard-retrieval.md` 会自动加载生效）。
+2. 在对话框中直接 `@docs/feasibility-standard-mcp-design.md` 即可基于完整上下文继续推进，例如：
+   - **开发原型**：`@docs/feasibility-standard-mcp-design.md 请在 src/mcp_server/ 下用 Python (FastMCP + SQLite FTS5) 实现可运行的标准库 MCP Server 原型。`
+   - **设计路由**：`@docs/feasibility-standard-mcp-design.md 请针对 50+ 本多行业标准，设计前置标准路由层与新旧版本冲突处理策略。`
+   - **编写校验**：`@docs/feasibility-standard-mcp-design.md 请编写 Writing Agent 的 System Prompt 与写后引用核验脚本。`

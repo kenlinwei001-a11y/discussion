@@ -1,0 +1,19 @@
+# macOS / OS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Derived runtime indexes (runtime_contract: DERIVED_NOT_STORED)
+*.db
+*.sqlite
+*.sqlite3
+.index_cache/
+
+# Env & secrets
+.env
+.env.local
