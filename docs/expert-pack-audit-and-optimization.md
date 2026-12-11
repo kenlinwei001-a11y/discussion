@@ -102,52 +102,55 @@ pipeline_gate (chapter-writer)
 
 ---
 
-## 4. 可执行瘦身与升级方案（保留资产，向方案 C 演进）
+## 4. 可执行瘦身与升级方案（保留资产，严守单一真相源）
 
-> **核心结论**：你们这套专家团的底子已经非常厚，**绝对不需要推倒重来**，完整保留 `workdsh-expert`、`writing-core`、`shape_package` 与 `report-runtime` 底座，只需做 **3 个高杠杆优化** 就能完美适配 **DeepSeek Flash**：
-> 1. **立刻修 Bug**：清理 `agents/lead.md` 中串台的 `chapter-writer` 边界与 ReAct 段落。
-> 2. **把 10 阶段压缩成 4 阶段（合并确定性脚本）**：把 `selfcheck + precheck + readiness_evidence` 合并成 1 条确定性命令（由 Hook 或 `submit_draft` 内部自动跑），减少 Flash 来回传话和丢状态的概率；只在最终 `audit` 阶段路由强推理模型（如 DeepSeek Reasoner）做独立盲审。
-> 3. **接入新标准库**：把你们的 JSONL 标准包通过 `std-export` 导出到 `基准/标准原文/`（一节一 Markdown，自带条文说明与整表），无缝兼容现有的 `chapter-writer` 和 `audit-reviewer`，零重构就能把标准检索准确率拉满。
+> **核心原则**：你们这套专家团的底子已经非常厚，**绝对不需要推倒重来**；同时在吸收极简模式思想时，**严禁引入平行的文件体系（如另建 `facts.yaml` 或另写平行 `verify.py`）导致状态双写**，而是全部落回原底座（`报告上下文.db` + `shape_package` + `report-runtime`），只需做 **3 个高杠杆优化** 就能完美适配 **DeepSeek Flash**：
+> 1. **立刻修 Bug**：清理 `agents/lead.md` 中串台的 `chapter-writer` 边界与 ReAct 段落，去掉 `运动员规则-20261204.md` 日期硬编码。
+> 2. **把 10 阶段压缩成 4 阶段（合并确定性脚本并下沉硬拦截）**：把现有 `self_check + audit_precheck + guard_selfcheck + argument_check` 合并成 1 条确定性门禁入口（由 Hook 或 `submit_draft` 服务端内部自动跑并硬拦截），减少 Flash 来回传话和丢状态的概率；只在最终 `audit` 阶段路由强推理模型（如 DeepSeek Reasoner）做独立盲审。
+> 3. **统一接入 50 份标准体量的混合检索工具**：直接用 JSONL 派生的 **SQLite FTS5 (+ 轻量内存 `numpy` 向量) + 专业两级剪枝 + `GB 55xxx` 优先级 + `std_query` 工具**（详见第 6 节）替代静态扫描，零二次转述直返 Top-3 完整原文。
 
-### 第 1 步：立刻修复 `agents/lead.md` 边界串台（Day 1）
+### 第 1 步：立刻修复 `agents/lead.md` 边界串台与硬编码（Day 1）
 - 删除 `agents/lead.md` 中 `<!-- workdsh:boundaries -->` 下的 `chapter-writer` 任务完成定义、可写正文路径（`teams/write/*.md`）及 3 轮改稿 ReAct 段落；
-- 仅保留主理人专属权限：派工调度、维护 `argument-brief`、触发 `report_checkpoint` / `report_build`、处理升级的 blocker 与收尾。
+- 仅保留主理人专属权限：派工调度、维护 `argument-brief`、触发 `report_checkpoint` / `report_build`、处理升级的 blocker 与收尾；
+- 将 `运动员规则-20261204.md` 改为项目配置项，消除日期硬编码。
 
 ### 第 2 步：把 `wf-chapter` 从 10 阶段压缩为 4 阶段 + 硬门禁下沉（Week 1）
 
 | 原 10 阶段 | 压缩后 4 阶段 | 改造做法 |
 | :--- | :--- | :--- |
 | `pipeline_gate` + `write` + `argument_revision` | **1. `write`（含内置门禁）** | 将 `pipeline_consumer status` 设为开写前自动脚本，将 `argument_check.py` 内嵌进 `submit_draft` 服务端硬拦截（不通过直接拒绝提交并返回三段式报错） |
-| `selfcheck` + `precheck` + `readiness_evidence` | **2. `gate_check`（单条确定性脚本）** | 合并 3 个脚本为 1 条 `harness_gate.py`，由 PostToolUse Hook 自动执行，**不再让 Flash 分 3 步来回传话** |
+| `selfcheck` + `precheck` + `readiness_evidence` | **2. `gate_check`（单条确定性入口）** | 合并现有 `self_check + audit_precheck + guard_selfcheck` 为 1 条统一门禁，由 Hook 或 `submit_draft` 自动执行，**不再让 Flash 分 3 步来回传话** |
 | `pipeline_audit_context` + `audit` | **3. `audit`（强模型盲审）** | 仅此阶段路由强推理模型（如 DeepSeek Reasoner），由脚本自动喂入 `audit-context` |
-| `repair` + `recheck` | **4. `repair_and_recheck`** | 仅当 `audit` 为 FAIL 时触发，Flash 定向修补后重跑 `harness_gate.py` 与 `audit` |
+| `repair` + `recheck` | **4. `repair_and_recheck`** | 仅当 `audit` 为 FAIL 时触发，Flash 定向修补后重跑统一门禁与 `audit` |
 
 ### 第 3 步：双模型分级路由（Week 1–2）
-- **`lead` / `chapter-writer` / `qa-selfcheck`（90% 流量）**：使用 **DeepSeek Flash**，配合单章 ≤32K 上下文装配与范例驱动，压低延迟与成本；
+- **`lead` / `chapter-writer`（90% 流量）**：使用 **DeepSeek Flash**，配合单章 ≤32K 上下文装配与范例驱动，压低延迟与成本；
 - **`audit-reviewer` 与第 3 轮自愈失败升级（10% 关键流量）**：路由至 **DeepSeek Reasoner** 或更强模型，守住最终合规底线。
 
-### 第 4 步：打通 JSONL 标准包与根治机检误报（Week 2）
-- **无缝接入新标准库**：用 `std_export.py` 将 `GB 50099-2011` 等 `STANDARD_JSONL_RUNTIME_V1` 包导出为一节一文件的 Markdown 树，直接放入 `基准/标准原文/`（自带条文说明、整表原文与 PDF 页码），现有 `chapter-writer` 与 `audit-reviewer` **零改造即可消费**；
-- **消除机检正则误报**：逐步引入**引文逐字摘录比对（V1）**与**模板变量数字污点追踪（V2）**替代脆弱的汉字/阿拉伯数字子串碰撞检查，把 `qa-selfcheck` 的误报率压到 5% 以下。
+### 第 4 步：单一真相源下沉计算与升级机检（Week 2）
+- **确定性计算直接读写 `报告上下文.db`**：新增分专业 `calc` 计算模块，直接读取 `slots` 算完派生指标与附表并写回 `slots`（**不另建 `facts.yaml`**），从根源杜绝跨章数字打架；
+- **升级现有统一门禁，消除正则误报**：在合并后的校验脚本内部引入**引文逐字摘录比对**与**数值来源（`slots`）追踪**，替代脆弱的汉字/阿拉伯数字子串碰撞检查，把误报率压到 5% 以下；
+- **接入 50 份标准混合检索工具**：统一采用第 6 节的 `std_query` 混合索引工具，供 `chapter-writer` 与 `audit-reviewer` 共同调用。
 
 ---
 
 ## 5. 决策结论：是否适合作为方案 C（外重内轻）的改造 Base？
 
-**结论：非常适合作为方案 C 的 Base——可直接省掉至少 60% 的重复造轮子工作。但核心纪律是“留骨架、做减法、换内核”，绝不能在原有 10 阶段上继续做加法。**
+**结论：非常适合作为方案 C 的 Base——可直接省掉至少 60% 的重复造轮子工作。但核心纪律是“吸收极简原则，沿用原有载体，严守单一真相源”，绝不能在原底座上平行叠出第二套文件体系。**
 
 ### 5.1 可直接复用的 3 大现成资产（不要推倒重来）
 1. **宏观骨架现成**：`lead`（调度与契约）+ `chapter-writer`（通用写手）+ `audit-reviewer`（独立盲审、禁读 `gen/` 与 `_repair/`），天然契合方案 C 的宏观治理层。
 2. **首个行业包雏形现成**：现有的 `skills/index.yaml` + `writing-core` + `ch01`~`ch10` 路由机制，本质上就是方案 C 里 `packs/edu-school/` 的现成资产；《错误模式库》（19 条）可直接转为首批 `review_cases/` 回归集。
-3. **版本与保护底座现成**：`report-runtime`（commit / diff / checkpoint / build）、`human-owned` 保护（`propose_patch`）与冲突台账（`v_conflicts`）语义完整，可直接复用。
+3. **单一真相源与保护底座现成**：`报告上下文.db`（`materials` / `slots` / `blanks` / `v_conflicts`）、`report-runtime`（commit / diff / checkpoint / build）与 `human-owned` 保护（`propose_patch`）语义完整，直接作为唯一状态底座。
 
-### 5.2 变成方案 C 必须执行的 3 台“减法手术”
+### 5.2 变成方案 C 必须执行的 4 项单一真相源统一手术
 
-| 手术项 | 原 ZIP 现状 | 改造为方案 C 的目标形态 |
+| 维度 | 原 ZIP 现状 | 改造为方案 C 的统一形态（严禁双轨缝合） |
 | :--- | :--- | :--- |
-| **1. 砍阶段、去中间传话** | `wf-chapter` 有 10 个串行阶段，`qa-selfcheck` 占 3 步 | **压成 4 阶段**：取消独立 `qa-selfcheck` Agent 轮次，把 `selfcheck + precheck + readiness` 合并成 1 条确定性 `verify` 脚本，下沉到 `submit_draft` 服务端或 Hook **硬拦截** |
-| **2. 清 Bug 与解耦硬编码** | `lead.md` 边界串台；硬编码 `运动员规则-20261204.md` 与绝对路径 | 删掉 `lead.md` 串台的写手段落；把行业专属 Skill/规则/范例收口到 `packs/edu-school/`，去掉日期硬编码 |
-| **3. 补齐方案 C 微观内核** | 靠 Prompt 叮嘱调 20+ 工具；机检正则误报高；未接 JSONL 标准包 | ① 接入 `std-export` 将 JSONL 标准包导出到 `基准/标准原文/`；<br>② 引入 `facts.yaml + calc.py + section_contract.yaml` 支撑 3 波次并行与数字联动；<br>③ 加上 `context_assembler`（≤28K + 强条预注入）与 `model_router`（90% Flash + `audit` 走 Reasoner） |
+| **1. 编排与阶段** | `wf-chapter` 有 10 个串行阶段，`qa-selfcheck` 占 3 步 | **压成 4 阶段**：取消独立 `qa-selfcheck` Agent 轮次，把现有 4 个检查脚本合并为 1 条确定性门禁，下沉到 `submit_draft` 服务端或 Hook **硬拦截** |
+| **2. 事实与计算** | `报告上下文.db` 的 `slots` 缺确定性计算模块 | **只保留 `报告上下文.db` 为唯一事实库**（不另建 `facts.yaml`）；新增分专业 `calc` 模块直接读写 `slots` 并生成附表 |
+| **3. 标准库检索** | 依赖 `基准/标准原文/` 静态文件，未接入 JSONL 标准包 | **统一只做 1 套索引**（不双轨做 Markdown 树）：JSONL 派生 **SQLite FTS5 (+ 轻量内存 `numpy` 向量) + 专业两级剪枝 + `GB 55xxx` 优先级 + `std_query` 工具**（见第 6 节） |
+| **4. 角色与模型** | `lead.md` 边界串台；单模型跑全流程；硬编码日期文件 | 修掉 `lead.md` 串台 Bug、去硬编码；收口行业资产至 `packs/edu-school/`；接入 `context_assembler`（≤28K + 强条预注入）与双模型路由（90% Flash + `audit` 走 Reasoner） |
 
 **总结拍板**：直接基于本 ZIP 做减法改造成方案 C，是当前性价比最高的路径（预计 **2–3 周** 即可将现有资产升级为稳定跑在 DeepSeek Flash 上的单垂类 MVP，并为后续多行业平台演进预留干净的 `packs/` 扩展口）。
 
