@@ -15,7 +15,8 @@ feasibility-standard-mcp/
 │   ├── feasibility-standard-mcp-design.md           # 标准 JSONL 结构与 MCP 检索设计方案
 │   ├── writing-harness-architecture.md              # 方案 A（强编排模式）：Writing Harness 总体设计 + 插件体系
 │   ├── writing-harness-architecture.svg             # 方案 A 高清矢量框架设计图
-│   └── writing-harness-minimalist-claude-code.md    # 方案 B（极简原生模式）：写作版 Claude Code 3 件套设计
+│   ├── writing-harness-minimalist-claude-code.md    # 方案 B（极简原生模式）：写作版 Claude Code 3 件套设计
+│   └── writing-harness-minimalist-claude-code.svg   # 方案 B 高清矢量框架设计图
 ├── samples/                                   # 存放轻量技术标准 JSONL 样本包（大库建议走对象存储/Git LFS）
 └── src/
     └── mcp_server/                            # 后续 MCP Server 原型与实现代码目录

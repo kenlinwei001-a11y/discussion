@@ -19,6 +19,8 @@
 
 ## 2. 极简原生“3 件套”总体架构
 
+![写作版 Claude Code 极简原生架构图](./writing-harness-minimalist-claude-code.svg)
+
 砍掉所有繁复编排后，整个系统收敛为极其干净的 **3 个核心组件**：
 
 ```text
