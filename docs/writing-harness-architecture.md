@@ -7,6 +7,8 @@
 
 ## 1. 总体架构与核心原则
 
+![Writing Harness 总体框架设计图](./writing-harness-architecture.svg)
+
 1. **文件系统即唯一真相源**：所有事实、检索依据、草稿、冲突和审计结果全部落盘为人类可读、Git 可追踪的文件，人机共读、随时可断点续传与回滚。
 2. **渐进式披露（Progressive Disclosure）**：不把整本规范和几十份客户文件塞进上下文，按章节加载 Skill，通过 MCP 工具按需钻取条款。
 3. **上下文隔离优于拟人化多 Agent**：仅将“消化脏输入”“翻规范库”“独立盲审”拆为轻量 Subagent，保护主写作循环的上下文纯净度。
@@ -126,8 +128,42 @@ project-workspace/
 
 ---
 
-## 8. 分阶段落地路线图
+## 8. 插件化扩展体系（薄底座 + 可插拔能力包）
 
-- **Phase 1（MVP 闭环）**：在 `src/mcp_server/` 落地标准库 MCP Server（`FastMCP + SQLite FTS5 + relations.jsonl` 图谱扩展）+ `project_profile.json` + 单章 `brief → draft` 生成闭环。
-- **Phase 2（确定性门禁与盲审）**：落地 `.harness/hooks/` 4 个确定性校验脚本 + Blind Audit Subagent + Golden Eval 基础评测集。
-- **Phase 3（局部修改全局推演）**：落地 `dependency_graph.json` 依赖图、草稿 Diff 反向回读（`Change Classifier`）、`Impact Diff Plan` 交互与外科手术式 Patch 引擎。
+借鉴 Claude Code 的插件机制，将 **“通用运行底座”** 与 **“行业/能力插件”** 彻底解耦，避免系统演变为难以维护的巨石：
+
+- **Core Harness（薄底座，行业无关）**：Agent 主循环、文件系统工作区、4 层 DAG 依赖图与增量推演引擎、通用 Hook 调度器、Git 快照与 Gate 审批流。
+- **Writing Plugins（可插拔能力包，按项目按需激活）**：将特定行业或专业能力所需的 **MCP Server + Skills + Hooks + Rules + 模板** 打包成独立插件单元。
+
+### 8.1 4 类核心插件（对标 Claude Code 生态）
+
+| 插件类型 | 类比 Claude Code 插件 | 核心职责 | 典型插件举例 |
+| :--- | :--- | :--- | :--- |
+| **① 行业领域包插件** *(Domain Packs)* | 语言/框架插件 *(Next.js / Android)* | 封装法定大纲、章节写作 Skill、适用标准路由表、行业专属校验 Hook | `edu-school-pack`（304号文 + GB 50099 / 建标191）、`hospital-pack`、`industrial-park-pack` |
+| **② 专业计算引擎插件** *(Calc & Solver)* | 构建/测试/DB 插件 *(Pytest / Postgres)* | **严禁让 LLM 心算财务和工程量**，通过 MCP 暴露确定性 Python 计算引擎并输出标准附表 | `finance-model-plugin`（IRR/NPV/现金流）、`quota-calc-plugin`（生均面积/容积率）、`energy-carbon-plugin` |
+| **③ 外部数据与协同插件** *(Connectors)* | GitHub / Linear / Notion / Figma | 接入权威外部数据源，或把 Gate 1/2/3 审批卡片推至团队日常协同工具 | `standard-kb-mcp`（JSONL 标准库 MCP）、`policy-radar-plugin`、`dingtalk-feishu-plugin` |
+| **④ 文档 IO 与审校插件** *(IO & Compliance)* | Linter / Formatter / Code Review | 管好“脏文件进得来、精排版出得去、合规审得严” | `doc-ingest-plugin`（多模态解析 PDF/红线图）、`docx-publisher-plugin`（政府报批 `.docx` 编译与回读）、`gov-304-audit-plugin` |
+
+### 8.2 标准插件包目录形态（以 `edu-school-pack` 为例）
+
+```text
+plugins/edu-school-pack/
+├── plugin.json          # 元信息：适用项目类型、默认绑定标准清单、依赖的 MCP
+├── skills/              # ch01~ch10 各章写作方法论与指标要求
+├── rules/               # 本行业强条与引文红线（如 GB 50099 专用约束）
+├── hooks/               # 行业专属确定性校验脚本（如教室层数上限、生均面积校验）
+└── templates/           # 报批 Word 样式模板与主要技术经济指标表模板
+```
+
+### 8.3 插件生态 3 步演进节奏
+1. **第一批（3 个必装核心插件）**：`standard-kb-mcp`（标准库检索）+ `finance-model-plugin`（确定性财务计算）+ `docx-publisher-plugin`（Word 编译与改稿回读）。
+2. **第二批（抽离第 1 个行业包）**：将最熟的垂类（如中小学/高校可研）抽离为独立行业包，验证“换插件即可写医院/园区可研”。
+3. **第三批（开放给资深咨询师沉淀）**：支持咨询团队把老总工的经验与审校红线沉淀为 `Skill + Hook + Template` 插件包。
+
+---
+
+## 9. 分阶段落地路线图
+
+- **Phase 1（MVP 闭环 + 3 个核心插件）**：在 `src/mcp_server/` 落地标准库 MCP Server（`FastMCP + SQLite FTS5 + relations.jsonl` 图谱扩展）+ `project_profile.json` + 单章 `brief → draft` 生成与 `.docx` 导出闭环。
+- **Phase 2（确定性门禁、盲审与首个行业包）**：落地 `.harness/hooks/` 4 个确定性校验脚本 + Blind Audit Subagent + 抽离 `edu-school-pack` 插件 + Golden Eval 基础评测集。
+- **Phase 3（局部修改全局推演与协同插件）**：落地 `dependency_graph.json` 依赖图、草稿 Diff 反向回读（`Change Classifier`）、`Impact Diff Plan` 交互、外科手术式 Patch 引擎及钉钉/飞书 Gate 审批插件。
