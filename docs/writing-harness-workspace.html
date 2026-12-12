@@ -3,407 +3,666 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>可研智写 · Writing Harness 工作台（完整交互版）</title>
+<title>可研智写 · Writing Harness 工作台</title>
 <style>
   :root {
-    --bg-app: #FFFFFF;
-    --bg-sidebar: #F7F6F3;
-    --bg-panel: #FAF9F6;
-    --bg-hover: #EFECE6;
-    --bg-active: #E8E4DC;
-    --border: #E5E3DC;
-    --border-strong: #CFCBC0;
-    --ink-primary: #161614;
-    --ink-secondary: #5B5952;
-    --ink-muted: #8C8980;
-    --accent-dark: #1A1A18;
-    --chip-bg: #EEF2F7;
-    --chip-border: #C7D4E5;
-    --chip-ink: #1D4173;
-    --cite-bg: #F3F2EE;
-    --cite-border: #D5D2C8;
-    --cite-ink: #3B3A35;
-    --ok-bg: #ECF7F0;
-    --ok-border: #B7E1C6;
-    --ok-ink: #166534;
-    --warn-bg: #FEF7EC;
-    --warn-border: #F5D5A3;
-    --warn-ink: #9A5510;
-    --err-bg: #FEF2F2;
-    --err-border: #F5C2C2;
-    --err-ink: #991B1B;
-    --radius-sm: 6px;
-    --radius-md: 10px;
+    /* Three Signature Tones from Reference Palette */
+    --tone-obsidian: #141515;
+    --tone-obsidian-soft: #242627;
+    --tone-slate: #648695;
+    --tone-slate-deep: #355463;
+    --tone-slate-bg: rgba(100, 134, 149, 0.13);
+    --tone-slate-bd: rgba(100, 134, 149, 0.34);
+    --tone-terra: #D86843;
+    --tone-terra-deep: #A24121;
+    --tone-terra-bg: rgba(216, 104, 67, 0.11);
+    --tone-terra-bd: rgba(216, 104, 67, 0.36);
+
+    /* Architectural Mist & Frosted Glass Tokens */
+    --glass-panel: rgba(255, 255, 255, 0.72);
+    --glass-strong: rgba(255, 255, 255, 0.86);
+    --glass-bar: rgba(246, 247, 248, 0.74);
+    --glass-subtle: rgba(240, 242, 244, 0.65);
+    --glass-hover: rgba(100, 134, 149, 0.10);
+    --glass-border: rgba(20, 21, 21, 0.09);
+    --glass-border-strong: rgba(20, 21, 21, 0.16);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+
+    --ink: #141515;
+    --ink-2: #4A5156;
+    --ink-3: #7A8288;
+
+    --ok-bg: rgba(100, 134, 149, 0.14); --ok-bd: rgba(100, 134, 149, 0.36); --ok-ink: #2C4E5E;
+    --warn-bg: rgba(216, 104, 67, 0.11); --warn-bd: rgba(216, 104, 67, 0.38); --warn-ink: #A24121;
+    --err-bg: rgba(216, 104, 67, 0.18); --err-bd: rgba(216, 104, 67, 0.55); --err-ink: #8E2D12;
+
     --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
-    --font-serif: "Songti SC", "Noto Serif SC", "Georgia", serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: var(--bg-app); color: var(--ink-primary); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  html, body {
+    height: 100%;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    /* Architectural mist canvas with subtle tri-tone ambient glow for real frosted glass depth */
+    background:
+      radial-gradient(640px 420px at 14% 12%, rgba(100, 134, 149, 0.24), transparent 68%),
+      radial-gradient(620px 460px at 88% 82%, rgba(216, 104, 67, 0.18), transparent 70%),
+      radial-gradient(500px 380px at 52% 0%, rgba(255, 255, 255, 0.85), transparent 65%),
+      linear-gradient(145deg, #E2E5E7 0%, #EAECEF 48%, #E4E1DF 100%);
+  }
 
-  .app-shell { display: grid; grid-template-columns: 248px 1fr 376px; height: 100vh; overflow: hidden; }
+  /* Overall Shell */
+  .shell { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 
-  /* ==================== LEFT SIDEBAR ==================== */
-  .sidebar { background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-  .brand-header { padding: 16px 16px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-  .brand-logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14.5px; }
-  .brand-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent-dark); color: #FFF; display: grid; place-items: center; font-family: var(--font-serif); font-size: 13px; }
-  .model-pill { font-size: 10.5px; padding: 2px 7px; border-radius: 99px; background: #EAE7DF; color: var(--ink-secondary); font-weight: 600; }
+  /* ==================== TOP GLOBAL FROSTED RIBBON ==================== */
+  .global-bar {
+    height: 52px;
+    background: var(--glass-bar);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .bar-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .brand-icon {
+    width: 25px; height: 25px; border-radius: 7px;
+    background: var(--tone-obsidian);
+    color: #FFF;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 800; letter-spacing: -1px;
+    box-shadow: 0 2px 6px rgba(20, 21, 21, 0.24), inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+  }
+  .brand-icon::after {
+    content: ""; position: absolute; right: -2px; bottom: -2px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--tone-terra); border: 1.5px solid #F6F7F8;
+  }
+  .sep { color: var(--glass-border-strong); }
+  .proj-name { font-weight: 600; font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .project-box { margin: 12px 12px 8px; padding: 10px 11px; background: #FFF; border: 1px solid var(--border); border-radius: var(--radius-md); }
-  .project-title { font-size: 12.5px; font-weight: 600; color: var(--ink-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .project-meta { font-size: 11px; color: var(--ink-muted); margin-top: 3px; display: flex; justify-content: space-between; }
+  /* Floating Dark-Style Segmented View Tabs */
+  .view-tabs {
+    display: inline-flex;
+    background: rgba(20, 21, 21, 0.06);
+    border: 1px solid var(--glass-border);
+    padding: 2.5px;
+    border-radius: 9px;
+    gap: 2px;
+  }
+  .vtab {
+    border: none; background: transparent; padding: 5px 11px; border-radius: 6.5px;
+    font-size: 12px; color: var(--ink-2); cursor: pointer; font-weight: 500; transition: all 0.14s;
+  }
+  .vtab:hover { color: var(--ink); }
+  .vtab.active {
+    background: var(--tone-obsidian); color: #FFF; font-weight: 600;
+    box-shadow: 0 2px 8px rgba(20, 21, 21, 0.18);
+  }
 
-  .nav-section { padding: 6px 10px 4px; }
-  .nav-label { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.6px; padding: 4px 8px 6px; }
-  .nav-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: var(--radius-sm); cursor: pointer; color: var(--ink-secondary); font-size: 13px; transition: background 0.12s; margin-bottom: 2px; user-select: none; }
-  .nav-item:hover { background: var(--bg-hover); color: var(--ink-primary); }
-  .nav-item.active { background: var(--bg-active); color: var(--ink-primary); font-weight: 600; }
-  .nav-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .nav-badge { font-size: 10.5px; padding: 1px 6px; border-radius: 99px; background: #E5E2D9; color: var(--ink-secondary); font-weight: 600; }
-  .nav-badge.warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-border); }
-  .nav-badge.err { background: var(--err-bg); color: var(--err-ink); border: 1px solid var(--err-border); }
-  .nav-badge.ok { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid var(--ok-border); }
+  /* Clickable Global Vitals Frosted Pill */
+  .vitals {
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 2px 10px rgba(20, 21, 21, 0.06), inset 0 1px 0 rgba(255,255,255,0.9);
+    border-radius: 99px; padding: 3px 10px; font-size: 12px; color: var(--ink-2); white-space: nowrap;
+  }
+  .vital-item {
+    cursor: pointer; padding: 2px 6px; border-radius: 99px; transition: background 0.12s;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .vital-item:hover { background: rgba(100, 134, 149, 0.14); color: var(--ink); }
+  .vital-item strong { color: var(--ink); font-weight: 700; }
+  .vitals .vsep { color: rgba(20, 21, 21, 0.18); }
+  .bar-right { display: flex; align-items: center; gap: 8px; }
 
-  .chapter-scroll { flex: 1; overflow-y: auto; padding: 4px 10px 12px; }
-  .chapter-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 2px; border: 1px solid transparent; user-select: none; }
-  .chapter-item:hover { background: var(--bg-hover); color: var(--ink-primary); }
-  .chapter-item.active { background: #FFF; border-color: var(--border); color: var(--ink-primary); font-weight: 600; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-  .dot.full { background: #16A34A; }
-  .dot.core { background: #D97706; }
-  .dot.skel { background: #A8A29E; }
-
-  .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
-  .btn { border: 1px solid var(--border-strong); background: #FFF; color: var(--ink-primary); padding: 7px 11px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.12s; user-select: none; }
-  .btn:hover { background: var(--bg-hover); }
-  .btn-dark { background: var(--accent-dark); color: #FFF; border-color: var(--accent-dark); }
-  .btn-dark:hover { background: #2E2E2B; }
+  /* Frosted & Tri-Tone Buttons */
+  .btn {
+    border: 1px solid var(--glass-border-strong);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--ink);
+    padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.14s; white-space: nowrap; user-select: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85);
+  }
+  .btn:hover { background: rgba(255, 255, 255, 0.96); border-color: rgba(20,21,21,0.28); }
+  .btn.active-toggle { background: var(--tone-slate-bg); border-color: var(--tone-slate); color: var(--tone-slate-deep); font-weight: 600; }
+  .btn-dark { background: var(--tone-obsidian); color: #FFF; border-color: var(--tone-obsidian); box-shadow: 0 2px 8px rgba(20,21,21,0.18); }
+  .btn-dark:hover { background: var(--tone-obsidian-soft); border-color: var(--tone-obsidian-soft); }
+  .btn-terra { background: var(--tone-terra); color: #FFF; border-color: var(--tone-terra); box-shadow: 0 2px 10px rgba(216,104,67,0.28); }
+  .btn-terra:hover { background: #C45935; border-color: #C45935; }
+  .btn-slate { background: var(--tone-slate); color: #FFF; border-color: var(--tone-slate); }
+  .btn-slate:hover { background: #537382; border-color: #537382; }
+  .btn-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-bd); }
+  .btn-ok:hover { background: rgba(100, 134, 149, 0.24); }
   .btn-sm { padding: 4px 9px; font-size: 11.5px; }
-  .btn-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
-  .btn-ok:hover { background: #DCF2E4; }
 
-  /* ==================== CENTER CANVAS ==================== */
-  .main-canvas { display: flex; flex-direction: column; overflow: hidden; background: var(--bg-app); }
-  .topbar { height: 52px; border-bottom: 1px solid var(--border); padding: 0 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 10px; }
-  .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-secondary); min-width: 0; }
-  .breadcrumb strong { color: var(--ink-primary); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  /* ==================== 3-PANE FROSTED BODY ==================== */
+  .body-grid {
+    flex: 1; display: grid; grid-template-columns: 220px 1fr 376px;
+    overflow: hidden; transition: grid-template-columns 0.18s ease;
+    gap: 10px; padding: 10px;
+  }
+  .body-grid.right-collapsed { grid-template-columns: 220px 1fr 0px; gap: 10px 10px; }
+  .body-grid.left-collapsed { grid-template-columns: 0px 1fr 376px; }
+  .body-grid.left-collapsed.right-collapsed { grid-template-columns: 0px 1fr 0px; gap: 0; }
+  .body-grid.left-collapsed .left-rail, .body-grid.right-collapsed .right-rail { border: none; opacity: 0; pointer-events: none; }
 
-  .segmented { display: inline-flex; background: var(--bg-sidebar); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 2px; }
-  .seg-btn { border: none; background: transparent; padding: 4px 10px; font-size: 11.5px; color: var(--ink-secondary); border-radius: 4px; cursor: pointer; font-weight: 500; }
-  .seg-btn.active { background: #FFF; color: var(--ink-primary); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  /* Shared Glass Card Shell for the 3 Panes */
+  .left-rail, .workspace, .right-rail {
+    background: var(--glass-panel);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 8px 30px rgba(20, 21, 21, 0.06), var(--glass-highlight);
+    border-radius: 14px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .workspace { background: rgba(255, 255, 255, 0.84); }
 
-  .view-container { flex: 1; overflow-y: auto; padding: 26px 40px 64px; display: none; }
-  .view-container.active { display: block; }
+  /* LEFT RAIL */
+  .rail-group-title { font-size: 10.5px; font-weight: 700; color: var(--ink-3); padding: 13px 14px 6px; letter-spacing: 0.5px; display: flex; justify-content: space-between; align-items: center; }
+  .chapter-list { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
+  .ch-item { display: flex; align-items: center; justify-content: space-between; padding: 6.5px 9px; border-radius: 8px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; margin-bottom: 2px; user-select: none; transition: all 0.12s; }
+  .ch-item:hover { background: var(--glass-hover); color: var(--ink); }
+  .ch-item.active {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--tone-slate-bd);
+    color: var(--ink); font-weight: 600;
+    box-shadow: 0 2px 8px rgba(100, 134, 149, 0.12);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot.full { background: var(--tone-slate); }
+  .dot.core { background: var(--tone-terra); }
+  .dot.skel { background: #B8C0C4; }
 
-  .doc-sheet { max-width: 780px; margin: 0 auto; }
-  .doc-kicker { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .doc-h1 { font-family: var(--font-serif); font-size: 25px; font-weight: 700; color: var(--ink-primary); margin-bottom: 18px; }
-  .doc-h2 { font-size: 15px; font-weight: 700; color: var(--ink-primary); margin: 22px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+  .pdf-list { padding: 6px 10px 10px; border-top: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 5px; }
+  .pdf-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.72); border: 1px solid var(--glass-border);
+    border-radius: 7px; padding: 4.5px 8px; font-size: 11.5px; color: var(--ink); cursor: pointer; max-width: 100%;
+    transition: all 0.12s;
+  }
+  .pdf-pill:hover { background: #FFF; border-color: var(--tone-slate-bd); }
+  .pdf-tag { background: var(--tone-terra); color: #FFF; font-size: 8.5px; font-weight: 800; padding: 1px 4px; border-radius: 3.5px; flex-shrink: 0; letter-spacing: 0.2px; }
+  .pdf-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rail-footer { padding: 10px; border-top: 1px solid var(--glass-border); }
 
-  .block { position: relative; padding: 10px 14px; border-radius: var(--radius-md); margin-bottom: 12px; border: 1px solid transparent; transition: all 0.15s; }
-  .block:hover { border-color: var(--border); background: #FCFBF9; }
-  .block:focus-within { border-color: var(--border-strong); background: #FFF; outline: none; }
-  .block-tag { position: absolute; right: 10px; top: 8px; font-size: 10px; color: var(--ink-muted); font-family: var(--font-mono); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
-  .block:hover .block-tag { opacity: 1; }
-  .block p { font-size: 14.5px; line-height: 1.85; color: #222220; outline: none; }
+  /* ==================== CENTER WORKSPACE ==================== */
+  .ws-toolbar {
+    height: 46px; border-bottom: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.52);
+    padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+  }
+  .ws-tools-left, .ws-tools-right { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .segmented { display: inline-flex; background: rgba(20, 21, 21, 0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 2px; }
+  .seg-btn { border: none; background: transparent; padding: 3.5px 9px; font-size: 11.5px; color: var(--ink-2); border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.12s; }
+  .seg-btn.active { background: #FFF; color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(20,21,21,0.08); }
 
-  .block.human-locked { background: #FAF9F5; border: 1px solid var(--border); border-left: 3px solid var(--accent-dark); }
-  .lock-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-secondary); background: #EFECE5; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; font-weight: 600; cursor: pointer; user-select: none; }
-  .lock-badge:hover { background: #E3DFD5; }
+  /* Collapsible Inline Fact Strip (Zero-Jump Refinement C) */
+  .fact-strip {
+    display: none;
+    background: linear-gradient(90deg, rgba(100,134,149,0.10), rgba(255,255,255,0.75), rgba(216,104,67,0.07));
+    border-bottom: 1px solid var(--glass-border);
+    padding: 10px 18px;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .fact-strip.open { display: flex; }
+  .fstrip-card {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--glass-border);
+    border-radius: 9px; padding: 5px 10px; font-size: 12px;
+    box-shadow: 0 2px 6px rgba(20,21,21,0.04);
+  }
+  .fstrip-card label { color: var(--ink-3); font-size: 11px; font-weight: 600; }
+  .fstrip-card input {
+    width: 68px; border: 1px solid var(--glass-border-strong); border-radius: 5px;
+    padding: 2px 6px; font-size: 12px; font-weight: 700; color: var(--ink); background: #FFF;
+  }
+  .fstrip-lock { cursor: pointer; font-size: 12px; user-select: none; }
 
-  .slot-chip { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; margin: 0 2px; border-radius: 5px; background: var(--chip-bg); border: 1px solid var(--chip-border); color: var(--chip-ink); font-weight: 600; font-size: 13.5px; cursor: pointer; transition: all 0.15s; }
-  .slot-chip:hover { background: #DDE7F5; }
-  .slot-chip.updated { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+  .ws-scroll { flex: 1; overflow-y: auto; padding: 24px 36px 76px; display: none; }
+  .ws-scroll.active { display: block; }
 
-  .cite-pill { display: inline-flex; align-items: center; padding: 0 6px; margin: 0 2px; border-radius: 4px; background: var(--cite-bg); border: 1px solid var(--cite-border); color: var(--cite-ink); font-size: 11.5px; font-family: var(--font-mono); cursor: pointer; vertical-align: 1px; }
-  .cite-pill:hover { background: #E7E4DC; border-color: #B9B4A6; }
+  /* Document Sheet */
+  .doc-sheet { max-width: 760px; margin: 0 auto; }
+  .doc-meta { font-size: 11.5px; color: var(--ink-3); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .doc-h1 { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--ink); margin-bottom: 18px; letter-spacing: -0.2px; }
+  .doc-h2 { font-size: 14px; font-weight: 700; margin: 22px 0 10px; display: flex; align-items: center; justify-content: space-between; }
 
-  .blank-card { background: var(--warn-bg); border: 1.5px dashed var(--warn-border); border-radius: var(--radius-md); padding: 14px 16px; margin: 14px 0; }
-  .blank-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
-  .blank-title { font-weight: 700; font-size: 13px; color: var(--warn-ink); }
-  .blank-desc { font-size: 12.5px; color: #7C4A15; margin-bottom: 10px; }
-  .blank-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .blank-input { border: 1px solid var(--warn-border); background: #FFF; padding: 5px 9px; border-radius: var(--radius-sm); font-size: 12.5px; width: 130px; }
+  .block { position: relative; padding: 11px 15px; border-radius: 10px; margin-bottom: 11px; border: 1px solid transparent; transition: all 0.14s; }
+  .block:hover { border-color: var(--glass-border); background: rgba(255, 255, 255, 0.8); }
+  .block:focus-within { border-color: var(--tone-slate-bd); background: #FFF; box-shadow: 0 4px 14px rgba(100,134,149,0.08); }
+  .block-id { position: absolute; right: 10px; top: 8px; font-size: 10px; color: var(--ink-3); font-family: var(--font-mono); opacity: 0; pointer-events: none; }
+  .block:hover .block-id { opacity: 1; }
+  .block p { font-size: 14.5px; line-height: 1.86; color: #1E2022; outline: none; }
 
-  .patch-card { background: #FFF; border: 1.5px solid #161614; border-radius: var(--radius-md); padding: 14px 16px; margin: 16px 0; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-  .patch-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); gap: 8px; }
-  .patch-title { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .diff-del { background: var(--err-bg); color: var(--err-ink); text-decoration: line-through; padding: 3px 6px; border-radius: 3px; font-size: 13px; display: block; margin-bottom: 6px; }
-  .diff-add { background: var(--ok-bg); color: var(--ok-ink); padding: 5px 8px; border-radius: 4px; font-size: 13.5px; display: block; line-height: 1.7; }
+  .block.human-locked {
+    background: rgba(20, 21, 21, 0.03);
+    border: 1px solid var(--glass-border);
+    border-left: 3.5px solid var(--tone-obsidian);
+  }
+  .lock-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-2); background: rgba(20,21,21,0.07); padding: 2px 8px; border-radius: 6px; margin-bottom: 6px; font-weight: 600; cursor: pointer; user-select: none; }
+  .lock-badge:hover { background: rgba(20,21,21,0.12); }
+
+  /* Slate-Tone Slot Chips */
+  .slot-chip {
+    display: inline-flex; align-items: center; padding: 0 7px; margin: 0 2px; border-radius: 6px;
+    background: var(--tone-slate-bg); border: 1px solid var(--tone-slate-bd); color: var(--tone-slate-deep);
+    font-weight: 600; font-size: 13.5px; cursor: pointer; transition: all 0.12s;
+  }
+  .slot-chip:hover { background: rgba(100, 134, 149, 0.24); transform: translateY(-0.5px); }
+  .slot-chip.updated { background: var(--tone-terra-bg); border-color: var(--tone-terra-bd); color: var(--tone-terra-deep); }
+
+  .cite-pill {
+    display: inline-flex; align-items: center; padding: 0 6px; margin: 0 2px; border-radius: 5px;
+    background: rgba(20, 21, 21, 0.05); border: 1px solid var(--glass-border-strong); color: var(--ink-2);
+    font-size: 11.5px; font-family: var(--font-mono); cursor: pointer; vertical-align: 1px;
+  }
+  .cite-pill:hover { background: var(--tone-obsidian); color: #FFF; border-color: var(--tone-obsidian); }
+
+  /* Terracotta Blank & Obsidian Patch Cards */
+  .blank-card {
+    background: var(--tone-terra-bg);
+    backdrop-filter: blur(10px);
+    border: 1.5px dashed var(--tone-terra-bd);
+    border-radius: 12px; padding: 14px 16px; margin: 14px 0; transition: box-shadow 0.25s;
+  }
+  .blank-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
+  .blank-title { font-weight: 700; font-size: 13px; color: var(--tone-terra-deep); }
+  .blank-desc { font-size: 12.5px; color: #7C351B; margin-bottom: 10px; }
+  .blank-input { border: 1px solid var(--glass-border-strong); background: #FFF; padding: 5px 9px; border-radius: 7px; font-size: 12.5px; width: 132px; }
+
+  .patch-card {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid var(--tone-obsidian);
+    border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+    box-shadow: 0 10px 26px rgba(20, 21, 21, 0.09); transition: box-shadow 0.25s;
+  }
+  .patch-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--glass-border); gap: 8px; }
+  .diff-del { background: var(--err-bg); color: var(--err-ink); text-decoration: line-through; padding: 4px 8px; border-radius: 5px; font-size: 13px; display: block; margin-bottom: 6px; }
+  .diff-add { background: var(--ok-bg); color: var(--ok-ink); padding: 6px 9px; border-radius: 6px; font-size: 13.5px; display: block; line-height: 1.7; }
   .patch-foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
-  .skel-box { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; background: var(--bg-panel); margin-bottom: 14px; }
-  .skel-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .flash-ring { box-shadow: 0 0 0 3px var(--tone-terra), 0 10px 28px rgba(216,104,67,0.22) !important; }
+
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid var(--ok-bd); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-bd); }
+  .pill.err { background: var(--err-bg); color: var(--err-ink); border: 1px solid var(--err-bd); }
+  .pill.neutral { background: rgba(20,21,21,0.06); color: var(--ink-2); border: 1px solid var(--glass-border); }
+
+  /* Legora-style Airy Tabular Review Table */
+  .legora-table { width: 100%; border-collapse: collapse; font-size: 13px; background: rgba(255,255,255,0.72); border-radius: 10px; overflow: hidden; }
+  .legora-table th { text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--glass-border); border-right: 1px solid rgba(20,21,21,0.04); background: rgba(246,247,248,0.85); }
+  .legora-table td { padding: 11px 12px; border-bottom: 1px solid rgba(20,21,21,0.06); border-right: 1px solid rgba(20,21,21,0.03); vertical-align: middle; }
+  .legora-table tbody tr:hover td { background: rgba(100,134,149,0.06); }
+  .row-num { color: var(--ink-3); font-size: 12px; width: 34px; text-align: center; }
+  .tcell { cursor: pointer; }
+  .tcell:hover { background: rgba(100,134,149,0.12) !important; }
+  .tcell-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; }
+  .tcell-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+  .skel-box { border: 1px solid var(--glass-border); border-radius: 11px; padding: 14px 16px; background: rgba(255,255,255,0.7); margin-bottom: 14px; }
+  .skel-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--glass-border); font-size: 13px; }
   .skel-row:last-child { border-bottom: none; }
 
-  .data-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.5px; border: 1px solid var(--border); }
-  .data-table th { background: var(--bg-sidebar); text-align: left; padding: 8px 11px; font-weight: 600; color: var(--ink-secondary); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
-  .data-table td { padding: 8px 11px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: top; }
-  .data-table tr:hover td { background: #FCFBF8; }
-
-  .grid-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
-  .tabular-cell { cursor: pointer; transition: background 0.12s; }
-  .tabular-cell:hover { background: #F0EFEA !important; }
-  .cell-val { font-weight: 600; color: var(--ink-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .cell-src { font-size: 11px; color: var(--ink-muted); margin-top: 3px; }
-  .lock-icon { cursor: pointer; padding: 1px 4px; border-radius: 4px; }
-  .lock-icon:hover { background: #E3DFD5; }
-
-  .pill { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 600; white-space: nowrap; }
-  .pill.ok { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid var(--ok-border); }
-  .pill.warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-border); }
-  .pill.err { background: var(--err-bg); color: var(--err-ink); border: 1px solid var(--err-border); }
-  .pill.neutral { background: #EFECE6; color: var(--ink-secondary); }
-
-  .search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
-  .search-bar input { flex: 1; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; }
-  .std-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 10px; background: #FFF; cursor: pointer; transition: border-color 0.12s; }
-  .std-card:hover { border-color: var(--ink-primary); }
+  .std-card { border: 1px solid var(--glass-border); background: rgba(255,255,255,0.76); border-radius: 10px; padding: 13px 15px; margin-bottom: 9px; cursor: pointer; transition: all 0.12s; }
+  .std-card:hover { border-color: var(--tone-slate); background: #FFF; }
   .wave-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
-  .wave-col { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; background: var(--bg-panel); }
+  .wave-col { border: 1px solid var(--glass-border); border-radius: 12px; padding: 14px; background: rgba(255,255,255,0.75); }
 
-  /* ==================== RIGHT PANEL ==================== */
-  .right-panel { background: var(--bg-panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-  .panel-tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 12px; background: #F5F4F0; }
-  .panel-tab { padding: 13px 12px 11px; font-size: 12.5px; font-weight: 600; color: var(--ink-muted); cursor: pointer; border-bottom: 2px solid transparent; user-select: none; }
-  .panel-tab.active { color: var(--ink-primary); border-bottom-color: var(--ink-primary); }
+  /* ==================== FAR-RIGHT RAIL: FROSTED LEGORA ASSISTANT ==================== */
+  .rtabs { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding: 0 12px; height: 46px; flex-shrink: 0; background: rgba(255,255,255,0.45); }
+  .rtab-group { display: flex; gap: 4px; height: 100%; }
+  .rtab { border: none; background: transparent; padding: 0 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); cursor: pointer; border-bottom: 2px solid transparent; height: 100%; transition: color 0.12s; }
+  .rtab.active { color: var(--ink); border-bottom-color: var(--tone-obsidian); }
 
-  .panel-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: none; }
-  .panel-body.active { display: flex; flex-direction: column; gap: 12px; }
+  .rpane { flex: 1; overflow-y: auto; display: none; position: relative; }
+  .rpane.active { display: flex; flex-direction: column; }
 
-  .source-toggles { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-  .toggle-chip { font-size: 11px; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border-strong); background: #FFF; color: var(--ink-secondary); cursor: pointer; user-select: none; }
-  .toggle-chip.on { background: var(--accent-dark); color: #FFF; border-color: var(--accent-dark); }
-  .mention-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
-  .mention-btn { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #EFECE6; color: var(--ink-secondary); border: none; cursor: pointer; }
-  .mention-btn:hover { background: #E3DFD5; color: var(--ink-primary); }
+  .chat-stream { flex: 1; overflow-y: auto; padding: 16px 18px 144px; display: flex; flex-direction: column; gap: 16px; }
+  .u-msg-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .u-avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--tone-obsidian); color: #FFF; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+  .u-bubble { background: rgba(20, 21, 21, 0.06); color: var(--ink); padding: 10px 13px; border-radius: 13px; max-width: 88%; font-size: 13px; line-height: 1.6; border: 1px solid rgba(255,255,255,0.7); }
+  .ai-msg { display: flex; flex-direction: column; gap: 8px; }
+  .ai-star { width: 24px; height: 24px; border-radius: 50%; background: var(--tone-slate-bg); color: var(--tone-slate-deep); display: grid; place-items: center; font-size: 13px; border: 1px solid var(--tone-slate-bd); }
+  .ai-body { font-size: 13px; line-height: 1.72; color: #1F2224; }
+  .ai-body h5 { font-size: 13.5px; font-weight: 700; margin: 10px 0 4px; color: var(--ink); }
 
-  .msg { padding: 10px 12px; border-radius: var(--radius-md); font-size: 12.5px; line-height: 1.6; }
-  .msg.ai { background: #FFF; border: 1px solid var(--border); }
-  .msg.user { background: #EAE7DF; color: var(--ink-primary); align-self: flex-end; max-width: 90%; }
-  .chat-composer { border-top: 1px solid var(--border); padding: 12px; background: #FFF; }
-  .chat-composer textarea { width: 100%; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 8px 10px; font-family: inherit; font-size: 12.5px; resize: none; height: 60px; }
-  .composer-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  /* Legora Frosted Floating Context Pill + Composer Dock */
+  .floating-dock {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 15px 14px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(246,247,248,0.86) 38%, rgba(246,247,248,0.97) 100%);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .context-pill {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 99px; padding: 5px 11px; font-size: 11.5px; color: var(--ink-2);
+    box-shadow: 0 4px 14px rgba(20, 21, 21, 0.08); cursor: pointer; max-width: 100%;
+  }
+  .context-pill:hover { border-color: var(--tone-slate-bd); }
+  .ctx-dot { width: 15px; height: 15px; border-radius: 4.5px; background: var(--tone-terra); color: #FFF; font-size: 9px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; }
+  .composer-box {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(20, 21, 21, 0.14);
+    border-radius: 16px; padding: 7px 8px 7px 14px;
+    box-shadow: 0 8px 24px rgba(20, 21, 21, 0.09), inset 0 1px 0 #FFF;
+  }
+  .composer-box input { flex: 1; border: none; outline: none; font-size: 13px; font-family: inherit; background: transparent; color: var(--ink); }
+  .send-circle { width: 29px; height: 29px; border-radius: 50%; border: none; background: var(--tone-obsidian); color: #FFF; cursor: pointer; display: grid; place-items: center; font-size: 14px; font-weight: 700; transition: all 0.14s; }
+  .send-circle:hover { background: var(--tone-terra); }
+  .quick-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .qchip { font-size: 10.5px; padding: 2.5px 8px; border-radius: 99px; border: 1px solid var(--glass-border-strong); background: rgba(255,255,255,0.78); color: var(--ink-2); cursor: pointer; transition: all 0.12s; }
+  .qchip:hover { border-color: var(--tone-slate); color: var(--tone-slate-deep); background: #FFF; }
 
-  .info-card { background: #FFF; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; }
-  .info-card h4 { font-size: 12.5px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .quote-box { background: var(--bg-sidebar); border-left: 2.5px solid var(--ink-primary); padding: 8px 10px; font-size: 12px; color: var(--ink-primary); margin: 8px 0; line-height: 1.65; white-space: pre-line; }
-  .gate-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F0EEE8; font-size: 12px; }
+  .pad-pane { padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+  .info-card { background: rgba(255,255,255,0.78); border: 1px solid var(--glass-border); border-radius: 11px; padding: 13px 14px; }
+  .info-card h4 { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .quote-box { background: rgba(255,255,255,0.92); border: 1px solid var(--glass-border); border-left: 3px solid var(--tone-slate); padding: 9px 11px; font-size: 12px; line-height: 1.68; white-space: pre-line; border-radius: 6px; margin-bottom: 8px; }
+  .gate-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--glass-border); font-size: 12px; }
   .gate-row:last-child { border-bottom: none; }
 
-  /* Modal */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(20,20,18,0.42); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
-  .modal-backdrop.open { display: flex; }
-  .modal { background: #FFF; border-radius: 12px; max-width: 620px; width: 100%; max-height: 82vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.2); border: 1px solid var(--border); }
-  .modal-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--bg-sidebar); }
-  .modal-body { padding: 18px; overflow-y: auto; font-size: 13px; }
-  .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--bg-panel); }
+  /* Floating SlotChip Micro-Popover (Zero-Jump Refinement A) */
+  .slot-popover {
+    position: fixed; z-index: 90; width: 290px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 13px; padding: 13px 14px;
+    box-shadow: 0 18px 44px rgba(20, 21, 21, 0.18), 0 0 0 1px rgba(20, 21, 21, 0.08);
+    display: none;
+  }
+  .slot-popover.open { display: block; }
+  .pop-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12.5px; font-weight: 700; }
+  .pop-meta { font-size: 11.5px; color: var(--ink-2); margin-bottom: 10px; line-height: 1.5; }
+  .pop-row { display: flex; gap: 6px; align-items: center; }
 
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent-dark); color: #FFF; padding: 9px 16px; border-radius: 8px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 120; }
+  /* Frosted Modal & Toast */
+  .modal-bg { position: fixed; inset: 0; background: rgba(20, 21, 21, 0.34); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border-radius: 15px; max-width: 620px; width: 100%; max-height: 82vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 28px 70px rgba(20, 21, 21, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+  }
+  .modal-head { padding: 14px 18px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; background: rgba(246,247,248,0.75); }
+  .modal-body { padding: 18px; overflow-y: auto; font-size: 13px; }
+  .modal-foot { padding: 12px 18px; border-top: 1px solid var(--glass-border); display: flex; justify-content: flex-end; gap: 8px; background: rgba(246,247,248,0.75); }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--tone-obsidian); color: #FFF; padding: 8px 16px; border-radius: 10px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 0.18s; z-index: 120; box-shadow: 0 10px 28px rgba(20,21,21,0.24); }
   .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 
-<div class="app-shell">
-  <!-- ==================== LEFT SIDEBAR ==================== -->
-  <aside class="sidebar">
-    <div class="brand-header">
-      <div class="brand-logo">
-        <div class="brand-mark">研</div>
-        <span>Harness OS</span>
+<div class="shell">
+  <!-- ==================== TOP GLOBAL FROSTED RIBBON ==================== -->
+  <header class="global-bar">
+    <div class="bar-left">
+      <div class="brand">
+        <div class="brand-icon">III</div>
+        <span>可研智写</span>
       </div>
-      <span class="model-pill">Flash + R1</span>
-    </div>
-
-    <div class="project-box">
-      <div class="project-title">XX市第一实验中学新建工程</div>
-      <div class="project-meta">
-        <span>行业包：edu-school</span>
-        <span id="sidebar-scale">36班 · 2.8万m²</span>
-      </div>
-    </div>
-
-    <div class="nav-section">
-      <div class="nav-label">工作台视图</div>
-      <div class="nav-item active" id="nav-editor" onclick="switchView('editor')">
-        <span class="nav-left">📄 富媒体共编工作台</span>
-        <span class="nav-badge warn" id="nav-blank-count">1 留白</span>
-      </div>
-      <div class="nav-item" id="nav-tabular" onclick="switchView('tabular')">
-        <span class="nav-left">⊞ 项目事实矩阵</span>
-        <span class="nav-badge" id="nav-slot-count">6 槽位</span>
-      </div>
-      <div class="nav-item" id="nav-standards" onclick="switchView('standards')">
-        <span class="nav-left">§ 50+ 技术标准库</span>
-        <span class="nav-badge">41/47</span>
-      </div>
-      <div class="nav-item" id="nav-workflows" onclick="switchView('workflows')">
-        <span class="nav-left">↻ 三波次与 Diff-Audit</span>
-        <span class="nav-badge">3 Wave</span>
+      <span class="sep">/</span>
+      <span class="proj-name">XX市第一实验中学新建工程</span>
+      <div class="view-tabs">
+        <button class="vtab active" id="vtab-editor" onclick="switchView('editor')">正文共编</button>
+        <button class="vtab" id="vtab-tabular" onclick="switchView('tabular')">事实矩阵</button>
+        <button class="vtab" id="vtab-standards" onclick="switchView('standards')">50+标准</button>
+        <button class="vtab" id="vtab-workflows" onclick="switchView('workflows')">波次与日志</button>
       </div>
     </div>
 
-    <div class="nav-label" style="padding: 8px 18px 4px;">304 大纲章节（点击切换）</div>
-    <div class="chapter-scroll" id="chapter-list"></div>
-
-    <div class="sidebar-footer">
-      <button class="btn btn-dark" onclick="openExportModal()">导出报批 Word (.docx)</button>
-      <button class="btn" onclick="openDataRequestModal()">生成客户提资单</button>
-    </div>
-  </aside>
-
-  <!-- ==================== CENTER CANVAS ==================== -->
-  <main class="main-canvas">
-    <header class="topbar">
-      <div class="breadcrumb">
-        <span id="bc-parent">第五章 建设方案</span>
-        <span>/</span>
-        <strong id="topbar-title">5.2 教学及实验用房建设方案</strong>
-        <span class="pill ok" id="topbar-gate">硬门禁 V1–V7 通过</span>
-      </div>
-      <div class="topbar-actions">
-        <div class="segmented" title="章节 3 态渐进生长模式">
-          <button class="seg-btn" id="seg-skeleton" onclick="setMaturity('skeleton')">骨架</button>
-          <button class="seg-btn active" id="seg-core" onclick="setMaturity('core')">核心版</button>
-          <button class="seg-btn" id="seg-full" onclick="setMaturity('full')">完整扩写</button>
-        </div>
-        <button class="btn btn-sm btn-dark" id="btn-sim" onclick="toggleGlobalSimulation()">⚡ 模拟变更：48班 / 6层</button>
-      </div>
-    </header>
-
-    <!-- VIEW 1: RICH-MEDIA CO-EDITING EDITOR -->
-    <section id="view-editor" class="view-container active">
-      <div class="doc-sheet" id="editor-root"></div>
-    </section>
-
-    <!-- VIEW 2: TABULAR REVIEW -->
-    <section id="view-tabular" class="view-container">
-      <div class="grid-header">
-        <div>
-          <h2 style="font-size:18px;font-weight:700;">项目事实矩阵（Tabular Review · 唯一真相源）</h2>
-          <p style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">点击单元格查看溯源或直接修改数值；点击 🔒 切换锁定状态（修改后 0.1s 同步全篇）</p>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-sm" onclick="simulateUploadDoc()">+ 模拟上传新批复文件</button>
-          <button class="btn btn-sm btn-dark" onclick="freezeAllFacts()">🔒 冻结全部已确认事实</button>
-        </div>
-      </div>
-      <table class="data-table" id="tabular-table"></table>
-    </section>
-
-    <!-- VIEW 3: 50+ TECHNICAL STANDARDS -->
-    <section id="view-standards" class="view-container">
-      <div class="grid-header">
-        <div>
-          <h2 style="font-size:18px;font-weight:700;">50+ 技术标准双层检索台（L1 热引用 + L2 20ms 混合索引）</h2>
-          <p style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">优先级：全文强制 GB 55xxx &gt; 地方强标 &gt; 现行国标 · 强条覆盖率 <strong>41 / 47</strong></p>
-        </div>
-        <span class="pill ok" id="std-latency">索引就绪 · 18ms</span>
-      </div>
-      <div class="search-bar">
-        <input type="text" id="std-search-input" placeholder="输入条号或术语，如：五层以上、可比容积率、开敞空间、实验桌、防火..." oninput="renderStandards()" />
-        <button class="btn btn-dark" onclick="runStdQuery()">检索 std_query</button>
-      </div>
-      <div id="std-list"></div>
-    </section>
-
-    <!-- VIEW 4: 3-WAVE WORKFLOWS -->
-    <section id="view-workflows" class="view-container">
-      <div class="grid-header">
-        <div>
-          <h2 style="font-size:18px;font-weight:700;">三波次并行调度与 Diff-Audit 工作流</h2>
-          <p style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">确定性 Python 调度器（取代常驻主理人）· DeepSeek Flash (90%) + Reasoner (10%)</p>
-        </div>
-        <button class="btn btn-sm btn-dark" onclick="runWaveSimulation()">▶ 运行三波次 + Diff-Audit 闭环</button>
-      </div>
-      <div class="wave-grid" id="wave-grid"></div>
-      <div class="info-card" style="margin-top:16px;">
-        <h4><span>执行日志（wave_runner.py + submit_draft 硬门禁）</span><span class="pill neutral" id="wf-status-pill">待运行</span></h4>
-        <div class="quote-box" id="wf-log" style="font-family:var(--font-mono);font-size:11.5px;">点击右上角「▶ 运行三波次 + Diff-Audit 闭环」查看完整调度与硬门禁日志。</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ==================== RIGHT CONTEXT & ASSISTANT PANEL ==================== -->
-  <aside class="right-panel">
-    <div class="panel-tabs">
-      <div class="panel-tab active" id="tab-assistant" onclick="switchRightTab('assistant')">助手</div>
-      <div class="panel-tab" id="tab-inspector" onclick="switchRightTab('inspector')">溯源与原文</div>
-      <div class="panel-tab" id="tab-audit" onclick="switchRightTab('audit')">Diff-Audit</div>
+    <!-- Clickable Global Vitals (Zero-Jump Refinement D) -->
+    <div class="vitals" title="点击任意指标直达定位或就地调参">
+      <span class="vital-item" onclick="toggleFactStrip(true)" title="点击展开就地事实对照条"><strong id="kpi-class">36</strong> 班</span><span class="vsep">·</span>
+      <span class="vital-item" onclick="toggleFactStrip(true)" title="点击展开就地事实对照条"><strong id="kpi-area">2.8万</strong> m²</span><span class="vsep">·</span>
+      <span class="vital-item" onclick="toggleFactStrip(true)" title="点击展开就地事实对照条"><strong id="kpi-cost">1.54亿</strong></span><span class="vsep">·</span>
+      <span class="vital-item" id="kpi-blank" onclick="jumpToBlank()" style="color:var(--warn-ink);font-weight:600;" title="点击直达留白卡">1 留白</span><span class="vsep">·</span>
+      <span class="vital-item" id="kpi-conflict" onclick="jumpToConflict()" style="color:var(--ok-ink);font-weight:600;" title="点击直达冲突卡与盲审">0 冲突</span>
     </div>
 
-    <!-- TAB 1: ASSISTANT -->
-    <div id="rtab-assistant" class="panel-body active">
-      <div class="source-toggles">
-        <span class="toggle-chip on" onclick="toggleSource(this, '50+标准库')">50+ 标准库</span>
-        <span class="toggle-chip on" onclick="toggleSource(this, '企业内库')">企业内库</span>
-        <span class="toggle-chip" onclick="toggleSource(this, '官方公网')">官方公网</span>
+    <div class="bar-right">
+      <button class="btn" onclick="openDataRequestModal()">提资单</button>
+      <button class="btn btn-dark" onclick="openExportModal()">导出报批 Word</button>
+    </div>
+  </header>
+
+  <!-- ==================== 3-PANE FROSTED BODY ==================== -->
+  <div class="body-grid" id="body-grid">
+    <!-- LEFT RAIL -->
+    <aside class="left-rail">
+      <div class="rail-group-title">
+        <span>304 大纲章节</span>
+        <span style="color:var(--tone-slate-deep);">edu-school</span>
       </div>
-      <div id="chat-messages" style="display:flex;flex-direction:column;gap:10px;flex:1;overflow-y:auto;">
-        <div class="msg ai">
-          已加载 <strong>5.2 教学及实验用房建设方案</strong>（核心版）。<br/><br/>
-          你可以试试：<br/>
-          1. 点击左侧任意<strong>章节</strong>或切换<strong>骨架 / 核心版 / 完整扩写</strong>；<br/>
-          2. 点击正文中的<strong>蓝色数据芯片</strong>或<strong>标准引文徽章</strong>；<br/>
-          3. 点击顶部 <strong>⚡ 模拟变更</strong> 体验全局联动与 Reasoner 冲突拦截。
+      <div class="chapter-list" id="chapter-list"></div>
+
+      <div class="rail-group-title" style="padding-top:10px;border-top:1px solid var(--glass-border);">
+        <span>客户原件 (inputs/)</span>
+        <span style="cursor:pointer;color:var(--tone-terra-deep);" onclick="simulateUploadDoc()">+ 补传</span>
+      </div>
+      <div class="pdf-list" id="pdf-list"></div>
+
+      <div class="rail-footer">
+        <button class="btn" style="width:100%;justify-content:center;" onclick="switchView('tabular')">⊞ 打开事实矩阵审阅</button>
+      </div>
+    </aside>
+
+    <!-- CENTER WORKSPACE -->
+    <main class="workspace">
+      <div class="ws-toolbar">
+        <div class="ws-tools-left">
+          <button class="btn btn-sm" onclick="toggleLeftRail()" title="折叠/展开左侧目录">☰ 目录</button>
+          <div class="segmented" title="3 态渐进生长模式">
+            <button class="seg-btn" id="seg-skeleton" onclick="setMaturity('skeleton')">骨架</button>
+            <button class="seg-btn active" id="seg-core" onclick="setMaturity('core')">核心版</button>
+            <button class="seg-btn" id="seg-full" onclick="setMaturity('full')">完整扩写</button>
+          </div>
+          <!-- Zero-Jump Refinements B & C -->
+          <button class="btn btn-sm" id="btn-fact-strip" onclick="toggleFactStrip()" title="在正文上方展开/收起参数对照条，改数不跳页">⊞ 事实对照</button>
+          <button class="btn btn-sm" onclick="openQuickStdModal()" title="不离正文浮层查标并一键插入引文 (⌘K)">🔍 查标插入 <span style="opacity:.55;font-size:10px;">⌘K</span></button>
+        </div>
+        <div class="ws-tools-right">
+          <button class="btn btn-sm btn-terra" id="btn-sim" onclick="toggleGlobalSimulation()">⚡ 模拟变更：48班/6层</button>
+          <button class="btn btn-sm" onclick="toggleRightRail()" title="折叠/展开右侧副驾抽屉">💬 副驾</button>
         </div>
       </div>
-      <div class="chat-composer">
-        <div class="mention-bar">
-          <button class="mention-btn" onclick="insertMention('@规划条件书 ')">@规划条件书</button>
-          <button class="mention-btn" onclick="insertMention('@GB50099-2011 ')">@GB50099-2011</button>
-          <button class="mention-btn" onclick="insertMention('扩至48班，教学楼6层')">快捷：模拟扩至48班</button>
+
+      <!-- Inline Collapsible Fact Strip (Zero-Jump Refinement C) -->
+      <div class="fact-strip" id="fact-strip"></div>
+
+      <!-- VIEW 1: EDITOR -->
+      <section id="view-editor" class="ws-scroll active">
+        <div class="doc-sheet" id="editor-root"></div>
+      </section>
+
+      <!-- VIEW 2: TABULAR REVIEW -->
+      <section id="view-tabular" class="ws-scroll">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2 style="font-size:17px;font-weight:700;">项目事实矩阵（唯一真相源 · 报告上下文.db）</h2>
+            <p style="font-size:12px;color:var(--ink-3);margin-top:2px;">每份原件一行 · 点击单元格查看原文并改值 · 点击 🔒 锁定人工确认项</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" onclick="simulateUploadDoc()">+ 添加文档</button>
+            <button class="btn btn-sm btn-dark" onclick="freezeAllFacts()">🔒 全部锁定并重算</button>
+          </div>
         </div>
-        <textarea id="chat-input" placeholder="输入指令（Enter 发送），例如：查一下实验室开敞空间要求..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
-        <div class="composer-foot">
-          <span style="font-size:11px;color:var(--ink-muted);">上下文：18.4K / 28K tok</span>
-          <button class="btn btn-sm btn-dark" onclick="sendChat()">发送</button>
+        <table class="legora-table" id="tabular-table"></table>
+      </section>
+
+      <!-- VIEW 3: 50+ STANDARDS -->
+      <section id="view-standards" class="ws-scroll">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:17px;font-weight:700;">50+ 现行标准双层检索（L1 热预装 + L2 20ms 混合索引）</h2>
+            <p style="font-size:12px;color:var(--ink-3);margin-top:2px;">优先级：全文强制 GB 55xxx &gt; 地方强标 &gt; 现行国标 · 本项目强条覆盖率 41/47</p>
+          </div>
+          <span class="pill ok" id="std-latency">索引就绪 · 18ms</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input id="std-search" style="flex:1;padding:7px 12px;border:1px solid var(--glass-border-strong);border-radius:8px;font-size:13px;background:#FFF;" placeholder="输入条号或术语：五层以上、可比容积率、开敞空间、实验桌、防火..." oninput="renderStandards()" />
+          <button class="btn btn-dark" onclick="runStdQuery()">检索 std_query</button>
+        </div>
+        <div id="std-list"></div>
+      </section>
+
+      <!-- VIEW 4: WORKFLOWS & LOGS -->
+      <section id="view-workflows" class="ws-scroll">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:17px;font-weight:700;">三波次并行调度与 Diff-Audit 闭环</h2>
+            <p style="font-size:12px;color:var(--ink-3);margin-top:2px;">确定性 Python 调度器 · DeepSeek Flash (90%) + Reasoner (10% 靶向盲审)</p>
+          </div>
+          <button class="btn btn-sm btn-dark" onclick="runWaveSimulation()">▶ 运行三波次 + Diff-Audit</button>
+        </div>
+        <div class="wave-grid" id="wave-grid"></div>
+        <div class="info-card" style="margin-top:16px;">
+          <h4><span>运行日志（wave_runner.py + submit_draft）</span><span class="pill neutral" id="wf-pill">待运行</span></h4>
+          <div class="quote-box" id="wf-log" style="font-family:var(--font-mono);font-size:11.5px;margin-bottom:0;">点击右上角「▶ 运行三波次 + Diff-Audit」查看调度与硬门禁执行流。</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FAR-RIGHT RAIL: LEGORA FROSTED ASSISTANT ==================== -->
+    <aside class="right-rail">
+      <div class="rtabs">
+        <div class="rtab-group">
+          <button class="rtab active" id="rtab-btn-assistant" onclick="switchRightTab('assistant')">AI 副驾</button>
+          <button class="rtab" id="rtab-btn-inspector" onclick="switchRightTab('inspector')">溯源原文</button>
+          <button class="rtab" id="rtab-btn-audit" onclick="switchRightTab('audit')">Diff-Audit</button>
+        </div>
+        <span class="pill ok" style="font-size:10.5px;">Flash + R1</span>
+      </div>
+
+      <!-- TAB 1: ASSISTANT -->
+      <div id="rpane-assistant" class="rpane active">
+        <div class="chat-stream" id="chat-stream">
+          <div class="u-msg-wrap">
+            <div class="u-avatar">王</div>
+            <div class="u-bubble">核查一下 5.2 教学及实验用房的合规依据，缺材料的地方先留白。</div>
+          </div>
+          <div class="ai-msg">
+            <div class="ai-star">✦</div>
+            <div class="ai-body">
+              已完成 <strong>5.2 教学及实验用房</strong> 核心版撰写，并自动核验 4 条高频强条：
+              <h5>已落点依据</h5>
+              <strong>规模与容积率</strong> 已绑定 <code>class_count</code>（36班）与 <code>comparable_far</code>（1.07），点击正文蓝色芯片即可就地改值。<br/><br/>
+              <strong>发现 1 处资料缺口</strong> 客户尚未提供教学楼层数，无法判定 GB 50099-2011 第 4.3.2 条。已按红线插入留白卡，并同步写入《客户提资单》。
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-dock">
+          <div class="quick-chips">
+            <button class="qchip" onclick="sendQuick('扩至48班，教学楼按6层推演')">⚡ 扩至48班/6层</button>
+            <button class="qchip" onclick="sendQuick('查一下综合实验室开敞空间要求')">§ 查实验室要求</button>
+            <button class="qchip" onclick="sendQuick('生成客户补充提资单')">📋 出提资单</button>
+          </div>
+          <div class="context-pill" onclick="toast('当前上下文：5.2 教学用房 + 4条L1热标准 + 6项事实槽位（18.4K / 28K tok）')">
+            <span>⊡ Context</span>
+            <span class="ctx-dot">III</span>
+            <span id="ctx-label" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">5.2 教学及实验用房 · 4条L1强条</span>
+          </div>
+          <div class="composer-box">
+            <input id="chat-input" type="text" placeholder="继续提问，或按 ⌘K 就地查标..." onkeydown="if(event.key==='Enter'){sendChat();}" />
+            <span style="cursor:pointer;color:var(--ink-3);font-size:15px;" title="上传补充资料" onclick="simulateUploadDoc()">📎</span>
+            <button class="send-circle" onclick="sendChat()" title="发送">↑</button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- TAB 2: SOURCE INSPECTOR -->
-    <div id="rtab-inspector" class="panel-body">
-      <div class="info-card">
-        <h4>
-          <span id="insp-title">溯源检查器</span>
-          <span class="pill neutral" id="insp-badge">就绪</span>
-        </h4>
-        <div class="quote-box" id="insp-quote">点击正文中的蓝色数据芯片、标准引文徽章，或事实矩阵中的任意单元格，即可在此查看原件页码、计算公式或标准全文。</div>
-        <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:10px;" id="insp-meta">唯一真相源：报告上下文.db / STANDARD_JSONL_RUNTIME_V1</div>
-        <div id="insp-actions" style="display:flex;gap:8px;"></div>
-      </div>
-    </div>
-
-    <!-- TAB 3: DIFF-AUDIT -->
-    <div id="rtab-audit" class="panel-body">
-      <div class="info-card">
-        <h4><span>submit_draft 硬拦截门禁（&lt;3s）</span><span class="pill ok" id="audit-gate-badge">7 / 7 PASS</span></h4>
-        <div class="gate-row"><span>V1 引文逐字摘录比对</span><span class="pill ok">通过</span></div>
-        <div class="gate-row"><span>V2 数值来源追踪 (slots)</span><span class="pill ok">通过</span></div>
-        <div class="gate-row"><span>V3 缺口双向诚实性</span><span class="pill ok" id="gate-v3">通过</span></div>
-        <div class="gate-row"><span>V4 四级权威度防串值</span><span class="pill ok">通过</span></div>
-        <div class="gate-row"><span>V5 跨章结论一致性</span><span class="pill ok">通过</span></div>
-        <div class="gate-row"><span>V6 强条覆盖率 (本章 4/4)</span><span class="pill ok">100%</span></div>
-        <div class="gate-row"><span>V7 人工锁定段保护</span><span class="pill ok">未覆盖</span></div>
+      <!-- TAB 2: INSPECTOR -->
+      <div id="rpane-inspector" class="rpane">
+        <div class="pad-pane">
+          <button class="btn btn-sm" style="align-self:flex-start;" onclick="switchRightTab('assistant')">← 返回 AI 副驾</button>
+          <div class="info-card">
+            <h4>
+              <span id="insp-title">点击数据芯片、引文或矩阵单元格</span>
+              <span class="pill neutral" id="insp-badge">溯源</span>
+            </h4>
+            <div class="quote-box" id="insp-quote">• 点击正文数据芯片 → 弹出就地微编辑气泡（无需切页）&#10;• 点击标准引文徽章 → 在此查看 sources.jsonl 逐字原文、条文说明与原 PDF 页码</div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:10px;" id="insp-meta">唯一真相源：报告上下文.db / STANDARD_JSONL_RUNTIME_V1</div>
+            <div id="insp-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="info-card">
-        <h4><span>独立盲审 (DeepSeek Reasoner)</span><span class="pill neutral" id="blind-badge">待触发变更</span></h4>
-        <p style="font-size:12px;color:var(--ink-secondary);line-height:1.65;" id="blind-text">
-          盲审员与写手完全隔离（禁读修复日志），仅基于 <code>slots</code> 与条款原文独立重推强条结论。点击顶部 <strong>⚡ 模拟变更</strong> 或在留白卡填入 6 层即可触发冲突拦截。
-        </p>
+      <!-- TAB 3: DIFF-AUDIT -->
+      <div id="rpane-audit" class="rpane">
+        <div class="pad-pane">
+          <button class="btn btn-sm" style="align-self:flex-start;" onclick="switchRightTab('assistant')">← 返回 AI 副驾</button>
+          <div class="info-card">
+            <h4><span>submit_draft 硬拦截门禁 (&lt;3s)</span><span class="pill ok" id="audit-gate-pill">7 / 7 PASS</span></h4>
+            <div class="gate-row"><span>V1 引文逐字摘录比对</span><span class="pill ok">通过</span></div>
+            <div class="gate-row"><span>V2 数值来源追踪 (slots)</span><span class="pill ok">通过</span></div>
+            <div class="gate-row"><span>V3 缺口双向诚实性</span><span class="pill ok">通过</span></div>
+            <div class="gate-row"><span>V4 四级权威度防串值</span><span class="pill ok">通过</span></div>
+            <div class="gate-row"><span>V5 跨章结论一致性</span><span class="pill ok">通过</span></div>
+            <div class="gate-row"><span>V6 强条覆盖率 (本章 4/4)</span><span class="pill ok">100%</span></div>
+            <div class="gate-row"><span>V7 人工锁定段保护</span><span class="pill ok">未覆盖</span></div>
+          </div>
+          <div class="info-card">
+            <h4><span>独立靶向盲审 (Reasoner)</span><span class="pill neutral" id="blind-pill">待触发变更</span></h4>
+            <p style="font-size:12.5px;color:var(--ink-2);line-height:1.65;" id="blind-body">
+              盲审员与写手完全隔离（禁读修复记录），仅基于 <code>slots</code> 与条款原文独立重推强条结论。点击上方 <strong>⚡ 模拟变更</strong> 体验冲突拦截。
+            </p>
+          </div>
+        </div>
       </div>
-    </div>
-  </aside>
+    </aside>
+  </div>
 </div>
 
-<!-- MODAL -->
-<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this)closeModal()">
+<!-- INLINE SLOT MICRO-POPOVER (Zero-Jump Refinement A) -->
+<div class="slot-popover" id="slot-popover">
+  <div class="pop-head">
+    <span id="pop-title">槽位</span>
+    <span style="cursor:pointer;color:var(--ink-3);" onclick="closePopover()">✕</span>
+  </div>
+  <div class="pop-meta" id="pop-meta"></div>
+  <div class="pop-row" id="pop-controls"></div>
+</div>
+
+<!-- MODAL (Export / Data Request / ⌘K Quick Standard Insert) -->
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <div class="modal-head">
       <strong id="modal-title">预览</strong>
@@ -417,16 +676,17 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ==================== CENTRAL REACTIVE STATE ====================
   const STATE = {
     view: 'editor',
     activeChapter: 'ch05',
-    maturity: 'core', // skeleton | core | full
+    maturity: 'core',
     simulated: false,
     humanLocked: true,
     patchPending: false,
     patchAccepted: false,
     extraUploaded: false,
+    factStripOpen: false,
+    insertedCites: [],
     facts: {
       class_count: { label: '办学规模', val: 36, unit: '班', locked: true, src: '项目需求书.pdf P2', quote: '规划办学规模36个教学班（每班50人）' },
       students_per_class: { label: '班额', val: 50, unit: '人/班', locked: true, src: '项目需求书.pdf P2', quote: '每班按50人计' },
@@ -451,7 +711,7 @@
     { id: 'ch02', num: '2', name: '建设背景与必要性', wave: 'Wave 1', status: 'full', sub: '2.1 区域教育发展背景', summary: '已结合 2025 年杭州市教育统计公报（Tier 2）与学位缺口预测完成完整论证，0 留白。' },
     { id: 'ch03', num: '3', name: '需求分析与产出方案', wave: 'Wave 1', status: 'full', sub: '3.2 办学规模与生均指标', summary: '已绑定 class_count 与 total_students 数据芯片，修改班数时本章规模论证自动联动。' },
     { id: 'ch04', num: '4', name: '选址与要素保障', wave: 'Wave 1', status: 'core', sub: '4.1 场地条件与规划红线', summary: '已完成规划红线与总用地分析，待补充周边市政管网接入点详细坐标。' },
-    { id: 'ch05', num: '5', name: '建设方案 · 5.2 教学用房', wave: 'Wave 1', status: 'core', sub: '5.2 教学及实验用房建设方案', summary: '主示例章节（含完整 SlotChip、BlankBlock、CitationPill 与 PatchSuggestion）。' },
+    { id: 'ch05', num: '5', name: '建设方案 · 5.2', wave: 'Wave 1', status: 'core', sub: '5.2 教学及实验用房建设方案', summary: '' },
     { id: 'ch06', num: '6', name: '运营方案', wave: 'Wave 2', status: 'core', sub: '6.1 组织架构与运维测算', summary: '依赖第 3 章在校生规模与第 5 章建筑设施配置，已在 Wave 2 完成核心版。' },
     { id: 'ch07', num: '7', name: '投融资与财务方案', wave: 'Wave 2', status: 'core', sub: '7.1 投资估算与资金筹措', summary: '建安工程费由 calc 模块确定性自动生成（绝不由模型心算），市级财政全额拨款。' },
     { id: 'ch08', num: '8', name: '影响效果分析', wave: 'Wave 2', status: 'skel', sub: '8.1 节能绿建与环境影响', summary: '已预装 GB 55015 节能通用规范热条款，待 Wave 1 建筑机电参数完全锁死后扩写。' },
@@ -468,252 +728,199 @@
     { code: '4.1.2', std: 'GB 55037-2022', title: '建筑防火通用规范（全文强制优先）', tier: 'GB 55xxx 最高优', page: '替代旧强条', kw: '防火 消防 耐火等级 GB55037 通用规范', text: '全文强制通用规范优先级高于旧版 GB 50016-2014 对应强条，索引层自动置顶并标注替代关系。', note: '【standard_precedence.yaml】GB 55xxx > 地方强标 > 现行国标。', id: 'GB550372022-STX-BODY-4-1-2' }
   ];
 
-  // ==================== RENDERING ====================
-  function renderChapters() {
-    const el = document.getElementById('chapter-list');
-    el.innerHTML = CHAPTERS.map(c => `
-      <div class="chapter-item ${c.id === STATE.activeChapter ? 'active' : ''}" onclick="selectChapter('${c.id}')">
+  function renderVitals() {
+    const c = calc(); const f = STATE.facts;
+    const hasBlank = f.teaching_building_floors.val === null;
+    const hasConflict = f.teaching_building_floors.val !== null && f.teaching_building_floors.val > 5;
+    document.getElementById('kpi-class').textContent = f.class_count.val;
+    document.getElementById('kpi-area').textContent = (f.above_ground_area.val / 10000).toFixed(1) + '万';
+    document.getElementById('kpi-cost').textContent = (c.cost_wan / 10000).toFixed(2) + '亿';
+    const bEl = document.getElementById('kpi-blank');
+    bEl.textContent = hasBlank ? '1 留白' : '0 留白';
+    bEl.style.color = hasBlank ? 'var(--warn-ink)' : 'var(--ok-ink)';
+    const cEl = document.getElementById('kpi-conflict');
+    cEl.textContent = hasConflict ? '1 冲突' : '0 冲突';
+    cEl.style.color = hasConflict ? 'var(--err-ink)' : 'var(--ok-ink)';
+  }
+
+  function renderFactStrip() {
+    const strip = document.getElementById('fact-strip');
+    strip.classList.toggle('open', STATE.factStripOpen);
+    document.getElementById('btn-fact-strip').classList.toggle('active-toggle', STATE.factStripOpen);
+    if (!STATE.factStripOpen) return;
+    const keys = ['class_count', 'above_ground_area', 'teaching_building_floors', 'unit_cost'];
+    strip.innerHTML = keys.map(k => {
+      const item = STATE.facts[k];
+      return `
+        <div class="fstrip-card">
+          <label>${item.label}</label>
+          <input type="number" value="${item.val ?? ''}" placeholder="缺失" onchange="quickUpdateFact('${k}', this.value)" />
+          <span style="font-size:11px;color:var(--ink-3);">${item.unit}</span>
+          <span class="fstrip-lock" onclick="toggleFactLock('${k}')" title="锁定/解锁">${item.locked ? '🔒' : '🔓'}</span>
+        </div>`;
+    }).join('') + `<button class="btn btn-sm" style="margin-left:auto;" onclick="switchView('tabular')">展开全量矩阵 →</button>`;
+  }
+
+  function renderLeftRail() {
+    document.getElementById('chapter-list').innerHTML = CHAPTERS.map(c => `
+      <div class="ch-item ${c.id === STATE.activeChapter ? 'active' : ''}" onclick="selectChapter('${c.id}')">
         <span>${c.num}. ${c.name}</span>
-        <span class="dot ${c.status}" title="${c.status === 'full' ? '完整版' : c.status === 'core' ? '核心版' : '骨架'}"></span>
-      </div>
-    `).join('');
+        <span class="dot ${c.status}"></span>
+      </div>`).join('');
+    const pdfs = ['项目需求书.pdf', '规划条件书.pdf', '投资估算说明.pdf'];
+    if (STATE.extraUploaded) pdfs.push('补充会议纪要-1212.pdf');
+    document.getElementById('pdf-list').innerHTML = pdfs.map(name => `
+      <div class="pdf-pill" onclick="switchView('tabular');toast('已在事实矩阵中定位：${name}')">
+        <span class="pdf-tag">PDF</span><span class="pdf-name">${name}</span>
+      </div>`).join('');
   }
 
   function renderEditor() {
+    renderVitals(); renderFactStrip();
     const root = document.getElementById('editor-root');
-    const c = calc();
-    const f = STATE.facts;
+    const c = calc(); const f = STATE.facts;
     const ch = CHAPTERS.find(x => x.id === STATE.activeChapter);
     const upd = STATE.simulated ? 'updated' : '';
+    document.getElementById('ctx-label').textContent = `${ch.sub} · 4条L1强条`;
 
-    document.getElementById('bc-parent').textContent = `第${ch.num}章 ${ch.name.split(' · ')[0]}`;
-    if (STATE.view === 'editor') document.getElementById('topbar-title').textContent = ch.sub;
-    document.getElementById('sidebar-scale').textContent = `${f.class_count.val}班 · ${(f.above_ground_area.val/10000).toFixed(1)}万m²`;
-
-    // Update blank badge
-    const hasBlank = f.teaching_building_floors.val === null;
-    const hasConflict = f.teaching_building_floors.val !== null && f.teaching_building_floors.val > 5;
-    const navBlank = document.getElementById('nav-blank-count');
-    if (hasConflict) { navBlank.textContent = '1 冲突'; navBlank.className = 'nav-badge err'; }
-    else if (hasBlank) { navBlank.textContent = '1 留白'; navBlank.className = 'nav-badge warn'; }
-    else { navBlank.textContent = '0 留白'; navBlank.className = 'nav-badge ok'; }
-
-    // Non-ch05 chapters concise interactive view
     if (STATE.activeChapter !== 'ch05') {
       root.innerHTML = `
-        <div class="doc-kicker">
-          <span>${ch.wave}</span><span>·</span>
-          <span>当前状态：${ch.status === 'full' ? '完整版' : ch.status === 'core' ? '核心版' : '骨架'}</span>
-        </div>
+        <div class="doc-meta"><span>${ch.wave}</span><span>·</span><span>状态：${ch.status === 'full' ? '完整版' : ch.status === 'core' ? '核心版' : '骨架'}</span></div>
         <h1 class="doc-h1">${ch.sub}</h1>
-        <div class="block" contenteditable="true">
-          <span class="block-tag">blk_${ch.id}_01 · ai</span>
-          <p>${ch.summary}</p>
+        <div class="block" contenteditable="true"><span class="block-id">blk_${ch.id}_01</span><p>${ch.summary}</p></div>
+        <div class="block" contenteditable="true"><span class="block-id">blk_${ch.id}_02</span>
+          <p>跨章实时同步指标：办学规模 <span class="slot-chip ${upd}" contenteditable="false" onclick="openSlotPopover(event,'class_count')">${f.class_count.val} 班</span>，在校生 <span class="slot-chip ${upd}" contenteditable="false" onclick="openSlotPopover(event,'total_students')">${c.total_students.toLocaleString()} 人</span>，地上建面 <span class="slot-chip" contenteditable="false" onclick="openSlotPopover(event,'above_ground_area')">${f.above_ground_area.val.toLocaleString()} m²</span>，建安估算 <span class="slot-chip" contenteditable="false" onclick="openSlotPopover(event,'unit_cost')">${c.cost_wan.toLocaleString()} 万元</span>。</p>
         </div>
-        <div class="block" contenteditable="true">
-          <span class="block-tag">blk_${ch.id}_02 · synced</span>
-          <p>
-            跨章实时同步指标：办学规模
-            <span class="slot-chip ${upd}" contenteditable="false" onclick="inspectSlot('class_count')">${f.class_count.val} 班</span>，
-            在校生
-            <span class="slot-chip ${upd}" contenteditable="false" onclick="inspectSlot('total_students')">${c.total_students.toLocaleString()} 人</span>，
-            地上计容建面
-            <span class="slot-chip" contenteditable="false" onclick="inspectSlot('above_ground_area')">${f.above_ground_area.val.toLocaleString()} m²</span>，
-            建安工程估算费用
-            <span class="slot-chip" contenteditable="false" onclick="inspectSlot('unit_cost')">${c.cost_wan.toLocaleString()} 万元</span>。
-          </p>
-        </div>
-        <div style="margin-top:16px;display:flex;gap:8px;">
-          <button class="btn btn-dark" onclick="selectChapter('ch05')">返回 5.2 教学用房（完整演示章）</button>
-          <button class="btn" onclick="toast('已为本节生成 3–5 条写前 Claim 提纲并准备调用 DeepSeek Flash 扩写')">用 DeepSeek Flash 扩写本节</button>
-        </div>
-      `;
+        <div style="margin-top:14px;display:flex;gap:8px;">
+          <button class="btn btn-dark" onclick="selectChapter('ch05')">返回 5.2 教学用房（完整演示）</button>
+          <button class="btn" onclick="toast('已生成 3 条写前 Claim 提纲并准备调用 DeepSeek Flash 扩写')">扩写本节</button>
+        </div>`;
       return;
     }
 
-    // Skeleton Mode for ch05
+    const hasBlank = f.teaching_building_floors.val === null;
+    const floorsVal = f.teaching_building_floors.val;
+    const hasConflict = floorsVal !== null && floorsVal > 5;
+
     if (STATE.maturity === 'skeleton') {
       root.innerHTML = `
-        <div class="doc-kicker"><span>Wave 1 · 骨架盘点态（SKELETON）</span><span>·</span><span>按 304 规范预设槽位，先盘点缺口再动笔</span></div>
+        <div class="doc-meta"><span>Wave 1 · 骨架盘点态 (SKELETON)</span><span>·</span><span>按 304 规范预设槽位，先盘点缺口再动笔</span></div>
         <h1 class="doc-h1">5.2 教学及实验用房建设方案（骨架视图）</h1>
         <div class="skel-box">
-          <div class="skel-row"><span><strong>槽位 1：</strong>办学规模与生均面积论证（GB 50099 §4.2.3）</span><span class="pill ok">READY · 可写</span></div>
+          <div class="skel-row"><span><strong>槽位 1：</strong>办学规模与生均面积论证（GB 50099 §4.2.3）</span><span class="pill ok">READY</span></div>
           <div class="skel-row"><span><strong>槽位 2：</strong>总体功能分区与场地布置（人工润色段）</span><span class="pill ok">🔒 已锁定</span></div>
-          <div class="skel-row"><span><strong>槽位 3：</strong>教学楼层数合规性（GB 50099 §4.3.2）</span>${hasBlank ? '<span class="pill warn">MISSING · 硬留白</span>' : (hasConflict ? '<span class="pill err">CONFLICT · 6层超限</span>' : '<span class="pill ok">READY · ' + f.teaching_building_floors.val + '层</span>')}</div>
-          <div class="skel-row"><span><strong>槽位 4：</strong>综合实验室与实验桌配置（GB 50099 §5.3.25 / 表5.3.2）</span><span class="pill ok">READY · 可写</span></div>
+          <div class="skel-row"><span><strong>槽位 3：</strong>教学楼层数合规性（GB 50099 §4.3.2）</span>${hasBlank ? '<span class="pill warn">MISSING · 硬留白</span>' : (hasConflict ? '<span class="pill err">CONFLICT · 6层超限</span>' : '<span class="pill ok">READY · ' + floorsVal + '层</span>')}</div>
+          <div class="skel-row"><span><strong>槽位 4：</strong>综合实验室与实验桌配置（§5.3.25 / 表5.3.2）</span><span class="pill ok">READY</span></div>
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-dark" onclick="setMaturity('core')">基于已有素材 → 进入核心版</button>
-          <button class="btn" onclick="openDataRequestModal()">导出缺失项《客户提资单》</button>
-        </div>
-      `;
+          <button class="btn" onclick="openDataRequestModal()">生成客户提资单</button>
+        </div>`;
       return;
     }
 
-    // Core or Full Mode for ch05
-    const floorsVal = f.teaching_building_floors.val;
     let blankOrPatchHtml = '';
     if (STATE.patchPending) {
-      const isConflict = floorsVal > 5;
       blankOrPatchHtml = `
-        <div class="patch-card">
+        <div class="patch-card" id="anchor-patch">
           <div class="patch-head">
-            <div class="patch-title">
+            <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:12.5px;">
               <span>↻ Diff-Audit 联动建议卡</span>
-              <span class="pill ${isConflict ? 'err' : 'ok'}">${isConflict ? 'Reasoner 盲重推：4.3.2 不符合 / 冲突' : 'Reasoner 盲重推：4.3.2 符合'}</span>
+              <span class="pill ${hasConflict ? 'err' : 'ok'}">${hasConflict ? 'Reasoner 盲重推：4.3.2 不符合 / 冲突' : 'Reasoner 盲重推：4.3.2 符合'}</span>
             </div>
-            <span style="font-size:11px;color:var(--ink-muted);">blk_0502_03 · Flash 生成 + Reasoner 复核</span>
+            <span style="font-size:11px;color:var(--ink-3);">blk_0502_03</span>
           </div>
           <span class="diff-del">旧内容：因教学楼层数尚未确定，GB 50099-2011 第 4.3.2 条暂判定为【资料不足】。</span>
-          <span class="diff-add">${isConflict
-            ? `新建议：项目拟建教学楼 <strong>${floorsVal} 层</strong>，超出《中小学校设计规范》“各类中学的主要教学用房不应设在五层以上”的规定 [GB50099-2011 §4.3.2, PDF p.17]，合规判定为<strong>【不符合】</strong>（已登记冲突台账）。建议：① 调整主要教学用房不超过 5 层；或 ② 第 6 层仅布置行政办公/辅助用房。`
-            : `新建议：项目拟建教学楼 <strong>${floorsVal} 层</strong>，满足《中小学校设计规范》“各类中学的主要教学用房不应设在五层以上”的规定 [GB50099-2011 §4.3.2, PDF p.17]，合规判定为<strong>【符合】</strong>，已自动关闭原资料留白。`
+          <span class="diff-add">${hasConflict
+            ? `新建议：项目拟建教学楼 <strong>${floorsVal} 层</strong>，超出《中小学校设计规范》“各类中学的主要教学用房不应设在五层以上”的规定 [GB50099-2011 §4.3.2, PDF p.17]，合规判定为<strong>【不符合】</strong>（已登记冲突台账）。建议：① 调整主要教学用房 ≤5 层；或 ② 第 6 层仅布置行政辅助用房。`
+            : `新建议：项目拟建教学楼 <strong>${floorsVal} 层</strong>，满足《中小学校设计规范》“各类中学的主要教学用房不应设在五层以上”的规定 [GB50099-2011 §4.3.2, PDF p.17]，合规判定为<strong>【符合】</strong>，已自动关闭留白。`
           }</span>
           <div class="patch-foot">
-            <span style="font-size:11.5px;color:var(--ink-secondary);">已自动联动：第3章规模、第7章投资、第9章风险（人工锁定段未动）</span>
+            <span style="font-size:11.5px;color:var(--ink-2);">已联动第3章规模、第7章投资、第9章风险 · 人工锁定段未改动</span>
             <div style="display:flex;gap:8px;">
               <button class="btn btn-sm" onclick="dismissPatch()">拒绝</button>
-              <button class="btn btn-sm btn-ok" onclick="acceptPatch()">✓ 接受联动建议</button>
+              <button class="btn btn-sm btn-slate" onclick="acceptPatch()">✓ 接受联动建议</button>
             </div>
           </div>
-        </div>
-      `;
+        </div>`;
     } else if (hasBlank) {
       blankOrPatchHtml = `
-        <div class="blank-card">
+        <div class="blank-card" id="anchor-blank">
           <div class="blank-head">
             <div class="blank-title">⚠ 资料留白（暂不扩写）· 缺失字段：教学楼层数 (teaching_building_floors)</div>
-            <span class="pill warn">合规六态：资料不足</span>
+            <span class="pill warn">资料不足</span>
           </div>
-          <div class="blank-desc">
-            影响规范：<strong>GB 50099-2011 第 4.3.2 条</strong>（各类中学的主要教学用房不应设在五层以上）。因客户尚未提供方案平面图，本处按红线硬留白，已自动写入《客户补充提资单》。
-          </div>
-          <div class="blank-actions">
+          <div class="blank-desc">影响 <strong>GB 50099-2011 第 4.3.2 条</strong>（中学主要教学用房不应设在五层以上）。按红线硬留白并已自动加入《客户提资单》。</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <input type="number" id="input-floors" class="blank-input" placeholder="输入层数如 5 或 6" min="1" max="12" />
             <button class="btn btn-sm btn-dark" onclick="fillBlankFloors()">填写并解锁扩写</button>
-            <button class="btn btn-sm" onclick="inspectCite('4.3.2')">查看 4.3.2 原文与条文说明</button>
+            <button class="btn btn-sm" onclick="inspectCite('4.3.2')">查看 4.3.2 原文</button>
           </div>
-        </div>
-      `;
+        </div>`;
     } else {
-      const isConflict = floorsVal > 5;
       blankOrPatchHtml = `
-        <div class="block" contenteditable="true">
-          <span class="block-tag">blk_0502_03 · merged</span>
-          <p>
-            项目拟建教学楼 <span class="slot-chip updated" contenteditable="false" onclick="inspectSlot('teaching_building_floors')">${floorsVal} 层</span>，
-            对照《中小学校设计规范》<span class="cite-pill" contenteditable="false" onclick="inspectCite('4.3.2')">GB50099-2011 §4.3.2</span>，
-            ${isConflict ? '超出五层上限，合规判定为<strong>【不符合】</strong>（已登记冲突台账，建议调整至5层以内或第6层设为行政辅助用房）。' : '满足“各类中学的主要教学用房不应设在五层以上”要求，合规判定为<strong>【符合】</strong>。'}
-          </p>
-        </div>
-      `;
+        <div class="block" id="anchor-patch" contenteditable="true"><span class="block-id">blk_0502_03 · merged</span>
+          <p>项目拟建教学楼 <span class="slot-chip updated" contenteditable="false" onclick="openSlotPopover(event,'teaching_building_floors')">${floorsVal} 层</span>，对照 <span class="cite-pill" contenteditable="false" onclick="inspectCite('4.3.2')">GB50099-2011 §4.3.2</span>，${hasConflict ? '超出五层上限，判定为<strong>【不符合】</strong>（已登记冲突台账，建议调整至5层或第6层设为辅助用房）。' : '满足五层上限要求，判定为<strong>【符合】</strong>。'}</p>
+        </div>`;
     }
 
-    const fullNotice = (STATE.maturity === 'full' && hasBlank)
-      ? `<div class="blank-card" style="background:var(--err-bg);border-color:var(--err-border);"><div class="blank-head"><div class="blank-title" style="color:var(--err-ink);">⛔ 无法进入完整终稿：尚有 1 处资料留白未清零</div><button class="btn btn-sm btn-dark" onclick="quickFillAndExpand()">一键填入 5 层并解锁完整版</button></div><div class="blank-desc" style="color:var(--err-ink);margin:0;">按 Writing Harness 红线，open_blanks &gt; 0 时禁止强行凑字生成终稿。</div></div>`
+    const insertedHtml = STATE.insertedCites.map(code => {
+      const s = STANDARDS.find(x => x.code === code);
+      return s ? `<div class="block" contenteditable="true"><span class="block-id">blk_inserted_${code}</span><p>【已就地插入规范依据】${s.text} <span class="cite-pill" contenteditable="false" onclick="inspectCite('${s.code}')">${s.std} §${s.code}</span></p></div>` : '';
+    }).join('');
+
+    const fullGate = (STATE.maturity === 'full' && hasBlank)
+      ? `<div class="blank-card" style="background:var(--err-bg);border-color:var(--err-bd);"><div class="blank-head"><div class="blank-title" style="color:var(--err-ink);">⛔ 尚有 1 处留白未清零，禁止强行生成完整终稿</div><button class="btn btn-sm btn-dark" onclick="quickFillAndExpand()">一键填入 5 层并解锁</button></div></div>`
       : '';
 
     root.innerHTML = `
-      <div class="doc-kicker">
-        <span>Wave 1 · ${STATE.maturity === 'full' ? '完整扩写版（FULL）' : '核心版（CORE · 有据先写，缺料硬留白）'}</span>
-        <span>·</span><span>L1 热标准已预装（4条）</span><span>·</span><span>Commit: #c8a2f${STATE.patchAccepted ? '2' : '1'}</span>
-      </div>
+      <div class="doc-meta"><span>Wave 1 · ${STATE.maturity === 'full' ? '完整扩写版' : '核心版（有据先写，缺料硬留白）'}</span><span>·</span><span>L1 热标准已预装</span><span>·</span><span>Commit #c8a2f${STATE.patchAccepted ? '2' : '1'}</span></div>
       <h1 class="doc-h1">5.2 教学及实验用房建设方案</h1>
-      ${fullNotice}
-      <div class="block" contenteditable="true">
-        <span class="block-tag">blk_0502_01 · ai</span>
-        <p>
-          本项目规划办学规模为
-          <span class="slot-chip ${upd}" contenteditable="false" onclick="inspectSlot('class_count')">${f.class_count.val} 班</span>
-          完全中学（在校生
-          <span class="slot-chip ${upd}" contenteditable="false" onclick="inspectSlot('total_students')">${c.total_students.toLocaleString()} 人</span>），
-          规划地上计容建筑面积
-          <span class="slot-chip" contenteditable="false" onclick="inspectSlot('above_ground_area')">${f.above_ground_area.val.toLocaleString()} m²</span>，
-          折合生均地上建筑面积为
-          <span class="slot-chip ${upd}" contenteditable="false" onclick="inspectSlot('area_per_student')">${c.area_per_student} m²/人</span>。
-          依据规范要求，中小学校规划设计宜以可比容积率评价土地利用效率
-          <span class="cite-pill" contenteditable="false" onclick="inspectCite('4.2.3')">GB50099-2011 §4.2.3</span>，
-          扣除 200m 环形跑道用地后本项目可比容积率为
-          <span class="slot-chip" contenteditable="false" onclick="inspectSlot('comparable_far')">${c.comparable_far}</span>。
-        </p>
+      ${fullGate}
+      <div class="block" contenteditable="true"><span class="block-id">blk_0502_01 · ai</span>
+        <p>本项目规划办学规模为 <span class="slot-chip ${upd}" contenteditable="false" onclick="openSlotPopover(event,'class_count')">${f.class_count.val} 班</span> 完全中学（在校生 <span class="slot-chip ${upd}" contenteditable="false" onclick="openSlotPopover(event,'total_students')">${c.total_students.toLocaleString()} 人</span>），规划地上计容建筑面积 <span class="slot-chip" contenteditable="false" onclick="openSlotPopover(event,'above_ground_area')">${f.above_ground_area.val.toLocaleString()} m²</span>，折合生均地上建筑面积为 <span class="slot-chip ${upd}" contenteditable="false" onclick="openSlotPopover(event,'area_per_student')">${c.area_per_student} m²/人</span>。依据规范要求，中小学校规划设计宜以可比容积率评价土地利用效率 <span class="cite-pill" contenteditable="false" onclick="inspectCite('4.2.3')">GB50099-2011 §4.2.3</span>，扣除 200m 环形跑道用地后本项目可比容积率为 <span class="slot-chip" contenteditable="false" onclick="openSlotPopover(event,'comparable_far')">${c.comparable_far}</span>。</p>
       </div>
-
-      <div class="block ${STATE.humanLocked ? 'human-locked' : ''}" contenteditable="true">
-        <span class="block-tag">blk_0502_02 · ${STATE.humanLocked ? 'human-owned' : 'unlocked'}</span>
-        <div class="lock-badge" contenteditable="false" onclick="toggleHumanLock()">
-          ${STATE.humanLocked ? '🔒 人工已锁定 · 王总工润色（点击可解锁）' : '🔓 已解锁 · 允许 AI 协同润色（点击重新上锁）'}
-        </div>
-        <p>
-          结合场地南低北高的自然坡度，教学区采用庭院式半围合布局，普通教室全部南向布置以保证冬季日照，实验楼独立设于基地北侧下风向，兼顾声学隔离与化学排风安全。
-        </p>
+      <div class="block ${STATE.humanLocked ? 'human-locked' : ''}" contenteditable="true"><span class="block-id">blk_0502_02 · ${STATE.humanLocked ? 'human-owned' : 'ai'}</span>
+        <div class="lock-badge" contenteditable="false" onclick="toggleHumanLock()">${STATE.humanLocked ? '🔒 人工已锁定 · 王总工润色（点击可解锁）' : '🔓 已解锁 · 允许 AI 协同润色（点击上锁）'}</div>
+        <p>结合场地南低北高的自然坡度，教学区采用庭院式半围合布局，普通教室全部南向布置以保证冬季日照，实验楼独立设于基地北侧下风向，兼顾声学隔离与化学排风安全。</p>
       </div>
-
       ${blankOrPatchHtml}
-
-      <div class="block" contenteditable="true">
-        <span class="block-tag">blk_0502_04 · ai</span>
-        <p>
-          综合实验室内沿侧墙及后墙设置固定实验桌并配置给排水、通风、电源及网络接口，实验室中部预留
-          <span class="cite-pill" contenteditable="false" onclick="inspectCite('5.3.25')">GB50099-2011 §5.3.25 · 100m²开敞空间</span>
-          以适应多学科实验教学模式变换；实验桌尺寸及净距按表 5.3.2 执行
-          <span class="cite-pill" contenteditable="false" onclick="inspectCite('5.3.2')">GB50099-2011 §5.3.2</span>。
-        </p>
+      <div class="block" contenteditable="true"><span class="block-id">blk_0502_04 · ai</span>
+        <p>综合实验室内沿侧墙及后墙设置固定实验桌并配置给排水、通风、电源及网络接口，实验室中部预留 <span class="cite-pill" contenteditable="false" onclick="inspectCite('5.3.25')">GB50099-2011 §5.3.25 · 100m²开敞空间</span>；实验桌尺寸及净距按表 5.3.2 执行 <span class="cite-pill" contenteditable="false" onclick="inspectCite('5.3.2')">GB50099-2011 §5.3.2</span>。</p>
       </div>
-
-      ${STATE.maturity === 'full' && !hasBlank ? `
-      <div class="block" contenteditable="true">
-        <span class="block-tag">blk_0502_05 · expanded</span>
-        <p>
-          【完整版扩写段落】各主要教学用房基本教学设备及设施均按表 5.1.16 标准配齐
-          <span class="cite-pill" contenteditable="false" onclick="inspectCite('5.1.16')">GB50099-2011 §5.1.16</span>，
-          同时结合二星级绿色建筑与无障碍设计要求，预留智慧校园综合布线及电梯井道条件。
-        </p>
-      </div>` : ''}
-
-      <div class="doc-h2">
-        <span>附表 5.2-1 主要建设规模与经济技术指标（calc 自动生成）</span>
-        <span class="pill neutral">0.1s 确定性联动</span>
-      </div>
-      <table class="data-table">
+      ${insertedHtml}
+      ${STATE.maturity === 'full' && !hasBlank ? `<div class="block" contenteditable="true"><span class="block-id">blk_0502_05 · expanded</span><p>【完整版扩写】主要教学用房基本教学设备及设施均按表 5.1.16 配齐 <span class="cite-pill" contenteditable="false" onclick="inspectCite('5.1.16')">GB50099-2011 §5.1.16</span>，并结合二星级绿建与无障碍规范预留电梯井道及智慧校园综合布线。</p></div>` : ''}
+      <div class="doc-h2"><span>附表 5.2-1 主要建设规模与经济技术指标（calc 自动生成）</span><span class="pill ok">0.1s 联动</span></div>
+      <table class="legora-table" style="border:1px solid var(--glass-border);">
         <thead><tr><th>指标名称</th><th>当前数值</th><th>单位</th><th>来源 / 公式口径</th><th>状态</th></tr></thead>
         <tbody>
           <tr><td>办学规模</td><td><strong>${f.class_count.val}</strong></td><td>班</td><td>${f.class_count.src}</td><td><span class="pill ok">已确认</span></td></tr>
           <tr><td>在校学生总数</td><td><strong>${c.total_students.toLocaleString()}</strong></td><td>人</td><td>calc: class_count × 50</td><td><span class="pill ok">自动派生</span></td></tr>
-          <tr><td>生均地上建筑面积</td><td><strong>${c.area_per_student}</strong></td><td>m²/人</td><td>calc: above_ground_area / total_students</td><td><span class="pill ok">自动派生</span></td></tr>
-          <tr><td>建安工程估算费用</td><td><strong>${c.cost_wan.toLocaleString()}</strong></td><td>万元</td><td>calc: ${f.above_ground_area.val} × ${f.unit_cost.val} 元/m²</td><td><span class="pill ok">自动派生</span></td></tr>
+          <tr><td>生均地上建筑面积</td><td><strong>${c.area_per_student}</strong></td><td>m²/人</td><td>calc: area / total_students</td><td><span class="pill ok">自动派生</span></td></tr>
+          <tr><td>建安工程估算费用</td><td><strong>${c.cost_wan.toLocaleString()}</strong></td><td>万元</td><td>calc: ${f.above_ground_area.val} × ${f.unit_cost.val}</td><td><span class="pill ok">自动派生</span></td></tr>
           <tr><td>教学楼层数</td><td><strong style="color:${hasConflict ? 'var(--err-ink)' : (hasBlank ? 'var(--warn-ink)' : 'var(--ok-ink)')}">${hasBlank ? '缺失' : floorsVal}</strong></td><td>层</td><td>${f.teaching_building_floors.src}</td><td><span class="pill ${hasConflict ? 'err' : (hasBlank ? 'warn' : 'ok')}">${hasConflict ? '冲突·超5层' : (hasBlank ? '资料不足' : '符合')}</span></td></tr>
         </tbody>
-      </table>
-    `;
+      </table>`;
   }
 
   function renderTabular() {
     const f = STATE.facts;
     const rows = [
-      { doc: '项目需求书.pdf', meta: '12页 · 已解析', keys: ['class_count', 'students_per_class', 'teaching_building_floors'] },
-      { doc: '规划条件书.pdf', meta: '3页 · 红线基准', keys: ['site_area', 'above_ground_area'] },
-      { doc: '投资估算说明.pdf', meta: '8页 · 造价口径', keys: ['unit_cost'] }
+      { doc: '项目需求书.pdf', keys: ['class_count', 'teaching_building_floors'] },
+      { doc: '规划条件书.pdf', keys: ['site_area', 'above_ground_area'] },
+      { doc: '投资估算说明.pdf', keys: ['unit_cost'] }
     ];
-    if (STATE.extraUploaded) {
-      rows.push({ doc: '补充会议纪要-1212.pdf', meta: '2页 · 新上传', keys: ['teaching_building_floors'] });
-    }
+    if (STATE.extraUploaded) rows.push({ doc: '补充会议纪要-1212.pdf', keys: ['teaching_building_floors'] });
     const cols = ['class_count', 'site_area', 'above_ground_area', 'teaching_building_floors', 'unit_cost'];
-    let html = `<thead><tr><th style="width:170px;">来源文件 (inputs/)</th>${cols.map(k => `<th>${f[k].label}</th>`).join('')}</tr></thead><tbody>`;
-    rows.forEach(r => {
-      html += `<tr><td><strong>${r.doc}</strong><div class="cell-src">${r.meta}</div></td>`;
+    let html = `<thead><tr><th class="row-num">#</th><th style="width:190px;">文档 (Document)</th>${cols.map(k => `<th>${f[k].label}</th>`).join('')}</tr></thead><tbody>`;
+    rows.forEach((r, idx) => {
+      html += `<tr><td class="row-num">${idx + 1}</td><td><div class="pdf-pill"><span class="pdf-tag">PDF</span><span class="pdf-name">${r.doc}</span></div></td>`;
       cols.forEach(k => {
         if (r.keys.includes(k)) {
-          const item = f[k];
-          const isMiss = item.val === null;
-          html += `<td class="tabular-cell" onclick="inspectSlot('${k}', true)">
-            <div class="cell-val">
-              <span>${isMiss ? '<span class="pill warn">MISSING</span>' : item.val.toLocaleString() + ' ' + item.unit}</span>
-              <span class="lock-icon" onclick="event.stopPropagation();toggleFactLock('${k}')" title="切换单元格锁定">${item.locked ? '🔒' : '🔓'}</span>
-            </div>
-            <div class="cell-src">${item.src}</div>
-          </td>`;
+          const item = f[k]; const isMiss = item.val === null;
+          html += `<td class="tcell" onclick="inspectSlot('${k}')"><div class="tcell-top"><span>${isMiss ? '<span class="pill warn">MISSING</span>' : item.val.toLocaleString() + ' ' + item.unit}</span><span onclick="event.stopPropagation();toggleFactLock('${k}')" title="锁定/解锁">${item.locked ? '🔒' : '🔓'}</span></div><div class="tcell-sub">${item.src}</div></td>`;
         } else {
-          html += `<td style="color:var(--ink-muted);">— 未提及</td>`;
+          html += `<td style="color:var(--ink-3);">—</td>`;
         }
       });
       html += `</tr>`;
@@ -723,152 +930,194 @@
   }
 
   function renderStandards() {
-    const q = (document.getElementById('std-search-input')?.value || '').trim().toLowerCase();
+    const q = (document.getElementById('std-search')?.value || '').trim().toLowerCase();
     const list = STANDARDS.filter(s => !q || (s.code + s.std + s.title + s.kw + s.text).toLowerCase().includes(q));
     document.getElementById('std-list').innerHTML = list.map(s => `
       <div class="std-card" onclick="inspectCite('${s.code}')">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:8px;">
           <strong>${s.std} · 第 ${s.code} 条（${s.title}）</strong>
-          <div><span class="pill ${s.tier.includes('L1') || s.tier.includes('55') ? 'ok' : 'neutral'}">${s.tier}</span> <span class="pill neutral">${s.page}</span></div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <span class="pill ${s.tier.includes('L1') || s.tier.includes('55') ? 'ok' : 'neutral'}">${s.tier}</span>
+            <span class="pill neutral">${s.page}</span>
+            <button class="btn btn-sm" onclick="event.stopPropagation();insertCiteToDoc('${s.code}')">+ 插入正文</button>
+          </div>
         </div>
-        <p style="font-size:12.5px;color:var(--ink-secondary);">${s.text}</p>
-      </div>
-    `).join('') || `<div class="info-card">未命中相关条款，请更换关键词。</div>`;
+        <p style="font-size:12.5px;color:var(--ink-2);">${s.text}</p>
+      </div>`).join('') || `<div class="info-card">未命中相关条款。</div>`;
   }
 
   function renderWorkflows(step = 0) {
-    const statuses = [
+    const st = [
       step >= 1 ? '<span class="pill ok">已完成</span>' : '<span class="pill ok">运行中</span>',
-      step >= 2 ? '<span class="pill ok">已完成</span>' : (step === 1 ? '<span class="pill warn">并行中...</span>' : '<span class="pill warn">待 Wave 1 锁数</span>'),
+      step >= 2 ? '<span class="pill ok">已完成</span>' : (step === 1 ? '<span class="pill warn">并行中...</span>' : '<span class="pill warn">待锁数</span>'),
       step >= 3 ? '<span class="pill ok">已完成</span>' : (step === 2 ? '<span class="pill warn">收口中...</span>' : '<span class="pill neutral">排队中</span>')
     ];
     document.getElementById('wave-grid').innerHTML = `
-      <div class="wave-col">
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>Wave 1 · 基础方案层</strong>${statuses[0]}</div>
-        <p style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px;">第 2 / 3 / 4 / 5 章并行；细化工程量后回写 <code>slots</code> 并重跑 <code>calc</code>。</p>
-        <span class="pill neutral">DeepSeek Flash</span>
-      </div>
-      <div class="wave-col">
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>Wave 2 · 测算评估层</strong>${statuses[1]}</div>
-        <p style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px;">第 6 / 7 / 8 / 9 章并行；消费 Wave 1 工程量与投资底座。</p>
-        <span class="pill neutral">DeepSeek Flash</span>
-      </div>
-      <div class="wave-col">
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>Wave 3 · 总纲收口层</strong>${statuses[2]}</div>
-        <p style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px;">第 1 章概述、第 10 章研究结论；汇总全篇指标与提资单。</p>
-        <span class="pill neutral">Reasoner 靶向盲审</span>
-      </div>
-    `;
+      <div class="wave-col"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>Wave 1 · 基础方案</strong>${st[0]}</div><p style="font-size:12px;color:var(--ink-2);margin-bottom:8px;">第2/3/4/5章并行；回写工程量并重跑 <code>calc</code>。</p><span class="pill neutral">DeepSeek Flash</span></div>
+      <div class="wave-col"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>Wave 2 · 测算评估</strong>${st[1]}</div><p style="font-size:12px;color:var(--ink-2);margin-bottom:8px;">第6/7/8/9章并行；消费 Wave 1 投资与工程底座。</p><span class="pill neutral">DeepSeek Flash</span></div>
+      <div class="wave-col"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>Wave 3 · 总纲收口</strong>${st[2]}</div><p style="font-size:12px;color:var(--ink-2);margin-bottom:8px;">第1/10章收口；汇总指标表、提资单与盲审结论。</p><span class="pill neutral">Reasoner 盲审</span></div>`;
   }
 
-  // ==================== INTERACTIONS ====================
-  function switchView(viewId) {
-    STATE.view = viewId;
-    document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
-    document.getElementById('view-' + viewId).classList.add('active');
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.getElementById('nav-' + viewId).classList.add('active');
-    const titles = {
-      editor: CHAPTERS.find(c => c.id === STATE.activeChapter).sub,
-      tabular: '项目事实矩阵（Tabular Review）',
-      standards: '50+ 技术标准双层检索台',
-      workflows: '三波次并行与 Diff-Audit 工作流'
-    };
-    document.getElementById('topbar-title').textContent = titles[viewId];
-    if (viewId === 'tabular') renderTabular();
-    if (viewId === 'standards') renderStandards();
-    if (viewId === 'workflows') renderWorkflows(0);
+  // ==================== ZERO-JUMP ACTIONS ====================
+  function openSlotPopover(ev, key) {
+    ev.stopPropagation();
+    const pop = document.getElementById('slot-popover');
+    const c = calc(); const f = STATE.facts[key];
+    if (f) {
+      document.getElementById('pop-title').textContent = `${f.label} (${f.locked ? '🔒 已锁定' : '🔓 可编辑'})`;
+      document.getElementById('pop-meta').textContent = `出处：${f.src} · 唯一真相源 slots 表`;
+      document.getElementById('pop-controls').innerHTML = `
+        <input type="number" id="pop-input" class="blank-input" style="width:94px;" value="${f.val ?? ''}" />
+        <button class="btn btn-sm btn-dark" onclick="applyPopoverEdit('${key}')">更新联动</button>
+        <button class="btn btn-sm" onclick="closePopover();inspectSlot('${key}')">详情</button>`;
+    } else {
+      const m = {
+        total_students: ['派生值：在校生总数', `公式：class_count × 50 = ${c.total_students.toLocaleString()} 人`],
+        area_per_student: ['派生值：生均地上建面', `公式：above_ground_area / total_students = ${c.area_per_student} m²/人`],
+        comparable_far: ['派生值：学校可比容积率', `公式：地上建面 / (总用地 - 跑道) = ${c.comparable_far}`]
+      }[key];
+      document.getElementById('pop-title').textContent = m[0];
+      document.getElementById('pop-meta').textContent = m[1] + '（由 calc.py 确定性计算）';
+      document.getElementById('pop-controls').innerHTML = `<button class="btn btn-sm btn-slate" onclick="closePopover();toggleFactStrip(true)">展开参数条调源头</button><button class="btn btn-sm" onclick="closePopover();inspectSlot('${key}')">右侧溯源</button>`;
+    }
+    const rect = ev.target.getBoundingClientRect();
+    pop.style.left = Math.min(rect.left, window.innerWidth - 310) + 'px';
+    pop.style.top = Math.min(rect.bottom + 8, window.innerHeight - 160) + 'px';
+    pop.classList.add('open');
+  }
+  function closePopover() { document.getElementById('slot-popover').classList.remove('open'); }
+  function applyPopoverEdit(key) {
+    const v = parseFloat(document.getElementById('pop-input').value);
+    if (isNaN(v)) { toast('请输入有效数值'); return; }
+    quickUpdateFact(key, v); closePopover();
+  }
+  function quickUpdateFact(key, raw) {
+    const v = parseFloat(raw);
+    if (isNaN(v)) return;
+    STATE.facts[key].val = v; STATE.facts[key].src = '正文就地调整'; STATE.simulated = true;
+    if (key === 'teaching_building_floors') { STATE.patchPending = true; updateAudit(v); }
+    renderEditor(); renderTabular();
+    toast(`已就地更新 ${STATE.facts[key].label} = ${v}，全篇指标 0.1s 联动完成`);
+  }
+  function toggleFactStrip(forceOpen) {
+    STATE.factStripOpen = typeof forceOpen === 'boolean' ? forceOpen : !STATE.factStripOpen;
+    if (STATE.factStripOpen && STATE.view !== 'editor') switchView('editor');
+    renderFactStrip();
   }
 
-  function selectChapter(id) {
-    STATE.activeChapter = id;
-    renderChapters();
-    switchView('editor');
-    renderEditor();
+  function openQuickStdModal() {
+    document.getElementById('modal-title').textContent = '🔍 就地查标并插入正文（50+ 现行标准 · ⌘K）';
+    document.getElementById('modal-body').innerHTML = `
+      <input id="qstd-input" style="width:100%;padding:8px 12px;border:1px solid var(--glass-border-strong);border-radius:8px;font-size:13px;margin-bottom:12px;" placeholder="输入关键词：层数、容积率、开敞空间、实验桌、防火..." oninput="renderQuickStdList()" />
+      <div id="qstd-list"></div>`;
+    document.getElementById('modal-foot').innerHTML = `<button class="btn" onclick="closeModal()">关闭</button><button class="btn btn-dark" onclick="closeModal();switchView('standards')">进入完整标准库视图</button>`;
+    document.getElementById('modal-bg').classList.add('open');
+    renderQuickStdList();
+    setTimeout(() => document.getElementById('qstd-input')?.focus(), 40);
+  }
+  function renderQuickStdList() {
+    const q = (document.getElementById('qstd-input')?.value || '').trim().toLowerCase();
+    const list = STANDARDS.filter(s => !q || (s.code + s.std + s.title + s.kw + s.text).toLowerCase().includes(q));
+    document.getElementById('qstd-list').innerHTML = list.map(s => `
+      <div class="std-card" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+          <strong>${s.std} §${s.code} · ${s.title}</strong>
+          <button class="btn btn-sm btn-slate" onclick="insertCiteToDoc('${s.code}');closeModal()">+ 插入引文到正文</button>
+        </div>
+        <div style="font-size:12px;color:var(--ink-2);">${s.text}</div>
+      </div>`).join('');
+  }
+  function insertCiteToDoc(code) {
+    if (!STATE.insertedCites.includes(code)) STATE.insertedCites.push(code);
+    selectChapter('ch05');
+    toast(`已将标准引文 §${code} 插入当前正文并绑定溯源锚点`);
   }
 
-  function setMaturity(mode) {
-    STATE.maturity = mode;
-    ['skeleton', 'core', 'full'].forEach(m => document.getElementById('seg-' + m).classList.toggle('active', m === mode));
-    switchView('editor');
-    renderEditor();
-    const tips = { skeleton: '已切至骨架视图：先盘点槽位与缺口', core: '已切至核心版：有据先写，缺料硬留白', full: '已切至完整扩写视图' };
-    toast(tips[mode]);
+  function jumpToBlank() {
+    selectChapter('ch05');
+    if (STATE.maturity === 'skeleton') setMaturity('core');
+    const el = document.getElementById('anchor-blank');
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash-ring'); setTimeout(() => el.classList.remove('flash-ring'), 1200); }
+    else { toast('当前已无留白项'); }
+  }
+  function jumpToConflict() {
+    selectChapter('ch05');
+    switchRightTab('audit');
+    const el = document.getElementById('anchor-patch');
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash-ring'); setTimeout(() => el.classList.remove('flash-ring'), 1200); }
+    else { toast('当前 0 冲突，已打开右侧 Diff-Audit 看板'); }
   }
 
-  function switchRightTab(tabId) {
-    document.querySelectorAll('.panel-body').forEach(p => p.classList.remove('active'));
-    document.getElementById('rtab-' + tabId).classList.add('active');
-    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-' + tabId).classList.add('active');
+  // ==================== STANDARD WORKSPACE ACTIONS ====================
+  function switchView(v) {
+    STATE.view = v; closePopover();
+    ['editor','tabular','standards','workflows'].forEach(k => {
+      document.getElementById('view-' + k).classList.toggle('active', k === v);
+      document.getElementById('vtab-' + k).classList.toggle('active', k === v);
+    });
+    if (v === 'tabular') renderTabular();
+    if (v === 'standards') renderStandards();
+    if (v === 'workflows') renderWorkflows(0);
   }
+  function selectChapter(id) { STATE.activeChapter = id; renderLeftRail(); switchView('editor'); renderEditor(); }
+  function setMaturity(m) {
+    STATE.maturity = m;
+    ['skeleton','core','full'].forEach(k => document.getElementById('seg-' + k).classList.toggle('active', k === m));
+    switchView('editor'); renderEditor();
+  }
+  function switchRightTab(t) {
+    document.getElementById('body-grid').classList.remove('right-collapsed');
+    ['assistant','inspector','audit'].forEach(k => {
+      document.getElementById('rpane-' + k).classList.toggle('active', k === t);
+      document.getElementById('rtab-btn-' + k).classList.toggle('active', k === t);
+    });
+  }
+  function toggleLeftRail() { document.getElementById('body-grid').classList.toggle('left-collapsed'); }
+  function toggleRightRail() { document.getElementById('body-grid').classList.toggle('right-collapsed'); }
+  function toggleHumanLock() { STATE.humanLocked = !STATE.humanLocked; renderEditor(); toast(STATE.humanLocked ? '已锁定人工润色段' : '已解锁该段'); }
+  function toggleFactLock(k) { STATE.facts[k].locked = !STATE.facts[k].locked; renderTabular(); renderFactStrip(); toast(`${STATE.facts[k].label} 已${STATE.facts[k].locked ? '上锁' : '解锁'}`); }
+  function freezeAllFacts() { Object.values(STATE.facts).forEach(x => { if (x.val !== null) x.locked = true; }); renderTabular(); renderFactStrip(); toast('已锁定全部已确认事实并完成 calc 校验'); }
 
   function inspectCite(code) {
-    const s = STANDARDS.find(x => x.code === code);
-    if (!s) return;
+    const s = STANDARDS.find(x => x.code === code); if (!s) return;
     document.getElementById('insp-title').textContent = `${s.std} · 第 ${s.code} 条`;
     document.getElementById('insp-badge').textContent = s.page;
     document.getElementById('insp-quote').textContent = `【正文】${s.text}\n\n${s.note}`;
     document.getElementById('insp-meta').textContent = `source_text_id: ${s.id} · ${s.tier}`;
     document.getElementById('insp-actions').innerHTML = `
       <button class="btn btn-sm btn-dark" onclick="copyText('[^std:${s.std.replace(/\\s+/g,'')}#${s.code} \\"${s.text.slice(6,26)}\\"]')">复制标准引文锚点</button>
-    `;
+      <button class="btn btn-sm btn-slate" onclick="insertCiteToDoc('${s.code}')">+ 插入正文</button>`;
     switchRightTab('inspector');
   }
 
-  function inspectSlot(key, allowEdit = false) {
-    const c = calc();
-    const f = STATE.facts[key];
+  function inspectSlot(key) {
+    const c = calc(); const f = STATE.facts[key];
     let title, badge, quote, meta, editable = false;
     if (f) {
-      title = `槽位：${f.label} (${key})`;
-      badge = f.locked ? '🔒 已锁定' : '🔓 可编辑';
+      title = `槽位：${f.label}`; badge = f.locked ? '🔒 已锁定' : '🔓 可编辑';
       quote = `当前值：${f.val === null ? 'MISSING（资料不足）' : f.val.toLocaleString() + ' ' + f.unit}\n原文出处：${f.src}\n摘录：${f.quote}`;
-      meta = '唯一真相源：报告上下文.db → slots 表';
-      editable = true;
+      meta = '唯一真相源：报告上下文.db → slots 表'; editable = true;
     } else {
-      const derived = {
-        total_students: ['派生值：在校生总数', 'calc 自动计算', `公式：class_count × 50\n结果：${c.total_students.toLocaleString()} 人`],
-        area_per_student: ['派生值：生均地上建面', 'calc 自动计算', `公式：above_ground_area / total_students\n结果：${c.area_per_student} m²/人`],
+      const m = {
+        total_students: ['派生值：在校生总数', 'calc 计算', `公式：class_count × 50\n结果：${c.total_students.toLocaleString()} 人`],
+        area_per_student: ['派生值：生均地上建面', 'calc 计算', `公式：above_ground_area / total_students\n结果：${c.area_per_student} m²/人`],
         comparable_far: ['派生值：学校可比容积率', 'GB 50099 公式', `公式：地上建面 / (总用地 - 跑道用地)\n结果：${c.comparable_far}`]
       }[key];
-      [title, badge, quote] = derived;
-      meta = '由 calc.py 确定性计算（0.1s），严禁手改派生值';
+      [title, badge, quote] = m; meta = '由 calc.py 确定性计算（0.1s）';
     }
     document.getElementById('insp-title').textContent = title;
     document.getElementById('insp-badge').textContent = badge;
     document.getElementById('insp-quote').textContent = quote;
     document.getElementById('insp-meta').textContent = meta;
-    document.getElementById('insp-actions').innerHTML = editable ? `
-      <input type="number" id="insp-edit-val" class="blank-input" value="${f.val ?? ''}" placeholder="输入新数值" />
-      <button class="btn btn-sm btn-dark" onclick="saveSlotEdit('${key}')">更新并全局重算</button>
-    ` : '';
+    document.getElementById('insp-actions').innerHTML = editable
+      ? `<input type="number" id="insp-edit-val" class="blank-input" value="${f.val ?? ''}" placeholder="新数值" /><button class="btn btn-sm btn-dark" onclick="saveSlotEdit('${key}')">更新并联动</button>` : '';
     switchRightTab('inspector');
   }
 
   function saveSlotEdit(key) {
     const v = parseFloat(document.getElementById('insp-edit-val').value);
     if (isNaN(v)) { toast('请输入有效数值'); return; }
-    STATE.facts[key].val = v;
-    STATE.facts[key].src = '用户手工覆盖（USER_OVERRIDE）';
-    STATE.simulated = true;
-    if (key === 'teaching_building_floors') STATE.patchPending = true;
-    renderEditor();
-    renderTabular();
-    inspectSlot(key);
-    toast(`已更新 ${STATE.facts[key].label} = ${v}，全篇指标 0.1s 联动重算完成`);
-  }
-
-  function toggleFactLock(key) {
-    STATE.facts[key].locked = !STATE.facts[key].locked;
-    renderTabular();
-    toast(`${STATE.facts[key].label} 已${STATE.facts[key].locked ? '上锁（AI 不可覆盖）' : '解锁'}`);
-  }
-
-  function freezeAllFacts() {
-    Object.values(STATE.facts).forEach(x => { if (x.val !== null) x.locked = true; });
-    renderTabular();
-    toast('已锁定全部已确认事实，并触发 calc 重算校验');
+    quickUpdateFact(key, v); inspectSlot(key);
   }
 
   function simulateUploadDoc() {
@@ -877,249 +1126,138 @@
     STATE.facts.teaching_building_floors.src = '补充会议纪要-1212.pdf P1';
     STATE.facts.teaching_building_floors.locked = true;
     STATE.patchPending = true;
-    renderTabular();
-    renderEditor();
-    toast('已解析《补充会议纪要-1212.pdf》：自动解锁“教学楼层数 = 5 层”并生成扩写建议卡');
-  }
-
-  function toggleHumanLock() {
-    STATE.humanLocked = !STATE.humanLocked;
-    renderEditor();
-    toast(STATE.humanLocked ? '段落已锁定：AI 仅可提议补丁，严禁覆盖' : '段落已解锁：允许 AI 协同润色');
+    updateAudit(5); renderLeftRail(); renderEditor(); renderTabular();
+    toast('已解析《补充会议纪要-1212.pdf》：解锁层数=5层并生成扩写建议卡');
   }
 
   function fillBlankFloors() {
     const val = parseInt(document.getElementById('input-floors').value, 10);
-    if (!val) { toast('请输入有效层数（例如 5 或 6）'); return; }
+    if (!val) { toast('请输入层数（如 5 或 6）'); return; }
     STATE.facts.teaching_building_floors.val = val;
-    STATE.facts.teaching_building_floors.src = '用户在编辑器直接填写';
-    STATE.patchPending = true;
-    STATE.patchAccepted = false;
-    updateAuditForFloors(val);
-    renderEditor();
-    renderTabular();
-    toast(`已填写 ${val} 层，触发局部扩写与 Reasoner 盲重推`);
+    STATE.facts.teaching_building_floors.src = '编辑器直接填写';
+    STATE.patchPending = true; updateAudit(val); renderEditor(); renderTabular();
+    toast(`已填入 ${val} 层，生成联动建议卡并触发盲审`);
   }
 
   function quickFillAndExpand() {
     STATE.facts.teaching_building_floors.val = 5;
-    STATE.facts.teaching_building_floors.src = '示例快速填充（5层）';
-    STATE.patchPending = false;
-    STATE.patchAccepted = true;
-    STATE.maturity = 'full';
-    renderEditor();
-    renderTabular();
-    toast('已填入 5 层并解锁完整扩写版');
+    STATE.facts.teaching_building_floors.src = '快速填充（5层）';
+    STATE.patchPending = false; STATE.patchAccepted = true; STATE.maturity = 'full';
+    updateAudit(5); renderEditor(); renderTabular(); toast('已解锁完整扩写版');
   }
 
   function toggleGlobalSimulation() {
     if (!STATE.simulated) {
       STATE.simulated = true;
-      STATE.facts.class_count.val = 48;
-      STATE.facts.class_count.src = '决策日志 D-007（扩至48班）';
-      STATE.facts.teaching_building_floors.val = 6;
-      STATE.facts.teaching_building_floors.src = '决策日志 D-007（拟建6层）';
+      STATE.facts.class_count.val = 48; STATE.facts.class_count.src = '决策日志 D-007';
+      STATE.facts.teaching_building_floors.val = 6; STATE.facts.teaching_building_floors.src = '决策日志 D-007';
       STATE.patchPending = true;
-      STATE.patchAccepted = false;
       document.getElementById('btn-sim').textContent = '↺ 还原 36班 初始态';
-      updateAuditForFloors(6);
-      selectChapter('ch05');
-      switchRightTab('audit');
+      updateAudit(6); selectChapter('ch05'); switchRightTab('audit');
       toast('已触发全局联动：calc 重算完成，Reasoner 拦截 4.3.2 层数冲突！');
     } else {
       STATE.simulated = false;
-      STATE.facts.class_count.val = 36;
-      STATE.facts.class_count.src = '项目需求书.pdf P2';
-      STATE.facts.teaching_building_floors.val = null;
-      STATE.facts.teaching_building_floors.src = '缺失（待补方案平面图）';
-      STATE.patchPending = false;
-      STATE.patchAccepted = false;
-      document.getElementById('btn-sim').textContent = '⚡ 模拟变更：48班 / 6层';
-      document.getElementById('topbar-gate').textContent = '硬门禁 V1–V7 通过';
-      document.getElementById('topbar-gate').className = 'pill ok';
-      document.getElementById('blind-badge').textContent = '待触发变更';
-      document.getElementById('blind-badge').className = 'pill neutral';
-      document.getElementById('blind-text').innerHTML = '盲审员与写手完全隔离，仅基于 <code>slots</code> 与条款原文独立重推强条结论。';
-      renderEditor();
-      renderTabular();
-      toast('已一键回滚至初始版本快照 #c8a2f1');
+      STATE.facts.class_count.val = 36; STATE.facts.class_count.src = '项目需求书.pdf P2';
+      STATE.facts.teaching_building_floors.val = null; STATE.facts.teaching_building_floors.src = '缺失（待补方案平面图）';
+      STATE.patchPending = false; STATE.patchAccepted = false;
+      document.getElementById('btn-sim').textContent = '⚡ 模拟变更：48班/6层';
+      document.getElementById('blind-pill').textContent = '待触发变更'; document.getElementById('blind-pill').className = 'pill neutral';
+      document.getElementById('blind-body').innerHTML = '盲审员与写手完全隔离，仅基于 <code>slots</code> 与条款原文独立重推强条结论。';
+      renderEditor(); renderTabular(); toast('已一键回滚至快照 #c8a2f1');
     }
   }
 
-  function updateAuditForFloors(val) {
+  function updateAudit(val) {
+    const p = document.getElementById('blind-pill'); const b = document.getElementById('blind-body');
     if (val > 5) {
-      document.getElementById('topbar-gate').textContent = '发现 1 项强条冲突';
-      document.getElementById('topbar-gate').className = 'pill err';
-      document.getElementById('blind-badge').textContent = '不符合 · 拦截';
-      document.getElementById('blind-badge').className = 'pill err';
-      document.getElementById('blind-text').innerHTML =
-        `<strong>DeepSeek Reasoner 盲重推告警：</strong><br/>输入 <code>teaching_building_floors = ${val}</code>，对照 GB 50099-2011 第 4.3.2 条，独立判定为 <strong>【不符合】</strong>。已生成红绿建议卡并写入冲突台账，人工锁定段保持原样未改动。`;
+      p.textContent = '不符合 · 拦截'; p.className = 'pill err';
+      b.innerHTML = `<strong>DeepSeek Reasoner 盲重推告警：</strong><br/>层数 = ${val} 层超出 GB 50099-2011 §4.3.2（中学 ≤5 层），独立判定为 <strong>【不符合】</strong>。已生成红绿建议卡并登记冲突，人工锁定段未动。`;
     } else {
-      document.getElementById('topbar-gate').textContent = '硬门禁 V1–V7 通过';
-      document.getElementById('topbar-gate').className = 'pill ok';
-      document.getElementById('blind-badge').textContent = '符合 · PASS';
-      document.getElementById('blind-badge').className = 'pill ok';
-      document.getElementById('blind-text').innerHTML =
-        `<strong>DeepSeek Reasoner 盲重推通过：</strong><br/>输入 <code>teaching_building_floors = ${val}</code>，满足 GB 50099-2011 第 4.3.2 条（≤5层），独立判定为 <strong>【符合】</strong>。`;
+      p.textContent = '符合 · PASS'; p.className = 'pill ok';
+      b.innerHTML = `<strong>DeepSeek Reasoner 盲重推通过：</strong><br/>层数 = ${val} 层满足 GB 50099-2011 §4.3.2 要求，判定为 <strong>【符合】</strong>。`;
     }
   }
 
-  function acceptPatch() {
-    STATE.patchPending = false;
-    STATE.patchAccepted = true;
-    renderEditor();
-    toast('已接受联动建议并生成新版本快照 #c8a2f2');
-  }
-
-  function dismissPatch() {
-    STATE.patchPending = false;
-    STATE.facts.teaching_building_floors.val = null;
-    STATE.facts.teaching_building_floors.src = '缺失（待补方案平面图）';
-    renderEditor();
-    renderTabular();
-    toast('已拒绝建议，恢复原资料留白状态');
-  }
-
-  function runStdQuery() {
-    const q = document.getElementById('std-search-input').value.trim() || '全部高频条款';
-    renderStandards();
-    const ms = 14 + Math.floor(Math.random() * 8);
-    document.getElementById('std-latency').textContent = `已命中 · ${ms}ms`;
-    toast(`std_query("${q}", specialty="建筑", top_k=3) 执行完成（${ms}ms）`);
-  }
+  function acceptPatch() { STATE.patchPending = false; STATE.patchAccepted = true; renderEditor(); toast('已接受联动建议并打新版本快照 #c8a2f2'); }
+  function dismissPatch() { STATE.patchPending = false; STATE.facts.teaching_building_floors.val = null; STATE.facts.teaching_building_floors.src = '缺失（待补方案平面图）'; renderEditor(); renderTabular(); toast('已拒绝建议，恢复留白'); }
+  function runStdQuery() { renderStandards(); const ms = 14 + Math.floor(Math.random()*8); document.getElementById('std-latency').textContent = `已命中 · ${ms}ms`; toast(`std_query 混合检索完成（${ms}ms）`); }
 
   function runWaveSimulation() {
-    const log = document.getElementById('wf-log');
-    const pill = document.getElementById('wf-status-pill');
+    const log = document.getElementById('wf-log'); const pill = document.getElementById('wf-pill');
     pill.textContent = '运行中...'; pill.className = 'pill warn';
     log.textContent = '[00:00.0] wave_runner.py 启动 · 读取 packs/edu-school/pack.yaml\n[00:00.1] python calc.py 完成确定性重算 (0.1s)\n[00:00.4] Wave 1 (ch02..ch05) 并行生成中 (DeepSeek Flash)...';
     renderWorkflows(1);
-    setTimeout(() => {
-      log.textContent += '\n[00:01.2] submit_draft 硬门禁 V1–V7 全部 PASS (<3s, 0 Token)\n[00:01.5] Wave 2 (ch06..ch09) 消费 Wave 1 底座并行中...';
-      renderWorkflows(2);
-    }, 900);
-    setTimeout(() => {
-      log.textContent += '\n[00:02.4] Wave 3 (ch01, ch10) 总纲收口完成\n[00:02.9] DeepSeek Reasoner 高风险强条靶向盲审完成 → 生成 review_brief.md\n[DONE] 全篇闭环完成，等待总工审校。';
-      renderWorkflows(3);
-      pill.textContent = '全绿通过'; pill.className = 'pill ok';
-      switchRightTab('audit');
-      toast('三波次并行与 Diff-Audit 闭环运行完成');
-    }, 1900);
+    setTimeout(() => { log.textContent += '\n[00:01.2] submit_draft 硬门禁 V1–V7 全部 PASS (<3s)\n[00:01.5] Wave 2 (ch06..ch09) 并行中...'; renderWorkflows(2); }, 850);
+    setTimeout(() => { log.textContent += '\n[00:02.4] Wave 3 (ch01, ch10) 总纲收口完成\n[00:02.9] Reasoner 高风险靶向盲审完成 → 生成审校简报'; renderWorkflows(3); pill.textContent = '全绿通过'; pill.className = 'pill ok'; switchRightTab('audit'); toast('三波次与 Diff-Audit 运行完成'); }, 1750);
   }
 
-  function toggleSource(el, name) {
-    el.classList.toggle('on');
-    toast(`${name} 已${el.classList.contains('on') ? '开启' : '关闭'}`);
-  }
-
-  function insertMention(txt) {
-    const input = document.getElementById('chat-input');
-    input.value += txt;
-    input.focus();
-  }
-
+  function sendQuick(txt) { document.getElementById('chat-input').value = txt; sendChat(); }
   function sendChat() {
-    const input = document.getElementById('chat-input');
-    const val = input.value.trim();
-    if (!val) return;
-    const box = document.getElementById('chat-messages');
-    box.innerHTML += `<div class="msg user">${val}</div>`;
-    input.value = '';
-    box.scrollTop = box.scrollHeight;
+    const inp = document.getElementById('chat-input'); const val = inp.value.trim(); if (!val) return;
+    const stream = document.getElementById('chat-stream');
+    stream.innerHTML += `<div class="u-msg-wrap"><div class="u-avatar">王</div><div class="u-bubble">${val}</div></div>`;
+    inp.value = ''; stream.scrollTop = stream.scrollHeight;
     setTimeout(() => {
-      let reply = '已调用 <code>std_query</code>（18ms）核验依据，如需生成局部联动补丁，请确认是否更新 <code>slots</code>。';
+      let reply = '已调用 <code>std_query</code>（18ms）核验标准并比对 <code>slots</code>，如需调整正文请确认是否生成红绿建议卡。';
       if (val.includes('48') || val.includes('6层')) {
-        simulateGlobalSimulationFromChat();
-        reply = '已捕获你的指令并写入 <code>decisions.log</code>：已将规模更新为 <strong>48班</strong>、层数 <strong>6层</strong>，完成全篇重算并在左侧生成红绿建议卡（已拦截 4.3.2 层数冲突）。';
-      } else if (val.includes('开敞') || val.includes('实验')) {
+        if (!STATE.simulated) toggleGlobalSimulation();
+        reply = '已写入决策日志 D-007：将规模更新为 <strong>48班</strong>、层数 <strong>6层</strong>，0.1s 重算全篇指标并在正文生成红绿建议卡（Reasoner 已拦截 4.3.2 冲突）。';
+      } else if (val.includes('实验') || val.includes('开敞')) {
         inspectCite('5.3.25');
-        reply = '已命中 <strong>GB 50099-2011 第 5.3.25 条</strong>（PDF p.26）：综合实验室中部宜设 100m² 开敞空间。已为你切至「溯源与原文」查看全文。';
+        reply = '已命中 <strong>GB 50099-2011 §5.3.25</strong>（PDF p.26）：实验室中部宜设 100m² 开敞空间。已为你切至「溯源原文」查看。';
       } else if (val.includes('提资')) {
         openDataRequestModal();
         reply = '已为你打开按影响面排序的《客户补充提资单》。';
       }
-      box.innerHTML += `<div class="msg ai">${reply}</div>`;
-      box.scrollTop = box.scrollHeight;
-    }, 280);
+      stream.innerHTML += `<div class="ai-msg"><div class="ai-star">✦</div><div class="ai-body">${reply}</div></div>`;
+      stream.scrollTop = stream.scrollHeight;
+    }, 260);
   }
 
-  function simulateGlobalSimulationFromChat() {
-    if (!STATE.simulated) toggleGlobalSimulation();
-  }
-
-  // ==================== MODALS & EXPORT ====================
   function openExportModal() {
-    const c = calc();
-    const f = STATE.facts;
+    const c = calc(); const f = STATE.facts;
     document.getElementById('modal-title').textContent = '导出政府报批 Word (.docx) · 编译预览';
     document.getElementById('modal-body').innerHTML = `
-      <p style="margin-bottom:10px;">系统已通过 <code>report_build</code> 完成模板渲染与确定性校验，产出包含：</p>
       <div class="skel-box">
         <div class="skel-row"><span><strong>1. 报批正文</strong>：XX市第一实验中学可研报告.docx</span><span class="pill ok">已排版</span></div>
-        <div class="skel-row"><span><strong>2. 核心指标核对</strong>：${f.class_count.val}班 / ${c.total_students}人 / ${f.above_ground_area.val}m² / ${c.cost_wan}万元</span><span class="pill ok">100%一致</span></div>
-        <div class="skel-row"><span><strong>3. 附录：待核原 PDF 条款清单</strong>（按页码排序）</span><span class="pill neutral">4 条待总工复核</span></div>
-      </div>
-      <p style="font-size:12px;color:var(--ink-muted);">附核对页码：GB 50099-2011 p.16 (§4.2.3)、p.17 (§4.3.2)、p.23 (表5.3.2)、p.26 (§5.3.25)</p>
-    `;
-    document.getElementById('modal-foot').innerHTML = `
-      <button class="btn" onclick="closeModal()">取消</button>
-      <button class="btn btn-dark" onclick="downloadSampleReport()">下载可研报告 (.md 预览稿)</button>
-    `;
-    document.getElementById('modal-backdrop').classList.add('open');
+        <div class="skel-row"><span><strong>2. 核心指标</strong>：${f.class_count.val}班 · ${c.total_students}人 · ${f.above_ground_area.val}m² · ${c.cost_wan}万元</span><span class="pill ok">100%一致</span></div>
+        <div class="skel-row"><span><strong>3. 附录：待核原 PDF 页码清单</strong></span><span class="pill neutral">p.16 / p.17 / p.23 / p.26</span></div>
+      </div>`;
+    document.getElementById('modal-foot').innerHTML = `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-dark" onclick="downloadReport()">下载编译预览稿 (.md)</button>`;
+    document.getElementById('modal-bg').classList.add('open');
   }
 
   function openDataRequestModal() {
     const hasBlank = STATE.facts.teaching_building_floors.val === null;
     document.getElementById('modal-title').textContent = '客户补充提资单（按影响面自动排序）';
-    document.getElementById('modal-body').innerHTML = hasBlank ? `
-      <table class="data-table">
-        <thead><tr><th>优先级</th><th>需补充资料</th><th>影响章节与条款</th><th>建议提供形式</th></tr></thead>
-        <tbody>
-          <tr><td><span class="pill err">高优</span></td><td><strong>教学楼层数及各层功能布置</strong></td><td>第5、9章 · GB 50099-2011 §4.3.2</td><td>方案平面图 PDF</td></tr>
-          <tr><td><span class="pill warn">中优</span></td><td>周边市政给排水管网接入坐标</td><td>第4、5章 · 给排水设计</td><td>市政管网现状图</td></tr>
-        </tbody>
-      </table>
-    ` : `<div class="info-card" style="background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-ink);"><strong>✓ 核心高优资料已全部补齐！</strong> 当前无阻塞级资料缺口，可进入终稿审校。</div>`;
-    document.getElementById('modal-foot').innerHTML = `
-      <button class="btn" onclick="closeModal()">关闭</button>
-      <button class="btn btn-dark" onclick="copyText('【客户补充提资单】1. 教学楼层数及各层功能布置（影响GB 50099-2011第4.3.2条，请提供方案平面图PDF）')">一键复制发给客户</button>
-    `;
-    document.getElementById('modal-backdrop').classList.add('open');
+    document.getElementById('modal-body').innerHTML = hasBlank
+      ? `<table class="legora-table" style="border:1px solid var(--glass-border);"><thead><tr><th>优先级</th><th>需补充资料</th><th>影响章节与条款</th><th>建议形式</th></tr></thead><tbody><tr><td><span class="pill err">高优</span></td><td><strong>教学楼层数及各层功能布置</strong></td><td>第5、9章 · GB50099 §4.3.2</td><td>方案平面图 PDF</td></tr><tr><td><span class="pill warn">中优</span></td><td>周边市政管网接入坐标</td><td>第4、5章 · 给排水</td><td>市政管网现状图</td></tr></tbody></table>`
+      : `<div class="info-card" style="background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-ink);"><strong>✓ 核心高优资料已全部补齐！</strong> 当前无阻塞级资料缺口。</div>`;
+    document.getElementById('modal-foot').innerHTML = `<button class="btn" onclick="closeModal()">关闭</button><button class="btn btn-dark" onclick="copyText('【客户补充提资单】1. 教学楼层数及各层功能布置（影响GB 50099-2011第4.3.2条，请提供方案平面图PDF）')">复制发给客户</button>`;
+    document.getElementById('modal-bg').classList.add('open');
   }
 
-  function downloadSampleReport() {
+  function downloadReport() {
     const c = calc(); const f = STATE.facts;
-    const content = `# XX市第一实验中学新建工程可行性研究报告（5.2节编译稿）\n\n- 办学规模：${f.class_count.val} 班（${c.total_students} 人）\n- 地上计容建面：${f.above_ground_area.val} m²（生均 ${c.area_per_student} m²/人）\n- 建安工程估算费用：${c.cost_wan} 万元\n- 教学楼层数：${f.teaching_building_floors.val ?? '资料不足（待补）'}\n`;
-    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'XX市第一实验中学可研_编译稿.md';
-    a.click();
-    closeModal();
-    toast('已开始下载编译稿');
+    const blob = new Blob([`# XX市第一实验中学新建工程可研报告\n\n- 办学规模：${f.class_count.val}班（${c.total_students}人）\n- 地上建面：${f.above_ground_area.val}m²（生均${c.area_per_student}m²/人）\n- 建安估算：${c.cost_wan}万元\n- 教学楼层数：${f.teaching_building_floors.val ?? '资料不足'}\n`], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'XX市第一实验中学可研_编译稿.md'; a.click();
+    closeModal(); toast('已开始下载编译稿');
   }
 
-  function copyText(txt) {
-    navigator.clipboard?.writeText(txt).catch(() => {});
-    toast('已复制到剪贴板');
-  }
+  function copyText(t) { navigator.clipboard?.writeText(t).catch(()=>{}); toast('已复制到剪贴板'); }
+  function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+  function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => t.classList.remove('show'), 2400); }
 
-  function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+  document.addEventListener('click', (e) => {
+    const pop = document.getElementById('slot-popover');
+    if (pop.classList.contains('open') && !pop.contains(e.target) && !e.target.classList.contains('slot-chip')) closePopover();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openQuickStdModal(); }
+    if (e.key === 'Escape') { closeModal(); closePopover(); }
+  });
 
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(window._t);
-    window._t = setTimeout(() => t.classList.remove('show'), 2600);
-  }
-
-  // Initial boot
-  renderChapters();
-  renderEditor();
-  renderTabular();
-  renderStandards();
-  renderWorkflows(0);
+  renderLeftRail(); renderEditor(); renderTabular(); renderStandards(); renderWorkflows(0);
 </script>
 </body>
 </html>
