@@ -73,6 +73,48 @@
     0% { opacity: 0; transform: translateY(8px) scale(0.97); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
+  @keyframes islandPulse {
+    0% { transform: scale(1); box-shadow: 0 8px 24px rgba(20,21,21,0.18); }
+    45% { transform: scale(1.06); box-shadow: 0 12px 36px rgba(216,104,67,0.42), 0 0 0 2px rgba(216,104,67,0.55); }
+    100% { transform: scale(1); box-shadow: 0 8px 24px rgba(20,21,21,0.18); }
+  }
+  @keyframes chipRipple {
+    0% { box-shadow: 0 0 0 0 rgba(216,104,67,0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(216,104,67,0); }
+    100% { box-shadow: 0 0 0 0 rgba(216,104,67,0); }
+  }
+  .vitals.island-pulse { animation: islandPulse 0.72s var(--spring); }
+  .slot-chip.ripple-pulse { animation: chipRipple 0.85s ease-out; }
+
+  /* Floating Text-Selection Formatting Bubble (Notion / Apple Notes feel) */
+  .sel-bubble {
+    position: fixed; z-index: 96; display: none; align-items: center; gap: 2px;
+    background: rgba(20, 21, 21, 0.90); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 99px; padding: 4px 6px;
+    box-shadow: 0 14px 36px rgba(15,23,30,0.28); animation: glassPop 0.16s var(--spring);
+  }
+  .sel-bubble.open { display: inline-flex; }
+  .sel-bubble button {
+    border: none; background: transparent; color: rgba(255,255,255,0.88); font-size: 11.5px; font-weight: 600;
+    padding: 4px 8px; border-radius: 99px; cursor: pointer; transition: background 0.12s;
+  }
+  .sel-bubble button:hover { background: rgba(255,255,255,0.16); color: #FFF; }
+  .sel-bubble .sb-sep { width: 1px; height: 14px; background: rgba(255,255,255,0.18); margin: 0 2px; }
+
+  /* Guided Next-Best-Action Capsule (Zero-Lost-In-UI) */
+  .nba-capsule {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 18px; padding: 9px 14px; border-radius: 13px;
+    background: linear-gradient(90deg, rgba(216,104,67,0.10), rgba(255,255,255,0.92), rgba(100,134,149,0.08));
+    border: 1px solid var(--tone-terra-bd); box-shadow: 0 4px 16px rgba(216,104,67,0.08);
+    font-size: 12.5px; transition: all 0.24s var(--spring);
+  }
+  .nba-capsule.all-clear {
+    background: linear-gradient(90deg, rgba(100,134,149,0.13), rgba(255,255,255,0.95));
+    border-color: var(--tone-slate-bd); box-shadow: 0 4px 16px rgba(100,134,149,0.08);
+  }
+  .nba-step { background: var(--tone-obsidian); color: #FFF; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .nba-capsule.all-clear .nba-step { background: var(--tone-slate); }
 
   /* Custom Ultra-Clean Apple Scrollbars */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -213,16 +255,17 @@
   .seg-btn { border: none; background: transparent; padding: 4px 10px; font-size: 11.5px; color: var(--ink-2); border-radius: 99px; cursor: pointer; font-weight: 500; transition: all 0.22s var(--spring); }
   .seg-btn.active { background: #FFF; color: var(--ink); font-weight: 600; box-shadow: 0 2px 8px rgba(15,23,30,0.1); }
 
-  /* Floating Glass Word Ribbon & Lens Pill Bar */
+  /* Collapsible Floating Glass Word Ribbon & Lens Pill Bar (Hidden by default for serene breathing room) */
   .word-ribbon {
-    display: flex; align-items: center; gap: 3px; flex-wrap: wrap;
-    margin: 9px 16px 0; padding: 5px 10px; border-radius: 14px;
-    background: rgba(255, 255, 255, 0.72);
+    display: none; align-items: center; gap: 3px; flex-wrap: wrap;
+    margin: 8px 16px 0; padding: 5px 10px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.78);
     backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%);
-    border: 1px solid rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.88);
     box-shadow: 0 4px 16px rgba(15, 23, 30, 0.05), var(--glass-rim);
-    flex-shrink: 0;
+    flex-shrink: 0; animation: glassPop 0.2s var(--spring);
   }
+  .word-ribbon.open { display: flex; }
   .wbtn { border: none; background: transparent; color: var(--ink-2); padding: 4.5px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.16s var(--spring); }
   .wbtn:hover { background: rgba(20,21,21,0.06); color: var(--ink); }
   .wbtn:active { transform: scale(0.95); }
@@ -231,9 +274,13 @@
   .wselect { border: 1px solid var(--glass-border); background: rgba(255,255,255,0.85); border-radius: 8px; padding: 3px 7px; font-size: 11.5px; color: var(--ink); cursor: pointer; }
 
   .lens-bar {
-    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    padding: 8px 18px 4px; font-size: 11.5px; flex-shrink: 0;
+    display: none; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin: 7px 16px 0; padding: 6px 12px; border-radius: 13px;
+    background: rgba(255,255,255,0.62); backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.82); font-size: 11.5px; flex-shrink: 0;
+    animation: glassPop 0.2s var(--spring);
   }
+  .lens-bar.open { display: flex; }
   .lens-pill {
     border: 1px solid rgba(255,255,255,0.8); background: rgba(255,255,255,0.62);
     backdrop-filter: blur(12px); color: var(--ink-2); padding: 3px 10px; border-radius: 99px;
@@ -453,17 +500,19 @@
     <main class="workspace">
       <div class="ws-toolbar">
         <div class="ws-tools-left">
-          <button class="btn btn-sm" onclick="toggleLeftRail()">☰ 边栏</button>
+          <button class="btn btn-sm" onclick="toggleLeftRail()">☰</button>
           <div class="segmented" title="极简二态：把橙色待处理清零即可报批">
-            <button class="seg-btn active" id="seg-all" onclick="setStageFilter('all')">全部同屏</button>
+            <button class="seg-btn active" id="seg-all" onclick="setStageFilter('all')">全部</button>
             <button class="seg-btn" id="seg-skel" onclick="setStageFilter('skel')" style="color:var(--tone-terra-deep);">● 待处理</button>
             <button class="seg-btn" id="seg-full" onclick="setStageFilter('full')" style="color:var(--tone-slate-deep);">● 已成稿</button>
           </div>
+          <button class="btn btn-sm" id="btn-ribbon-toggle" onclick="toggleWordRibbon()" title="展开/收起排版工具栏（选中文字也会自动浮现格式条）">Aa 格式</button>
+          <button class="btn btn-sm" id="btn-lens-toggle" onclick="toggleLensBar()" title="按不同规范与政策高亮对应正文段落">§ 依据透镜</button>
           <button class="btn btn-sm" id="btn-fact-strip" onclick="toggleFactStrip()">⊞ 参数对照</button>
-          <button class="btn btn-sm" onclick="openQuickRefModal()">🔍 查规范/政策 <span style="opacity:.55;font-size:10px;">⌘K</span></button>
         </div>
         <div class="ws-tools-right">
-          <button class="btn btn-sm btn-terra" id="btn-diff-entry" onclick="openFileDiffModal('f_minutes')">📄 审阅评审纪要差异 (3)</button>
+          <button class="btn btn-sm" onclick="openSlashMenuAtBtn(event)" title="敲 / 也可随时呼出 12 个快捷命令">/ 命令</button>
+          <button class="btn btn-sm btn-terra" id="btn-diff-entry" onclick="openFileDiffModal('f_minutes')">📄 审阅差异 (3)</button>
           <button class="btn btn-sm" onclick="toggleRightRail()">💬 副驾</button>
         </div>
       </div>
@@ -682,6 +731,17 @@
   <div style="display:flex;gap:6px;align-items:center;" id="pop-controls"></div>
 </div>
 
+<!-- FLOATING SELECTION BUBBLE TOOLBAR (Notion / Apple Notes Style) -->
+<div class="sel-bubble" id="sel-bubble" onmousedown="event.preventDefault()">
+  <button onclick="execFormat('bold')"><strong>B</strong></button>
+  <button onclick="execFormat('italic')"><em>I</em></button>
+  <button onclick="execFormat('underline')"><u>U</u></button>
+  <span class="sb-sep"></span>
+  <button onclick="openQuickRefModal();closeSelBubble()">§ 插依据</button>
+  <button onclick="toggleHumanLock();closeSelBubble()">🔒 锁段</button>
+  <button onclick="openSlashMenuAtBtn(event)">/ 命令</button>
+</div>
+
 <!-- SLASH COMMAND PALETTE -->
 <div class="slash-menu" id="slash-menu"></div>
 
@@ -719,6 +779,9 @@
     patchPending: false,
     patchAccepted: false,
     factStripOpen: false,
+    ribbonOpen: false,
+    lensOpen: false,
+    lastCostYi: 2.27,
     hasFigure: false,
     refCat: 'all',
     insertedCites: [],
@@ -1041,7 +1104,17 @@
 
     document.getElementById('kpi-class').textContent = f.class_count.val;
     document.getElementById('kpi-area').textContent = (c.total_area / 10000).toFixed(2) + '万';
-    document.getElementById('kpi-cost').textContent = (c.total_inv / 10000).toFixed(2) + '亿';
+    const newCostYi = +(c.total_inv / 10000).toFixed(2);
+    const costEl = document.getElementById('kpi-cost');
+    if (Math.abs(newCostYi - STATE.lastCostYi) > 0.005) {
+      animateRollingCost(STATE.lastCostYi, newCostYi, costEl);
+      STATE.lastCostYi = newCostYi;
+      const vitals = document.querySelector('.vitals');
+      if (vitals) { vitals.classList.remove('island-pulse'); void vitals.offsetWidth; vitals.classList.add('island-pulse'); }
+      setTimeout(() => document.querySelectorAll('.slot-chip').forEach(el => { el.classList.remove('ripple-pulse'); void el.offsetWidth; el.classList.add('ripple-pulse'); }), 40);
+    } else {
+      costEl.textContent = newCostYi.toFixed(2) + '亿';
+    }
     const bEl = document.getElementById('kpi-blank');
     bEl.textContent = hasBlank ? '1 项待补' : '0 项待补';
     bEl.style.color = hasBlank ? 'var(--warn-ink)' : 'var(--ok-ink)';
@@ -1102,11 +1175,28 @@
     }).join('') + `<button class="btn btn-sm" style="margin-left:auto;" onclick="switchView('params')">完整参数表 →</button>`;
   }
 
+  function renderNbaCapsule() {
+    const pendingFile = findFile('f_minutes');
+    const hasDiff = pendingFile && pendingFile.status === 'pending';
+    const hasLint = !STATE.lintFixed;
+    const hasBlank = STATE.facts.geotech_bearing.val === null;
+    if (hasDiff) {
+      return `<div class="nba-capsule"><div><span class="nba-step">待办 1 / 3</span> <strong style="margin-left:6px;">核对《专家评审修订纪要》3 处投资/工期差异</strong> <span style="color:var(--ink-2);">（2.27亿 → 2.32亿 · 23月 → 28月）</span></div><button class="btn btn-sm btn-terra" onclick="openFileDiffModal('f_minutes')">立即处理 →</button></div>`;
+    }
+    if (hasLint) {
+      return `<div class="nba-capsule"><div><span class="nba-step">待办 2 / 3</span> <strong style="margin-left:6px;">一键清零 5 处报批硬伤</strong> <span style="color:var(--ink-2);">（医院脏词 / XXXX 占位符 / 废止规范 / 断链 / 串数）</span></div><button class="btn btn-sm btn-terra" onclick="switchRightTab('audit');fixAllLintIssues()">一键清零 →</button></div>`;
+    }
+    if (hasBlank) {
+      return `<div class="nba-capsule"><div><span class="nba-step">待办 3 / 3</span> <strong style="margin-left:6px;">补齐《正式地勘报告》留白</strong> <span style="color:var(--ink-2);">（解锁第 4.2.4 与 5.2.7.4 节）</span></div><button class="btn btn-sm btn-terra" onclick="simulateUploadFile()">模拟补传地勘 →</button></div>`;
+    }
+    return `<div class="nba-capsule all-clear"><div><span class="nba-step">✓ 全部就绪</span> <strong style="margin-left:6px;">全篇 0 差异 · 0 硬伤 · 0 留白，可直接报批</strong></div><button class="btn btn-sm btn-dark" onclick="openExportModal()">导出报批 Word →</button></div>`;
+  }
+
   function renderEditor() {
     renderVitals(); renderFactStrip();
     const ch = CHAPTERS.find(x => x.id === STATE.activeChapter);
     document.getElementById('ctx-label').textContent = `第${ch.num}章 ${ch.name} · 亮马J学校`;
-    document.getElementById('editor-root').innerHTML = getChapterHtml(STATE.activeChapter) +
+    document.getElementById('editor-root').innerHTML = renderNbaCapsule() + getChapterHtml(STATE.activeChapter) +
       STATE.insertedCites.map(code => {
         const s = REFERENCES.find(x => x.code === code);
         return s ? `<div class="block" contenteditable="true"><p>【已插入依据】${s.text} <span class="cite-pill" contenteditable="false" onclick="inspectRef('${s.code}')">${s.std}</span></p></div>` : '';
@@ -1290,8 +1380,8 @@
   function switchView(v) {
     STATE.view = v; closePopover();
     ['editor','params','refs','progress'].forEach(k => { document.getElementById('view-' + k).classList.toggle('active', k === v); document.getElementById('vtab-' + k).classList.toggle('active', k === v); });
-    document.getElementById('word-ribbon').style.display = v === 'editor' ? 'flex' : 'none';
-    document.getElementById('lens-bar').style.display = v === 'editor' ? 'flex' : 'none';
+    document.getElementById('word-ribbon').classList.toggle('open', v === 'editor' && STATE.ribbonOpen);
+    document.getElementById('lens-bar').classList.toggle('open', v === 'editor' && STATE.lensOpen);
     if (v === 'params') renderParamsTable(); if (v === 'refs') renderRefs(); if (v === 'progress') renderProgress(0);
   }
   function selectChapter(id) { STATE.activeChapter = id; renderLeftRail(); switchView('editor'); renderEditor(); }
@@ -1453,9 +1543,47 @@
       </div>`).join('');
   }
 
+  function toggleWordRibbon() {
+    STATE.ribbonOpen = !STATE.ribbonOpen;
+    if (STATE.view !== 'editor') switchView('editor');
+    document.getElementById('word-ribbon').classList.toggle('open', STATE.ribbonOpen);
+    document.getElementById('btn-ribbon-toggle').classList.toggle('active-toggle', STATE.ribbonOpen);
+  }
+  function toggleLensBar() {
+    STATE.lensOpen = !STATE.lensOpen;
+    if (STATE.view !== 'editor') switchView('editor');
+    document.getElementById('lens-bar').classList.toggle('open', STATE.lensOpen);
+    document.getElementById('btn-lens-toggle').classList.toggle('active-toggle', STATE.lensOpen);
+  }
+  function animateRollingCost(from, to, el) {
+    const start = performance.now(), dur = 480;
+    function frame(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const ease = 1 - Math.pow(1 - t, 3);
+      el.textContent = (from + (to - from) * ease).toFixed(2) + '亿';
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function closeSelBubble() { document.getElementById('sel-bubble')?.classList.remove('open'); }
+  document.addEventListener('mouseup', () => {
+    setTimeout(() => {
+      const sel = window.getSelection();
+      const txt = sel ? sel.toString().trim() : '';
+      const ed = document.getElementById('editor-root');
+      if (txt.length > 1 && ed && sel.anchorNode && ed.contains(sel.anchorNode)) {
+        const r = sel.getRangeAt(0).getBoundingClientRect();
+        const b = document.getElementById('sel-bubble');
+        b.style.left = Math.max(16, Math.min(r.left + r.width / 2 - 140, window.innerWidth - 300)) + 'px';
+        b.style.top = Math.max(66, r.top - 46) + 'px';
+        b.classList.add('open');
+      } else { closeSelBubble(); }
+    }, 10);
+  });
+
   function fixAllLintIssues() {
     STATE.lintFixed = true;
-    renderAuditPanel();
+    renderAuditPanel(); renderEditor();
     toast('已一键修复全部 5 处自动机检硬伤（0 模型成本）');
   }
 
