@@ -283,6 +283,13 @@
 
   .slot-popover { position: fixed; z-index: 90; width: 294px; background: rgba(255,255,255,0.94); backdrop-filter: blur(22px); border: 1px solid #FFF; border-radius: 13px; padding: 13px 14px; box-shadow: 0 18px 44px rgba(20,21,21,0.18), 0 0 0 1px rgba(20,21,21,0.08); display: none; }
   .slot-popover.open { display: block; }
+  .slash-menu { position: fixed; z-index: 95; width: 320px; max-height: 360px; overflow-y: auto; background: rgba(255,255,255,0.94); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); border: 1px solid #FFF; border-radius: 13px; padding: 6px; box-shadow: 0 20px 50px rgba(20,21,21,0.20), 0 0 0 1px rgba(20,21,21,0.08); display: none; }
+  .slash-menu.open { display: block; }
+  .slash-grp { font-size: 10px; font-weight: 700; color: var(--ink-3); padding: 6px 9px 3px; letter-spacing: 0.4px; }
+  .slash-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6.5px 9px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: background 0.1s; }
+  .slash-item:hover { background: var(--tone-slate-bg); }
+  .slash-cmd { font-family: var(--font-mono); font-weight: 700; color: var(--tone-obsidian); }
+  .slash-desc { color: var(--ink-2); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .modal-bg { position: fixed; inset: 0; background: rgba(20,21,21,0.36); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
   .modal-bg.open { display: flex; }
   .modal { background: rgba(255,255,255,0.95); backdrop-filter: blur(24px); border-radius: 15px; max-width: 700px; width: 100%; max-height: 84vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 28px 70px rgba(20,21,21,0.22); border: 1px solid rgba(255,255,255,0.88); }
@@ -348,11 +355,10 @@
       <div class="ws-toolbar">
         <div class="ws-tools-left">
           <button class="btn btn-sm" onclick="toggleLeftRail()">☰ 边栏</button>
-          <div class="segmented" title="单页三色同屏，点击可筛选/聚焦对应阶段">
+          <div class="segmented" title="极简二态：把橙色待处理清零即可报批">
             <button class="seg-btn active" id="seg-all" onclick="setStageFilter('all')">全部同屏</button>
-            <button class="seg-btn" id="seg-skel" onclick="setStageFilter('skel')" style="color:var(--tone-terra-deep);">● 骨架留白</button>
-            <button class="seg-btn" id="seg-core" onclick="setStageFilter('core')">● 核心初稿</button>
-            <button class="seg-btn" id="seg-full" onclick="setStageFilter('full')" style="color:var(--tone-slate-deep);">● 完整定稿</button>
+            <button class="seg-btn" id="seg-skel" onclick="setStageFilter('skel')" style="color:var(--tone-terra-deep);">● 待处理</button>
+            <button class="seg-btn" id="seg-full" onclick="setStageFilter('full')" style="color:var(--tone-slate-deep);">● 已成稿</button>
           </div>
           <button class="btn btn-sm" id="btn-fact-strip" onclick="toggleFactStrip()">⊞ 参数对照</button>
           <button class="btn btn-sm" onclick="openQuickRefModal()">🔍 查规范/政策 <span style="opacity:.55;font-size:10px;">⌘K</span></button>
@@ -382,6 +388,8 @@
         <div class="wsep"></div>
         <button class="wbtn active" id="btn-rev-mode" onclick="toggleRevisionMode()">✎ 修订模式</button>
         <button class="wbtn" onclick="toggleHumanLock()">🔒 锁段落</button>
+        <div class="wsep"></div>
+        <button class="wbtn active" onclick="openSlashMenuAtBtn(event)" title="在正文或副驾输入 / 也可直接呼出">/ 快捷命令</button>
       </div>
 
       <!-- STANDARD / POLICY LENS FILTER BAR (Click different standards to highlight corresponding content) -->
@@ -393,7 +401,7 @@
         <button class="lens-pill" onclick="setStdLens('BJ-GREEN', this)">北京条例 绿建三星</button>
         <button class="lens-pill" onclick="setStdLens('BJ-1309', this)">京发改1309号 新能源30%补助</button>
         <button class="lens-pill" onclick="setStdLens('DB11-685', this)">DB11 685 海绵城市</button>
-        <button class="btn btn-sm btn-slate" style="margin-left:auto;" onclick="expandAllCoreBlocks()">✨ 一键扩写本页全部核心段</button>
+        <span style="margin-left:auto;font-size:11px;color:var(--ink-3);">💡 敲 <code style="background:#FFF;padding:1px 4px;border-radius:4px;border:1px solid var(--glass-border);">/</code> 呼出 12 个快捷命令</span>
       </div>
 
       <!-- INLINE PARAMETER STRIP -->
@@ -500,16 +508,16 @@
 
         <div class="floating-dock">
           <div class="quick-chips">
-            <button class="qchip" onclick="openFileDiffModal('f_minutes')">📄 核对评审纪要(3)</button>
-            <button class="qchip" onclick="expandAllCoreBlocks()">✨ 一键扩写核心段</button>
-            <button class="qchip" onclick="sendQuick('核查地源热泵100%装机是否享30%补助')">§ 查新能源补助政策</button>
+            <button class="qchip" onclick="openFileDiffModal('f_minutes')">/比差异 评审纪要(3)</button>
+            <button class="qchip" onclick="switchRightTab('audit')">/审校 清单</button>
+            <button class="qchip" onclick="sendQuick('/查依据 地源热泵30%补助')">/查依据 新能源补助</button>
           </div>
           <div class="context-pill" onclick="toast('当前挂载：亮马J新建学校 1–10章 + 5份项目文件 + 北京专项规范政策')">
             <span>⊡ 当前上下文</span><span class="ctx-dot">III</span>
             <span id="ctx-label" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">第5章 项目建设方案 · 亮马J学校</span>
           </div>
           <div class="composer-box">
-            <input id="chat-input" type="text" placeholder="提问，如：查地源热泵政策 / 核对投资差异..." onkeydown="if(event.key==='Enter'){sendChat();}" />
+            <input id="chat-input" type="text" placeholder="输入问题，或敲 / 呼出快捷命令..." oninput="handleChatSlash(this)" onkeydown="if(event.key==='Enter'){closeSlashMenu();sendChat();}" />
             <span style="cursor:pointer;color:var(--ink-3);font-size:15px;" title="导入新文件" onclick="simulateUploadFile()">📎</span>
             <button class="send-circle" onclick="sendChat()">↑</button>
           </div>
@@ -575,6 +583,9 @@
   <div style="display:flex;gap:6px;align-items:center;" id="pop-controls"></div>
 </div>
 
+<!-- SLASH COMMAND PALETTE -->
+<div class="slash-menu" id="slash-menu"></div>
+
 <!-- MODAL -->
 <div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
   <div class="modal">
@@ -592,7 +603,7 @@
     activeChapter: 'ch05',
     stageFilter: 'all',
     stdLens: 'all',
-    expandedBlocks: { ch05_design: false, ch05_energy: false, ch01_proc: false, ch03_rooms: false, ch04_muni: false, ch07_fund: false },
+    expandedBlocks: { ch05_design: true, ch05_energy: true, ch01_proc: true, ch03_rooms: true, ch04_muni: true, ch07_fund: true },
     lintFixed: false,
     handoffSigned: false,
     redTeamInserted: false,
@@ -713,11 +724,11 @@
 
   function stageHead(stage, extraRight = '') {
     const map = {
-      skel: ['skel', '● 骨架留白（缺料待补）'],
-      core: ['core', '● 核心初稿（有据先写）'],
-      full: ['full', '● 完整定稿（已扩写达标）']
+      skel: ['skel', '● 待处理（缺料 / 待确认）'],
+      core: ['full', '● 已成稿'],
+      full: ['full', '● 已成稿（可报批）']
     };
-    const [cls, label] = map[stage];
+    const [cls, label] = map[stage] || map.full;
     return `<div class="blk-head" contenteditable="false"><span class="stage-tag ${cls}">${label}</span><div style="display:flex;gap:6px;align-items:center;">${extraRight}</div></div>`;
   }
 
@@ -728,8 +739,8 @@
     const cite = (code, txt) => `<span class="cite-pill" contenteditable="false" onclick="inspectRef('${code}')">${txt}</span>`;
     const hasBlank = f.geotech_bearing.val === null;
     const expBtn = (bk) => STATE.expandedBlocks[bk]
-      ? `<button class="btn btn-sm" onclick="toggleExpandBlock('${bk}')">↺ 收回核心初稿</button>`
-      : `<button class="btn btn-sm btn-slate" onclick="toggleExpandBlock('${bk}')">✨ 扩写本段为完整定稿</button>`;
+      ? `<button class="btn btn-sm" onclick="toggleExpandBlock('${bk}')">/精简 摘要</button>`
+      : `<button class="btn btn-sm btn-slate" onclick="toggleExpandBlock('${bk}')">/展开 详表</button>`;
 
     if (chId === 'ch05') {
       const designFull = STATE.expandedBlocks.ch05_design;
@@ -1187,10 +1198,10 @@
   function selectChapter(id) { STATE.activeChapter = id; renderLeftRail(); switchView('editor'); renderEditor(); }
   function setStageFilter(st) {
     STATE.stageFilter = st;
-    ['all','skel','core','full'].forEach(k => document.getElementById('seg-' + k).classList.toggle('active', k === st));
+    ['all','skel','full'].forEach(k => document.getElementById('seg-' + k)?.classList.toggle('active', k === st));
     switchView('editor'); renderEditor();
-    const names = { all: '全部同屏显示', skel: '聚焦骨架留白（陶土橙）', core: '聚焦核心初稿（曜石黑）', full: '聚焦完整定稿（雾蓝灰）' };
-    toast(names[st]);
+    const names = { all: '全部同屏显示', skel: '聚焦待处理（陶土橙：缺料/待签认）', full: '聚焦已成稿（雾蓝灰）' };
+    toast(names[st] || '全部同屏显示');
   }
   function setStdLens(code, btn) {
     STATE.stdLens = code;
@@ -1202,12 +1213,60 @@
   function toggleExpandBlock(bk) {
     STATE.expandedBlocks[bk] = !STATE.expandedBlocks[bk];
     renderEditor();
-    toast(STATE.expandedBlocks[bk] ? '已将本段由「核心初稿」扩写为「完整定稿」（雾蓝灰）' : '已收回为「核心初稿」');
+    toast(STATE.expandedBlocks[bk] ? '已执行 /展开：显示完整详表与论证' : '已执行 /精简：收起为精炼摘要');
   }
-  function expandAllCoreBlocks() {
-    Object.keys(STATE.expandedBlocks).forEach(k => STATE.expandedBlocks[k] = true);
-    setStageFilter('all');
-    toast('已将本页全部「核心初稿」段落扩写为「完整定稿」（含单体与能源详表）');
+
+  // ==================== 12 SLASH COMMANDS (LEGAL AI INSPIRED) ====================
+  const SLASH_COMMANDS = [
+    { grp: '一、取证与查依据', cmd: '/查依据', desc: '检索标准/政策/上传红头文件并插入引文', run: () => openQuickRefModal() },
+    { grp: '一、取证与查依据', cmd: '/核现行', desc: '扫描废止旧标准并一键升现行 GB 55xxx', run: () => { switchRightTab('audit'); toast('已定位废止规范核查（GBJ50015-2003 → GB 55xxx）'); } },
+    { grp: '一、取证与查依据', cmd: '/查出处', desc: '查看当前参数与结论的客户原件页码', run: () => inspectSlot('eng_cost') },
+    { grp: '二、控口径与算账', cmd: '/插参数', desc: '展开参数对照条或插入蓝色联动芯片', run: () => toggleFactStrip(true) },
+    { grp: '二、控口径与算账', cmd: '/比差异', desc: '核对新上传评审纪要与历史文件差异', run: () => openFileDiffModal('f_minutes') },
+    { grp: '二、控口径与算账', cmd: '/重算', desc: '确定性重算容积率、人防9%、5%预备费与总投资', run: () => { renderEditor(); renderParamsTable(); toast(`calc.py 0.1s 重算完成：总投资 ${calc().total_inv.toLocaleString()} 万元`); } },
+    { grp: '三、写作、留白与锁定', cmd: '/留白', desc: '定位待补资料留白卡（防编造）', run: () => jumpToBlank() },
+    { grp: '三、写作、留白与锁定', cmd: '/精简', desc: '将详表收起为给领导看的精炼摘要', run: () => { Object.keys(STATE.expandedBlocks).forEach(k => STATE.expandedBlocks[k] = false); renderEditor(); toast('已执行 /精简：切换为精炼摘要视图'); } },
+    { grp: '三、写作、留白与锁定', cmd: '/展开', desc: '展开全章完整明细表与技术论证', run: () => { Object.keys(STATE.expandedBlocks).forEach(k => STATE.expandedBlocks[k] = true); renderEditor(); toast('已执行 /展开：显示全章完整详表'); } },
+    { grp: '三、写作、留白与锁定', cmd: '/锁定', desc: '锁定/解锁人工润色段（防 AI 覆盖）', run: () => toggleHumanLock() },
+    { grp: '四、审校、提资与协同', cmd: '/审校', desc: '打开统一审校台（硬伤机检 + 专家清单）', run: () => switchRightTab('audit') },
+    { grp: '四、审校、提资与协同', cmd: '/提资单', desc: '生成发给甲方的补充提资与确认单', run: () => openDataRequestModal() },
+    { grp: '四、审校、提资与协同', cmd: '/接口单', desc: '定位跨专业接口条件单（暖通→电气）', run: () => { selectChapter('ch05'); toast('已定位第 5 章跨专业接口条件单（暖通 502kW → 电气）'); } }
+  ];
+
+  function renderSlashMenu(filter = '', left = 320, top = 160) {
+    const menu = document.getElementById('slash-menu');
+    const q = filter.toLowerCase();
+    const list = SLASH_COMMANDS.filter(c => !q || (c.cmd + c.desc).toLowerCase().includes(q));
+    if (!list.length) { closeSlashMenu(); return; }
+    let html = '', lastGrp = '';
+    list.forEach((c) => {
+      if (c.grp !== lastGrp) { html += `<div class="slash-grp">${c.grp}</div>`; lastGrp = c.grp; }
+      const idx = SLASH_COMMANDS.indexOf(c);
+      html += `<div class="slash-item" onclick="execSlashCmd(${idx})"><span class="slash-cmd">${c.cmd}</span><span class="slash-desc">${c.desc}</span></div>`;
+    });
+    menu.innerHTML = html;
+    menu.style.left = Math.max(12, Math.min(left, window.innerWidth - 336)) + 'px';
+    menu.style.top = Math.max(60, Math.min(top, window.innerHeight - 380)) + 'px';
+    menu.classList.add('open');
+  }
+  function closeSlashMenu() { document.getElementById('slash-menu')?.classList.remove('open'); }
+  function execSlashCmd(idx) {
+    closeSlashMenu();
+    const inp = document.getElementById('chat-input');
+    if (inp && inp.value.startsWith('/')) inp.value = '';
+    SLASH_COMMANDS[idx].run();
+  }
+  function openSlashMenuAtBtn(ev) {
+    ev.stopPropagation();
+    const r = ev.target.getBoundingClientRect();
+    renderSlashMenu('', r.left, r.bottom + 8);
+  }
+  function handleChatSlash(inp) {
+    const v = inp.value.trim();
+    if (v.startsWith('/')) {
+      const r = inp.getBoundingClientRect();
+      renderSlashMenu(v, r.left - 10, r.top - 370);
+    } else { closeSlashMenu(); }
   }
   function switchRightTab(t) { document.getElementById('body-grid').classList.remove('right-collapsed'); ['assistant','inspector','audit'].forEach(k => { document.getElementById('rpane-' + k).classList.toggle('active', k === t); document.getElementById('rtab-btn-' + k).classList.toggle('active', k === t); }); }
   function toggleLeftRail() { document.getElementById('body-grid').classList.toggle('left-collapsed'); }
@@ -1395,8 +1454,20 @@
   function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
   function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => t.classList.remove('show'), 2400); }
 
-  document.addEventListener('click', (e) => { const pop = document.getElementById('slot-popover'); if (pop.classList.contains('open') && !pop.contains(e.target) && !e.target.classList.contains('slot-chip')) closePopover(); });
-  document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openQuickRefModal(); } if (e.key === 'Escape') { closeModal(); closePopover(); } });
+  document.addEventListener('click', (e) => {
+    const pop = document.getElementById('slot-popover');
+    if (pop.classList.contains('open') && !pop.contains(e.target) && !e.target.classList.contains('slot-chip')) closePopover();
+    const sm = document.getElementById('slash-menu');
+    if (sm && sm.classList.contains('open') && !sm.contains(e.target)) closeSlashMenu();
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.key === '/' && e.target && e.target.isContentEditable) {
+      const sel = window.getSelection();
+      const rect = sel && sel.rangeCount ? sel.getRangeAt(0).getBoundingClientRect() : e.target.getBoundingClientRect();
+      renderSlashMenu('', rect.left || 360, (rect.bottom || 220) + 8);
+    }
+  });
+  document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openQuickRefModal(); } if (e.key === 'Escape') { closeModal(); closePopover(); closeSlashMenu(); } });
 
   renderLeftRail(); renderEditor(); renderParamsTable(); renderRefs(); renderProgress(0); renderAuditPanel();
 </script>
