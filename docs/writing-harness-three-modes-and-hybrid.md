@@ -327,3 +327,43 @@ routing:
    - **控口径与算账**：`/插参数`（绑定单源参数芯片）、`/比差异`（新旧文件红线比对）、`/重算`（`calc.py` 0.1s 重算）；
    - **写作与保护**：`/留白`（诚实留白并同步提资单）、`/精简` & `/展开`（段级摘要/详表切换）、`/锁定`（`human-owned` 防覆盖）；
    - **审校与协同**：`/审校`（统一审校台：硬伤机检 + 可沉淀专家清单）、`/提资单`（客户补充提资与确认单）、`/接口单`（跨专业参数变更条件单）。
+
+
+---
+
+## 11. 现有双专家 ZIP 资产盘点与方案 C 融合架构
+
+项目仓库已同步纳入两份核心 WorkDSH 专家包，完整构成「上游抽取 + 中下游写审」的双专家底座：
+
+| 专家包（仓库路径） | 定位 | 核心构成 | 声明依赖 Skill 数 |
+| :--- | :--- | :--- | :--- |
+| [政府类投资可研项目客户信息输入抽取专家.expert.zip](../experts/政府类投资可研项目客户信息输入抽取专家.expert.zip) | **上游资料入库与逐槽抽取专家**（`client-input-extraction`） | 单专家（`agents/expert.md`，第〇～十七节完整契约；与 `client-input-extraction.json` 核心正文完全一致） | 11 个（`document-parsing`、`fact/evidence/conflict-detection`、`gov-feasibility-304` 等） |
+| [政府投资类可研报告写作专家团.expert.zip](../experts/政府投资类可研报告写作专家团.expert.zip) | **中下游写审专家团**（`wf-chapter` / `wf-audit-only`） | 4 角色隔离（`lead`、`chapter-writer`、`qa-selfcheck`、`audit-reviewer`） | 18 个（`writing-core`、`ch01`–`ch10`、`argument-brief/revision`、`report-readiness-check` 等） |
+
+### 11.1 双专家在方案 C 中的端到端衔接
+
+```text
+客户多轮上传文件（PDF/Word/纪要）
+       │
+       ▼
+【上游】client-input-extraction.expert.zip
+  ├─ 按冻结《形包-抽取.yaml》逐槽定向抽取（绝不写正文、绝不裁决冲突、隔离历史参考报告）
+  ├─ 按序闭合缺口：客户资料 → 项目库 → 标准库 → 公开 Web（仅限公开标准/政策/数据）→ gap
+  ├─ 运行 gen/extract_selfcheck.py（X1–X7）自查自修，2 轮无改善止损转 blocked
+  └─ 写入 报告上下文.db（slots / facts / fact_locations / blanks）+ 按 file_id 聚合 file_intake_diffs
+       │
+       ▼  （前端「项目文件树 → 差异确认台」由人/甲方拍板裁决）
+【确定性底座】calc.py（0.1s 精准重算容积率 / 9%人防 / 5%预备费 / 总投资）
+       │
+       ▼
+【中下游】政府投资类可研报告写作专家团.expert.zip（方案 C 瘦身版）
+  ├─ 三波次并行写稿（DeepSeek Flash 90%），有据一步成稿，缺料诚实留白并向抽取侧发 W- 回流信号
+  ├─ submit_draft 内嵌硬门禁 V1–V10（含脏词/XXXX/废止标/断链/跨章打架）
+  └─ 独立盲审（DeepSeek Reasoner 10%）+ 可沉淀复用《专家审校清单》→ 导出报批 Word
+```
+
+### 11.2 融合落地前需做的 3 项轻量改造（面向 DeepSeek Flash）
+
+1. **清理抽取专家 `agents/expert.md` 的 v1 / v2 混写残留**：将第三～七节残留的旧版 `block_id / submit_block / not_found / pending` 统一为第十六节（v2）的 `slot` 与 `{filled, partial, conflict, gap, na, blocked}` 六态枚举，防止 Flash 字段漂移。
+2. **新增按 `file_id` 聚合的增量差异视图（`file_intake_diffs`）**：抽取专家落库后由确定性脚本按新上传文件聚合变更（`补齐留白 / 与旧文件冲突 / 一致`），直接驱动前端差异裁决台，裁决后将旧文件标记为 `superseded`。
+3. **高频工程公式从抽取 Agent 移交 `calc.py`**：抽取专家只负责把原始输入槽位与逐字原文抽准，不再由模型自行立式心算（根除“漏除 100 差百倍”等算术风险）。
