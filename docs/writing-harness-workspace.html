@@ -711,12 +711,12 @@
             <button class="prov-type-btn" id="ptype-fact" onclick="inspectSlot('eng_cost')">📄 数字</button>
             <button class="prov-type-btn" id="ptype-formula" onclick="inspectDerived('total_inv')">🧮 公式</button>
             <button class="prov-type-btn" id="ptype-constraint" onclick="inspectRef('BJ-1309')">📏 约束</button>
-            <button class="prov-type-btn" id="ptype-handoff" onclick="inspectHandoff()">🤝 接口</button>
+            <button class="prov-type-btn" id="ptype-handoff" onclick="inspectHandoff()">📝 其他</button>
           </div>
           <div class="info-card">
             <h4><span id="insp-title">全链路溯源依据（4 类覆盖）</span><span class="pill neutral" id="insp-badge">溯源</span></h4>
             <div id="insp-body">
-              <div class="quote-box">点击正文任意芯片或上方 4 类快捷入口，可逐级向上追溯完整证据链：&#10;• 📄 数字溯源：客户文件来源、页码摘录、变更记录与原地修改&#10;• 🧮 公式溯源：计算公式、实时代入值、上游可点击输入项与编制规范&#10;• 📏 约束溯源：国标/地标/红头政策原文与本项目达标校核&#10;• 🤝 接口溯源：跨专业条件单签认与总工锁定记录</div>
+              <div class="quote-box">点击正文任意芯片或上方 4 类快捷入口，可逐级向上追溯完整证据链：&#10;• 📄 数字溯源：客户文件来源、页码摘录、变更记录与原地修改&#10;• 🧮 公式溯源：计算公式、实时代入值、上游可点击输入项与编制规范&#10;• 📏 约束溯源：国标/地标/红头政策原文与本项目达标校核&#10;• 📝 其他溯源：跨专业协同签认与总工锁定定稿记录</div>
             </div>
             <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:10px;" id="insp-meta">底座：facts.json + calc.py + 三源标准库 + 接口签认台</div>
             <div id="insp-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"></div>
@@ -1036,8 +1036,8 @@
               ${STATE.handoffSigned ? '✓ 跨专业接口已签认：暖通(5.2.7) → 电气(5.2.8) 负荷核对一致' : '⚡ 跨专业接口条件单：暖通(5.2.7)变更地源热泵负荷 502kW → 待电气(5.2.8)复核'}
             </div>
             ${STATE.handoffSigned
-              ? '<div style="display:flex;gap:6px;align-items:center;"><span class="pill ok">4000kVA 变压器余量充足</span><button class="btn btn-sm" onclick="inspectHandoff()">🤝 溯源</button></div>'
-              : '<div style="display:flex;gap:6px;align-items:center;"><button class="btn btn-sm" onclick="inspectHandoff()">🤝 溯源</button><button class="btn btn-sm btn-terra" onclick="signOffHandoff()">✓ 电气专业复核签认</button></div>'}
+              ? '<div style="display:flex;gap:6px;align-items:center;"><span class="pill ok">4000kVA 变压器余量充足</span><button class="btn btn-sm" onclick="inspectHandoff()">📝 溯源</button></div>'
+              : '<div style="display:flex;gap:6px;align-items:center;"><button class="btn btn-sm" onclick="inspectHandoff()">📝 溯源</button><button class="btn btn-sm btn-terra" onclick="signOffHandoff()">✓ 电气专业复核签认</button></div>'}
           </div>
           <div style="font-size:12px;color:var(--ink-2);">
             ${STATE.handoffSigned
@@ -1770,7 +1770,7 @@
 
   function inspectHandoff() {
     setProvTypeActive('handoff');
-    document.getElementById('insp-title').textContent = '🤝 接口与人工溯源 · 暖通→电气';
+    document.getElementById('insp-title').textContent = '📝 其他溯源 · 跨专业签认与人工定稿';
     document.getElementById('insp-badge').textContent = STATE.handoffSigned ? '✓ 已签认' : '⏳ 待复核';
     document.getElementById('insp-badge').className = STATE.handoffSigned ? 'pill ok' : 'pill warn';
     document.getElementById('insp-body').innerHTML = `
