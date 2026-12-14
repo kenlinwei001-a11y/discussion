@@ -331,7 +331,9 @@
   .stage-tag.core { background: var(--tone-slate-bg); color: var(--tone-slate-deep); }
   .stage-tag.skel { background: var(--tone-terra-bg); color: var(--tone-terra-deep); }
   .block.human-locked { background: rgba(20,21,21,0.025); border: 1px solid var(--glass-border); border-left: 3.5px solid var(--tone-obsidian); }
-  .lock-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-2); background: rgba(20,21,21,0.065); padding: 2.5px 9px; border-radius: 99px; margin-bottom: 6px; font-weight: 600; cursor: pointer; user-select: none; }
+  .lock-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-2); background: rgba(20,21,21,0.06); border: 1px solid var(--glass-border); padding: 2.5px 9px; border-radius: 99px; font-weight: 600; cursor: pointer; user-select: none; transition: all 0.16s var(--spring); }
+  .lock-badge:hover { background: rgba(20,21,21,0.12); color: var(--ink); }
+  .lock-badge.is-locked { background: var(--tone-obsidian); color: #FFF; border-color: var(--tone-obsidian); box-shadow: 0 2px 8px rgba(20,21,21,0.18); }
 
   .figure-card { border: 1px solid var(--glass-border); border-radius: 14px; padding: 14px; margin: 14px 0; background: #F8FAFB; text-align: center; }
   .figure-svg { width: 100%; max-width: 580px; height: 145px; background: #FFF; border: 1px dashed var(--tone-slate-bd); border-radius: 10px; margin: 0 auto 8px; display: grid; place-items: center; color: var(--tone-slate-deep); font-size: 12.5px; padding: 10px; }
@@ -775,7 +777,8 @@
       { id: 'rc3', q: '180孔地源热泵是否已明确需补做岩土热响应测试？', status: 'ok', finding: '已在第5.2.7.4节硬留白并列入《客户提资单》。', saved: true, canPatch: false }
     ],
     revisionMode: true,
-    humanLocked: true,
+    lockedBlocks: { ch05_522: true },
+    focusedBlockId: 'ch05_522',
     patchPending: false,
     patchAccepted: false,
     factStripOpen: false,
@@ -876,22 +879,27 @@
     { code: 'GB55037', cat: 'standard', std: 'GB 55037-2022', title: '建筑防火通用规范（全文强制优先）', tag: '全文强制', page: '最高效力', kw: '防火 消防 耐火等级 612m3 喷淋', text: '全文强制通用规范优先级高于旧版 GB 50016-2014 对应条文。本项目地下耐火等级一级、地上二级，地下设 612m³ 消防水池（室内外消火栓各 216m³ + 自喷 180m³）。', note: '【安全兜底】全楼设自动喷淋与火灾自动报警，屋顶设 18m³ 消防水箱。' }
   ];
 
-  // ==================== SINGLE-PAGE TRI-COLOR BLOCK RENDERER ====================
-  function blkClass(stage, stds = '') {
+  // ==================== SINGLE-PAGE TWO-STATE BLOCK RENDERER (WITH PER-PARAGRAPH LOCK) ====================
+  function blkClass(stage, stds = '', blkId = '') {
     const dimStage = STATE.stageFilter !== 'all' && STATE.stageFilter !== stage;
     const matchStd = STATE.stdLens !== 'all' && stds.includes(STATE.stdLens);
     const dimStd = STATE.stdLens !== 'all' && !matchStd;
-    return `block stage-${stage} ${(dimStage || dimStd) ? 'dimmed' : ''} ${matchStd ? 'std-focus' : ''}`;
+    const isLocked = blkId && STATE.lockedBlocks[blkId];
+    return `block stage-${stage} ${isLocked ? 'human-locked' : ''} ${(dimStage || dimStd) ? 'dimmed' : ''} ${matchStd ? 'std-focus' : ''}`;
   }
 
-  function stageHead(stage, extraRight = '') {
+  function stageHead(stage, extraRight = '', blkId = '') {
     const map = {
       skel: ['skel', '● 待处理（缺料 / 待确认）'],
       core: ['full', '● 已成稿'],
       full: ['full', '● 已成稿（可报批）']
     };
     const [cls, label] = map[stage] || map.full;
-    return `<div class="blk-head" contenteditable="false"><span class="stage-tag ${cls}">${label}</span><div style="display:flex;gap:6px;align-items:center;">${extraRight}</div></div>`;
+    const isLocked = blkId && STATE.lockedBlocks[blkId];
+    const lockBtn = blkId
+      ? `<span class="lock-badge ${isLocked ? 'is-locked' : ''}" onclick="event.stopPropagation();toggleBlockLock('${blkId}')" title="锁定后 AI 联动仅提红绿修订建议，绝不覆盖本段人工内容">${isLocked ? '🔒 已锁定 · 防AI覆盖' : '🔓 锁定此段'}</span>`
+      : '';
+    return `<div class="blk-head" contenteditable="false"><span class="stage-tag ${cls}">${label}</span><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">${extraRight}${lockBtn}</div></div>`;
   }
 
   function getChapterHtml(chId) {
@@ -930,27 +938,27 @@
         </div>` : '';
 
       return `
-        <div class="doc-meta"><span>第5章 项目建设方案</span><span>·</span><span>单页三色同屏：陶土橙=骨架留白 · 曜石黑=核心初稿 · 雾蓝灰=完整定稿</span></div>
+        <div class="doc-meta"><span>第5章 项目建设方案</span><span>·</span><span>极简二态：陶土橙=待处理 · 雾蓝灰=已成稿 · 每段可独立 🔒 锁定防AI覆盖</span></div>
         <h1 class="doc-h1">第5章 项目建设方案（建筑·结构·给排水·新能源）</h1>
         ${patchHtml}
 
-        <!-- BLOCK 1: FULL (Slate Blue) -->
-        <div class="${blkClass('full', 'GB50099')}" contenteditable="true">
-          ${stageHead('full', '<span class="pill ok">GB 50099-2011 达标</span>')}
+        <!-- BLOCK 1 -->
+        <div class="${blkClass('full', 'GB50099', 'ch05_521')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch05_521'">
+          ${stageHead('full', '<span class="pill ok">GB 50099-2011 达标</span>', 'ch05_521')}
           <p><strong>5.2.1 总体布局与“高密度立体校园”：</strong>本项目拟建 ${chip('class_count', f.class_count.val + ' 班')}（${chip('total_students', c.total_students + ' 人')}）完全中学，总用地 ${chip('site_area', f.site_area.val.toLocaleString() + ' m²')}，总建筑面积 ${chip('total_area', c.total_area.toLocaleString() + ' m²')}（地上 ${chip('above_ground_area', f.above_ground_area.val.toLocaleString() + ' m²')}、地下 ${chip('underground_area', f.underground_area.val.toLocaleString() + ' m²')}）。教学楼与实验楼均为地上 4 层、地下 1 层（首层 4.5m、标准层 4.2m，总高 17.9m ≤ ${chip('building_height', f.building_height.val + ' m')}），完全满足 ${cite('GB50099', 'GB 50099-2011 §4.3.2')} 中学教学用房不超五层规定。</p>
         </div>
 
-        <!-- BLOCK 2: HUMAN LOCKED + FULL -->
-        <div class="${blkClass('full', 'GB50099')} ${STATE.humanLocked ? 'human-locked' : ''}" contenteditable="true">
-          ${stageHead('full', `<span class="lock-badge" style="margin:0;" onclick="toggleHumanLock()">${STATE.humanLocked ? '🔒 人工已锁定 · 杨帆总工润色' : '🔓 已解锁'}</span>`)}
+        <!-- BLOCK 2: DEFAULT HUMAN LOCKED -->
+        <div class="${blkClass('full', 'GB50099', 'ch05_522')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch05_522'">
+          ${stageHead('full', '<span class="pill neutral">杨帆总工润色</span>', 'ch05_522')}
           <p><strong>5.2.2 空间组织与清华文脉：</strong>采用“向地下要空间、向空中要绿化”的集约理念：北侧静区布置 1# 实验楼与 2# 教学楼并通过连廊构成教学综合体；南侧动区将风雨操场置入半地下、屋面叠加田径场；西侧围绕两棵 260 年清代古树打造“杏坛”文化展示区，建筑立面延续清华红砖折板语言。</p>
         </div>
 
         ${figureHtml}
 
-        <!-- BLOCK 3: CORE -> EXPANDABLE TO FULL (Monomer + Seismic + Green) -->
-        <div class="${blkClass(designFull ? 'full' : 'core', 'GWY-744 BJ-GREEN BJ-16')}" contenteditable="true">
-          ${stageHead(designFull ? 'full' : 'core', expBtn('ch05_design'))}
+        <!-- BLOCK 3 -->
+        <div class="${blkClass('full', 'GWY-744 BJ-GREEN BJ-16', 'ch05_524')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch05_524'">
+          ${stageHead('full', expBtn('ch05_design'), 'ch05_524')}
           <p><strong>5.2.4 结构抗震减震与绿建三星：</strong>抗震设防 8 度，依据 ${cite('GWY-744', '国务院令第744号')} 采用金属剪切型阻尼器与屈曲约束支撑；单体预制装配率 ≥40% ${cite('BJ-16', '京政办发〔2022〕16号')}；全校执行 <strong>绿色建筑三星</strong> 标准 ${cite('BJ-GREEN', '北京市建筑绿色发展条例')}（外墙无机活性保温 A 级，绿色建材 ≥70%）。</p>
           ${designFull ? `
             <div style="margin-top:10px;" contenteditable="false">
@@ -966,9 +974,9 @@
             </div>` : ''}
         </div>
 
-        <!-- BLOCK 4: CORE -> EXPANDABLE TO FULL (Sponge + Geothermal 100%) -->
-        <div class="${blkClass(energyFull ? 'full' : 'core', 'DB11-685 BJ-1309 GB55037')}" contenteditable="true">
-          ${stageHead(energyFull ? 'full' : 'core', expBtn('ch05_energy'))}
+        <!-- BLOCK 4 -->
+        <div class="${blkClass('full', 'DB11-685 BJ-1309 GB55037', 'ch05_525')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch05_525'">
+          ${stageHead('full', expBtn('ch05_energy'), 'ch05_525')}
           <p><strong>5.2.5–5.2.7 给排水海绵与复合新能源：</strong>地下设 612m³ 消防水池 ${cite('GB55037', 'GB 55037-2022')} 及两座雨水调蓄池（360m³+485m³），年径流控制率达 85% ${cite('DB11-685', 'DB11 685-2021')}；冷热源采用“2台地源热泵（180孔×150m）+ 3台空气源热泵”复合系统，<strong>可再生能源供热装机占比 100%</strong>，满足 ${cite('BJ-1309', '京发改〔2023〕1309号')} 30% 市政府固定资产投资补助申报条件。</p>
           ${energyFull ? `
             <div style="margin-top:10px;" contenteditable="false">
@@ -1001,8 +1009,8 @@
         </div>
 
         ${STATE.redTeamInserted ? `
-          <div class="${blkClass('full', 'BJ-GREEN GB50099')}" contenteditable="true">
-            ${stageHead('full', '<span class="pill ok">🎯 专家预审答辩补强段</span>')}
+          <div class="${blkClass('full', 'BJ-GREEN GB50099', 'ch05_529')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch05_529'">
+            ${stageHead('full', '<span class="pill ok">🎯 专家预审答辩补强段</span>', 'ch05_529')}
             <p><strong>5.2.9 屋面运动场声学隔振与高密度安全专项论证：</strong>针对 2.4 公顷紧凑用地屋面叠加运动场方案，采用浮筑隔声楼板（计权撞击声压级 ≤55dB）消除对下方风雨操场与教学区噪声干扰，屋面周边设置 2.4m 防攀爬安全护栏与防抛物挑檐，全面回应规划评审关注点。</p>
           </div>` : ''}
 
@@ -1012,8 +1020,8 @@
             ${stageHead('skel', '<button class="btn btn-sm btn-terra" onclick="simulateUploadFile()">📎 补传地勘报告并生成本段</button>')}
             <p><strong>5.2.7.4 岩土热响应与地基承载力校核（骨架留白）：</strong>当前尚未取得《正式工程地质勘察报告》与岩土热响应测试数据，暂不编造静热储量与换热孔最终孔深。补传后点击即可自动生成核心初稿。</p>
           </div>` : `
-          <div class="${blkClass('full', 'BJ-1309')}" contenteditable="true">
-            ${stageHead('full', '<span class="pill ok">已由地勘报告自动补齐</span>')}
+          <div class="${blkClass('full', 'BJ-1309', 'ch05_5274')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch05_5274'">
+            ${stageHead('full', '<span class="pill ok">已由地勘报告自动补齐</span>', 'ch05_5274')}
             <p><strong>5.2.7.4 岩土热响应与地基承载力校核：</strong>依据《将台1016-031正式地勘报告.pdf》，场区粉质黏土层地基承载力特征值达 ${chip('geotech_bearing', f.geotech_bearing.val + ' kPa')}，180 个 150m 竖直双U换热孔布设条件完全满足冷热平衡要求。</p>
           </div>`}`;
     }
@@ -1021,14 +1029,14 @@
     if (chId === 'ch01') {
       const exp = STATE.expandedBlocks.ch01_proc;
       return `
-        <div class="doc-meta"><span>第1章 概述</span><span>·</span><span>单页三色同屏</span></div>
+        <div class="doc-meta"><span>第1章 概述</span><span>·</span><span>极简二态 · 逐段可锁定</span></div>
         <h1 class="doc-h1">第1章 概述</h1>
-        <div class="${blkClass('full', '304-2023 GB50099')}" contenteditable="true">
-          ${stageHead('full', '<span class="pill ok">唯一口径同步</span>')}
+        <div class="${blkClass('full', '304-2023 GB50099', 'ch01_11')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch01_11'">
+          ${stageHead('full', '<span class="pill ok">唯一口径同步</span>', 'ch01_11')}
           <p><strong>1.1 项目概况与规模投资：</strong>朝阳区将台乡亮马J新建学校项目（1016-031地块）用地 ${chip('site_area', f.site_area.val.toLocaleString() + ' m²')}，新建 ${chip('class_count', f.class_count.val + ' 班')} 完全中学（${chip('total_students', c.total_students + ' 学位')}），总建面 ${chip('total_area', c.total_area.toLocaleString() + ' m²')}（地上 ${chip('above_ground_area', f.above_ground_area.val.toLocaleString() + ' m²')}，地下 ${chip('underground_area', f.underground_area.val.toLocaleString() + ' m²')}），工期 ${chip('duration_months', f.duration_months.val + ' 个月')}，估算总投资 ${chip('total_inv', c.total_inv.toLocaleString() + ' 万元')}。</p>
         </div>
-        <div class="${blkClass(exp ? 'full' : 'core', '304-2023')}" contenteditable="true">
-          ${stageHead(exp ? 'full' : 'core', expBtn('ch01_proc'))}
+        <div class="${blkClass('full', '304-2023', 'ch01_14')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch01_14'">
+          ${stageHead('full', expBtn('ch01_proc'), 'ch01_14')}
           <p><strong>1.4 研究过程与指标总表：</strong>针对 2.4 公顷紧凑用地采用“地上+地下”复合开发，地下一层配置人防车库（${chip('air_defense_parking', f.air_defense_parking.val + ' 个')}车位）与风雨操场。</p>
           ${exp ? `<div style="margin-top:10px;" contenteditable="false"><table class="legora-table" style="border:1px solid var(--glass-border);"><thead><tr><th>指标</th><th>数值</th><th>单位</th><th>备注</th></tr></thead><tbody><tr><td>办学规模 / 学位</td><td><strong>${f.class_count.val} 班 / ${c.total_students} 人</strong></td><td>班/人</td><td>完全中学 ≤45人/班</td></tr><tr><td>总建面（地上/地下）</td><td><strong>${c.total_area.toLocaleString()}</strong>（${f.above_ground_area.val}/${f.underground_area.val}）</td><td>m²</td><td>容积率 ${c.far} · 控高 ${f.building_height.val}m</td></tr><tr><td>估算总投资</td><td><strong>${c.total_inv.toLocaleString()}</strong></td><td>万元</td><td>工程费 ${f.eng_cost.val} + 其他 ${f.other_cost.val} + 预备费 ${c.reserve_cost}</td></tr></tbody></table></div>` : ''}
         </div>`;
@@ -1037,40 +1045,40 @@
     if (chId === 'ch04') {
       const exp = STATE.expandedBlocks.ch04_muni;
       return `
-        <div class="doc-meta"><span>第4章 项目选址与要素保障</span><span>·</span><span>单页三色同屏</span></div>
+        <div class="doc-meta"><span>第4章 项目选址与要素保障</span><span>·</span><span>极简二态 · 逐段可锁定</span></div>
         <h1 class="doc-h1">第4章 项目选址与要素保障</h1>
-        <div class="${blkClass('full', 'GB50099')}" contenteditable="true">
-          ${stageHead('full', '<span class="pill ok">用地论证已定稿</span>')}
+        <div class="${blkClass('full', 'GB50099', 'ch04_414')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch04_414'">
+          ${stageHead('full', '<span class="pill ok">用地论证已定稿</span>', 'ch04_414')}
           <p><strong>4.1.4 用地规模合理性：</strong>规划用地 ${chip('site_area', f.site_area.val.toLocaleString() + ' m²')}（生均 ${chip('area_per_student', c.area_per_student + ' m²/人')}），通过地下 ${chip('underground_area', f.underground_area.val.toLocaleString() + ' m²')} 复合利用弥补 0.91 公顷用地缺口。</p>
         </div>
         ${hasBlank ? `
           <div class="${blkClass('skel', '')}" id="anchor-blank">
             ${stageHead('skel', '<button class="btn btn-sm btn-terra" onclick="simulateUploadFile()">📎 补传正式地勘报告</button>')}
-            <p><strong>4.2.4 工程地质条件（骨架留白）：</strong>原稿标注“设计：地勘报告后替换”。缺失详细地基承载力特征值（kPa），可直接补传地勘报告或在下方手动补录：</p>
-            <div style="display:flex;gap:8px;margin-top:8px;" contenteditable="false"><input type="number" id="input-geo" class="blank-input" placeholder="如 185 kPa" /><button class="btn btn-sm btn-dark" onclick="fillGeotech()">填入并生成核心初稿</button></div>
+            <p><strong>4.2.4 工程地质条件（待处理留白）：</strong>原稿标注“设计：地勘报告后替换”。缺失详细地基承载力特征值（kPa），可直接补传地勘报告或在下方手动补录：</p>
+            <div style="display:flex;gap:8px;margin-top:8px;" contenteditable="false"><input type="number" id="input-geo" class="blank-input" placeholder="如 185 kPa" /><button class="btn btn-sm btn-dark" onclick="fillGeotech()">填入并生成正文</button></div>
           </div>` : `
-          <div class="${blkClass('full', '')}" contenteditable="true">
-            ${stageHead('full', '<span class="pill ok">已补录地勘参数</span>')}
+          <div class="${blkClass('full', '', 'ch04_424')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch04_424'">
+            ${stageHead('full', '<span class="pill ok">已补录地勘参数</span>', 'ch04_424')}
             <p><strong>4.2.4 工程地质条件：</strong>场区粉质黏土层地基承载力特征值 ${chip('geotech_bearing', f.geotech_bearing.val + ' kPa')}，抗震设防 8 度（0.20g），II 类场地。</p>
           </div>`}
-        <div class="${blkClass(exp ? 'full' : 'core', '')}" contenteditable="true">
-          ${stageHead(exp ? 'full' : 'core', expBtn('ch04_muni'))}
+        <div class="${blkClass('full', '', 'ch04_43')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch04_43'">
+          ${stageHead('full', expBtn('ch04_muni'), 'ch04_43')}
           <p><strong>4.3 市政配套接入条件：</strong>周边驼房营路、酒仙桥南街均具备水、电、气、热、雨污接入条件。</p>
-          ${exp ? `<p style="margin-top:6px;">【完整扩写】供电自南侧壹·亮马开闭站引两路 10kV（1300m）；供水自驼房营路 DN600 接 DN100（0.18MPa）；燃气自酒仙桥南街接入（200m）；污水 1 路（600m）与雨水 2 路（800m）分流排放。</p>` : ''}
+          ${exp ? `<p style="margin-top:6px;">供电自南侧壹·亮马开闭站引两路 10kV（1300m）；供水自驼房营路 DN600 接 DN100（0.18MPa）；燃气自酒仙桥南街接入（200m）；污水 1 路（600m）与雨水 2 路（800m）分流排放。</p>` : ''}
         </div>`;
     }
 
     if (chId === 'ch07') {
       const exp = STATE.expandedBlocks.ch07_fund;
       return `
-        <div class="doc-meta"><span>第7章 项目投融资与财务方案</span><span>·</span><span>单页三色同屏</span></div>
+        <div class="doc-meta"><span>第7章 项目投融资与财务方案</span><span>·</span><span>极简二态 · 逐段可锁定</span></div>
         <h1 class="doc-h1">第7章 项目投融资与财务方案</h1>
-        <div class="${blkClass('full', 'BJ-1309')}" contenteditable="true">
-          ${stageHead('full', '<span class="pill ok">0 误差自动计算</span>')}
+        <div class="${blkClass('full', 'BJ-1309', 'ch07_71')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch07_71'">
+          ${stageHead('full', '<span class="pill ok">0 误差自动计算</span>', 'ch07_71')}
           <p><strong>7.1 投资估算：</strong>总投资 ${chip('total_inv', c.total_inv.toLocaleString() + ' 万元')}（工程费用 ${chip('eng_cost', f.eng_cost.val.toLocaleString() + ' 万元')} + 其他费 ${chip('other_cost', f.other_cost.val.toLocaleString() + ' 万元')} + 5% 预备费 <strong>${c.reserve_cost.toLocaleString()} 万元</strong>）。</p>
         </div>
-        <div class="${blkClass(exp ? 'full' : 'core', 'BJ-1309')}" contenteditable="true">
-          ${stageHead(exp ? 'full' : 'core', expBtn('ch07_fund'))}
+        <div class="${blkClass('full', 'BJ-1309', 'ch07_72')}" contenteditable="true" onfocus="STATE.focusedBlockId='ch07_72'">
+          ${stageHead('full', expBtn('ch07_fund'), 'ch07_72')}
           <p><strong>7.2 资金筹措：</strong>由市级财政拨款与朝阳区基本建设资金统筹安排，并可叠加申报新能源供热专项补助 ${cite('BJ-1309', '京发改〔2023〕1309号')}。</p>
           ${exp ? `<p style="margin-top:6px;">【完整扩写】因本项目“地源热泵+空气源热泵”可再生能源供热装机占比达 100%（满足 ≥60% 门槛），可依据京发改〔2023〕1309号申请新能源建设投资 30% 的市政府固定资产投资补助，显著减轻区级财政压力。</p>` : ''}
         </div>`;
@@ -1087,10 +1095,10 @@
       ch10: `<strong>10.1–10.2 研究结论与建议：</strong>亮马J新建学校（${chip('class_count', f.class_count.val + ' 班')} / ${chip('total_area', c.total_area.toLocaleString() + ' m²')} / ${chip('total_inv', c.total_inv.toLocaleString() + ' 万元')}，已拦截旧校 13,928m² 串数）必要且可行；建议尽快完成正式地勘与岩土热响应测试。`
     };
     return `
-      <div class="doc-meta"><span>第${ch.num}章 ${ch.name}</span><span>·</span><span>单页三色同屏</span></div>
+      <div class="doc-meta"><span>第${ch.num}章 ${ch.name}</span><span>·</span><span>极简二态 · 逐段可锁定</span></div>
       <h1 class="doc-h1">第${ch.num}章 ${ch.name}</h1>
-      <div class="${blkClass(ch.status === 'full' ? 'full' : 'core', '304-2023 BJ-GREEN GB55037')}" contenteditable="true">
-        ${stageHead(ch.status === 'full' ? 'full' : 'core', '<button class="btn btn-sm" onclick="selectChapter(\'ch05\')">切至第5章看完整三色演练 →</button>')}
+      <div class="${blkClass('full', '304-2023 BJ-GREEN GB55037', chId + '_main')}" contenteditable="true" onfocus="STATE.focusedBlockId='${chId}_main'">
+        ${stageHead('full', '<button class="btn btn-sm" onclick="selectChapter(\'ch05\')">切至第5章看多段演练 →</button>', chId + '_main')}
         <p>${simpleMap[chId]}</p>
       </div>`;
   }
@@ -1460,7 +1468,13 @@
   function switchRightTab(t) { document.getElementById('body-grid').classList.remove('right-collapsed'); ['assistant','inspector','audit'].forEach(k => { document.getElementById('rpane-' + k).classList.toggle('active', k === t); document.getElementById('rtab-btn-' + k).classList.toggle('active', k === t); }); }
   function toggleLeftRail() { document.getElementById('body-grid').classList.toggle('left-collapsed'); }
   function toggleRightRail() { document.getElementById('body-grid').classList.toggle('right-collapsed'); }
-  function toggleHumanLock() { STATE.humanLocked = !STATE.humanLocked; renderEditor(); toast(STATE.humanLocked ? '已锁定人工润色段' : '已解锁该段'); }
+  function toggleBlockLock(blkId) {
+    STATE.lockedBlocks[blkId] = !STATE.lockedBlocks[blkId];
+    STATE.focusedBlockId = blkId;
+    renderEditor();
+    toast(STATE.lockedBlocks[blkId] ? '🔒 已锁定本段内容（AI 后续联动仅出红绿修订建议，绝不覆盖）' : '🔓 已解锁本段，允许 AI 协同编辑');
+  }
+  function toggleHumanLock() { toggleBlockLock(STATE.focusedBlockId || 'ch05_522'); }
   function toggleFactLock(k) { STATE.facts[k].locked = !STATE.facts[k].locked; renderParamsTable(); renderFactStrip(); toast(`${STATE.facts[k].label} 已${STATE.facts[k].locked ? '上锁' : '解锁'}`); }
   function freezeAllFacts() { Object.values(STATE.facts).forEach(x => { if (x.val !== null) x.locked = true; }); renderParamsTable(); renderFactStrip(); toast('已锁定全部已确认参数'); }
 
