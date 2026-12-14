@@ -423,6 +423,21 @@
   .info-card { background: rgba(255,255,255,0.76); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,0.88); border-radius: 15px; padding: 14px 15px; box-shadow: 0 4px 16px rgba(15,23,30,0.04); }
   .info-card h4 { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .quote-box { background: rgba(255,255,255,0.92); border: 1px solid var(--glass-border); border-left: 3px solid var(--tone-slate); padding: 9px 11px; font-size: 12px; line-height: 1.68; white-space: pre-line; border-radius: 9px; margin-bottom: 8px; }
+  .prov-type-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .prov-type-btn { font-size: 11px; padding: 6px 4px; border-radius: 9px; border: 1px solid var(--glass-border-strong); background: rgba(255,255,255,0.72); color: var(--ink-2); font-weight: 600; cursor: pointer; text-align: center; transition: all 0.16s var(--spring); }
+  .prov-type-btn:hover { background: #fff; color: var(--ink); transform: translateY(-1px); }
+  .prov-type-btn.active { background: var(--tone-obsidian); color: #fff; border-color: var(--tone-obsidian); }
+  .prov-section { background: rgba(255,255,255,0.84); border: 1px solid var(--glass-border); border-radius: 10px; padding: 9px 11px; margin-bottom: 9px; font-size: 12px; line-height: 1.62; }
+  .prov-label { font-size: 10.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.03em; margin-bottom: 4px; }
+  .prov-formula { font-family: var(--font-mono); font-size: 11.5px; color: var(--tone-obsidian); background: rgba(244,246,248,0.9); padding: 6px 8px; border-radius: 7px; border: 1px solid var(--glass-border); margin-top: 4px; word-break: break-word; }
+  .prov-chain { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+  .prov-node { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font-size: 11.2px; font-weight: 600; cursor: pointer; border: 1px solid rgba(100,134,149,0.32); background: rgba(100,134,149,0.12); color: var(--tone-slate-deep); transition: all 0.15s var(--spring); }
+  .prov-node:hover { background: var(--tone-slate); color: #fff; transform: translateY(-1px); }
+  .prov-node.std { border-color: rgba(216,104,67,0.34); background: rgba(216,104,67,0.11); color: var(--tone-terra-deep); }
+  .prov-node.std:hover { background: var(--tone-terra); color: #fff; }
+  .prov-check { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 9px; font-size: 11.6px; font-weight: 600; margin-bottom: 9px; line-height: 1.5; }
+  .prov-check.ok { background: rgba(100,134,149,0.12); color: var(--tone-slate-deep); border: 1px solid rgba(100,134,149,0.28); }
+  .prov-check.warn { background: rgba(216,104,67,0.12); color: var(--tone-terra-deep); border: 1px solid rgba(216,104,67,0.3); }
   .gate-row { display: flex; align-items: center; justify-content: space-between; padding: 6.5px 0; border-bottom: 1px solid var(--glass-border); font-size: 12px; }
   .gate-row:last-child { border-bottom: none; }
 
@@ -629,7 +644,7 @@
       <div class="rtabs">
         <div class="rtab-group">
           <button class="rtab active" id="rtab-btn-assistant" onclick="switchRightTab('assistant')">AI 副驾</button>
-          <button class="rtab" id="rtab-btn-inspector" onclick="switchRightTab('inspector')">依据原文</button>
+          <button class="rtab" id="rtab-btn-inspector" onclick="switchRightTab('inspector')">溯源依据</button>
           <button class="rtab" id="rtab-btn-audit" onclick="switchRightTab('audit')">审校清单</button>
         </div>
         <span class="pill ok" style="font-size:10.5px;">双核复核</span>
@@ -677,10 +692,18 @@
       <div id="rpane-inspector" class="rpane">
         <div class="pad-pane">
           <button class="btn btn-sm" style="align-self:flex-start;" onclick="switchRightTab('assistant')">← 返回 AI 副驾</button>
+          <div class="prov-type-strip">
+            <button class="prov-type-btn" id="ptype-fact" onclick="inspectSlot('eng_cost')">📄 数字</button>
+            <button class="prov-type-btn" id="ptype-formula" onclick="inspectDerived('total_inv')">🧮 公式</button>
+            <button class="prov-type-btn" id="ptype-constraint" onclick="inspectRef('BJ-1309')">📏 约束</button>
+            <button class="prov-type-btn" id="ptype-handoff" onclick="inspectHandoff()">🤝 接口</button>
+          </div>
           <div class="info-card">
-            <h4><span id="insp-title">点击参数芯片或规范/政策徽章</span><span class="pill neutral" id="insp-badge">依据</span></h4>
-            <div class="quote-box" id="insp-quote">• 点击正文蓝色参数 → 就地修改并全篇联动&#10;• 点击规范或政策徽章 → 在此查看文号、条文原文与适用结论</div>
-            <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:10px;" id="insp-meta">来源：亮马J新建学校参数表 / 外部依据库</div>
+            <h4><span id="insp-title">全链路溯源依据（4 类覆盖）</span><span class="pill neutral" id="insp-badge">溯源</span></h4>
+            <div id="insp-body">
+              <div class="quote-box">点击正文任意芯片或上方 4 类快捷入口，可逐级向上追溯完整证据链：&#10;• 📄 数字溯源：客户文件来源、页码摘录、变更记录与原地修改&#10;• 🧮 公式溯源：计算公式、实时代入值、上游可点击输入项与编制规范&#10;• 📏 约束溯源：国标/地标/红头政策原文与本项目达标校核&#10;• 🤝 接口溯源：跨专业条件单签认与总工锁定记录</div>
+            </div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:10px;" id="insp-meta">底座：facts.json + calc.py + 三源标准库 + 接口签认台</div>
             <div id="insp-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"></div>
           </div>
         </div>
@@ -998,8 +1021,8 @@
               ${STATE.handoffSigned ? '✓ 跨专业接口已签认：暖通(5.2.7) → 电气(5.2.8) 负荷核对一致' : '⚡ 跨专业接口条件单：暖通(5.2.7)变更地源热泵负荷 502kW → 待电气(5.2.8)复核'}
             </div>
             ${STATE.handoffSigned
-              ? '<span class="pill ok">4000kVA 变压器余量充足</span>'
-              : '<button class="btn btn-sm btn-terra" onclick="signOffHandoff()">✓ 电气专业复核签认</button>'}
+              ? '<div style="display:flex;gap:6px;align-items:center;"><span class="pill ok">4000kVA 变压器余量充足</span><button class="btn btn-sm" onclick="inspectHandoff()">🤝 溯源</button></div>'
+              : '<div style="display:flex;gap:6px;align-items:center;"><button class="btn btn-sm" onclick="inspectHandoff()">🤝 溯源</button><button class="btn btn-sm btn-terra" onclick="signOffHandoff()">✓ 电气专业复核签认</button></div>'}
           </div>
           <div style="font-size:12px;color:var(--ink-2);">
             ${STATE.handoffSigned
@@ -1350,15 +1373,17 @@
       document.getElementById('pop-controls').innerHTML = `<input type="number" step="any" id="pop-input" class="blank-input" style="width:100px;" value="${f.val ?? ''}" /><button class="btn btn-sm btn-dark" onclick="applyPopoverEdit('${key}')">更新联动</button><button class="btn btn-sm" onclick="closePopover();inspectSlot('${key}')">详情</button>`;
     } else {
       const m = {
-        total_students: ['自动计算：学位总数', `办学规模 × 45 = ${c.total_students} 人`],
-        total_area: ['自动计算：总建筑面积', `地上 + 地下 = ${c.total_area.toLocaleString()} m²`],
-        far: ['自动计算：容积率', `地上建面 ÷ 用地面积 = ${c.far}`],
-        area_per_student: ['自动计算：生均用地', `总用地 ÷ 学位数 = ${c.area_per_student} m²/人`],
-        total_inv: ['自动计算：估算总投资', `工程费 + 其他费 + 5%预备费 = ${c.total_inv.toLocaleString()} 万元`],
-        staff_count: ['自动计算：教职工编制', `(2.9+0.6) × 班数 = ${c.staff_count} 人`]
-      }[key] || ['自动派生指标', '由项目参数表实时计算'];
+        total_students: ['🧮 公式推导：学位总数', `办学规模 × 每班上限 = ${c.total_students} 人`],
+        total_area: ['🧮 公式推导：总建筑面积', `地上建面 + 地下建面 = ${c.total_area.toLocaleString()} m²`],
+        far: ['🧮 公式推导：容积率', `地上建面 ÷ 用地面积 = ${c.far}（规划上限 ≤0.80）`],
+        area_per_student: ['🧮 公式推导：生均用地', `总用地 ÷ 学位总数 = ${c.area_per_student} m²/人`],
+        air_defense_area: ['🧮 公式推导：应建人防面积', `地上建面 × 9% = ${c.air_defense_area.toLocaleString()} m²`],
+        reserve_cost: ['🧮 公式推导：基本预备费', `(工程费 + 其他费) × 5% = ${c.reserve_cost.toLocaleString()} 万元`],
+        total_inv: ['🧮 公式推导：估算总投资', `工程费 + 其他费 + 5%预备费 = ${c.total_inv.toLocaleString()} 万元`],
+        staff_count: ['🧮 公式推导：教职工编制', `(2.9 + 0.6) × 班数 = ${c.staff_count} 人`]
+      }[key] || ['🧮 自动派生指标', '由 calc.py 确定性引擎实时计算'];
       document.getElementById('pop-title').textContent = m[0]; document.getElementById('pop-meta').textContent = m[1];
-      document.getElementById('pop-controls').innerHTML = `<button class="btn btn-sm btn-slate" onclick="closePopover();toggleFactStrip(true)">展开参数对照条调源头</button>`;
+      document.getElementById('pop-controls').innerHTML = `<button class="btn btn-sm btn-dark" onclick="closePopover();inspectDerived('${key}')">🧮 查看公式溯源链</button><button class="btn btn-sm btn-slate" onclick="closePopover();toggleFactStrip(true)">调源头参数</button>`;
     }
     const rect = ev.target.getBoundingClientRect();
     pop.style.left = Math.min(rect.left, window.innerWidth - 310) + 'px';
@@ -1478,8 +1503,161 @@
   function toggleFactLock(k) { STATE.facts[k].locked = !STATE.facts[k].locked; renderParamsTable(); renderFactStrip(); toast(`${STATE.facts[k].label} 已${STATE.facts[k].locked ? '上锁' : '解锁'}`); }
   function freezeAllFacts() { Object.values(STATE.facts).forEach(x => { if (x.val !== null) x.locked = true; }); renderParamsTable(); renderFactStrip(); toast('已锁定全部已确认参数'); }
 
-  function inspectRef(code) { const s = REFERENCES.find(x => x.code === code); if (!s) return; document.getElementById('insp-title').textContent = `${s.std} · ${s.title}`; document.getElementById('insp-badge').textContent = s.tag; document.getElementById('insp-quote').textContent = `【原文】${s.text}\n\n${s.note}`; document.getElementById('insp-meta').textContent = `位置：${s.page}`; document.getElementById('insp-actions').innerHTML = `<button class="btn btn-sm btn-slate" onclick="insertCiteToDoc('${s.code}')">+ 插入正文</button>`; switchRightTab('inspector'); }
-  function inspectSlot(key) { const f = STATE.facts[key]; if (!f) return; document.getElementById('insp-title').textContent = `参数：${f.label}`; document.getElementById('insp-badge').textContent = f.locked ? '🔒 已锁定' : '🔓 可编辑'; document.getElementById('insp-quote').textContent = `当前值：${f.val === null ? '待补充' : f.val.toLocaleString() + ' ' + f.unit}\n来源：${f.src}\n摘录：${f.quote}`; document.getElementById('insp-meta').textContent = '唯一口径：亮马J新建学校项目参数表'; document.getElementById('insp-actions').innerHTML = `<input type="number" step="any" id="insp-edit-val" class="blank-input" value="${f.val ?? ''}" /><button class="btn btn-sm btn-dark" onclick="quickUpdateFact('${key}', document.getElementById('insp-edit-val').value);inspectSlot('${key}')">更新联动</button>`; switchRightTab('inspector'); }
+  function setProvTypeActive(type) {
+    ['fact', 'formula', 'constraint', 'handoff'].forEach(k => document.getElementById('ptype-' + k)?.classList.toggle('active', k === type));
+  }
+
+  function inspectRef(code) {
+    const s = REFERENCES.find(x => x.code === code); if (!s) return;
+    setProvTypeActive('constraint');
+    const srcMap = { standard: '系统预设国标/行标库', local: '地方强条/客户上传政策', policy: '国家及市级红头政策库' };
+    document.getElementById('insp-title').textContent = `📏 约束溯源 · ${s.std}`;
+    document.getElementById('insp-badge').textContent = s.tag;
+    document.getElementById('insp-badge').className = 'pill warn';
+    document.getElementById('insp-body').innerHTML = `
+      <div class="prov-check ok">✓ 本项目合规校核：${s.note}</div>
+      <div class="prov-section">
+        <div class="prov-label">条文原文（${s.title}）</div>
+        <div>${s.text}</div>
+      </div>
+      <div class="prov-section">
+        <div class="prov-label">约束来源与效力</div>
+        <div>渠道：<strong>${srcMap[s.cat] || '外部规范库'}</strong> · 定位：<code>${s.page}</code></div>
+      </div>`;
+    document.getElementById('insp-meta').textContent = `三源依据库 · 编号 ${s.code}`;
+    document.getElementById('insp-actions').innerHTML = `<button class="btn btn-sm btn-slate" onclick="insertCiteToDoc('${s.code}')">+ 插入正文</button><button class="btn btn-sm" onclick="STATE.lensOpen=true;document.getElementById('lens-bar').classList.add('open');setStdLens('${s.code}')">🔍 高亮受影响段落</button>`;
+    switchRightTab('inspector');
+  }
+
+  function inspectSlot(key) {
+    const f = STATE.facts[key];
+    if (!f) { inspectDerived(key); return; }
+    setProvTypeActive('fact');
+    const mins = STATE.fileTree[1].files[1].extracts.find(x => x.key === key);
+    const historyHtml = mins ? `<div class="prov-section"><div class="prov-label">多轮文件变更记录</div><div>旧值 <code>${mins.oldVal} ${mins.unit}</code>（${mins.oldSrc}）→ 纪要新值 <strong>${mins.newVal} ${mins.unit}</strong>（专家评审修订纪要-202511.pdf ${mins.page}）</div></div>` : '';
+    document.getElementById('insp-title').textContent = `📄 数字溯源 · ${f.label}`;
+    document.getElementById('insp-badge').textContent = f.locked ? '🔒 已锁定' : '🔓 可编辑';
+    document.getElementById('insp-badge').className = f.locked ? 'pill ok' : 'pill neutral';
+    document.getElementById('insp-body').innerHTML = `
+      <div class="prov-check ${f.val === null ? 'warn' : 'ok'}">${f.val === null ? '⚠ 客户资料缺失 · 已诚实留白（待补传文件）' : `✓ 当前唯一口径：${f.val.toLocaleString()} ${f.unit}（客户原件输入）`}</div>
+      <div class="prov-section">
+        <div class="prov-label">客户原始文件与摘录</div>
+        <div style="margin-bottom:4px;"><strong>来源：</strong>${f.src}</div>
+        <div style="color:var(--ink-2);">“${f.quote}”</div>
+      </div>
+      ${historyHtml}`;
+    document.getElementById('insp-meta').textContent = '单源事实库 facts.json · 修改后将触发 calc.py 全篇联动';
+    document.getElementById('insp-actions').innerHTML = `<input type="number" step="any" id="insp-edit-val" class="blank-input" value="${f.val ?? ''}" /><button class="btn btn-sm btn-dark" onclick="quickUpdateFact('${key}', document.getElementById('insp-edit-val').value);inspectSlot('${key}')">更新联动</button><button class="btn btn-sm" onclick="toggleFactLock('${key}');inspectSlot('${key}')">${f.locked ? '🔓 解锁' : '🔒 上锁'}</button>`;
+    switchRightTab('inspector');
+  }
+
+  function inspectDerived(key) {
+    const f = STATE.facts; const c = calc();
+    const map = {
+      total_inv: {
+        title: '估算总投资', val: `${c.total_inv.toLocaleString()} 万元`,
+        formula: '估算总投资 = 工程费用 + 工程建设其他费 + 基本预备费(5%)',
+        calcStr: `${f.eng_cost.val.toLocaleString()} + ${f.other_cost.val.toLocaleString()} + ${c.reserve_cost.toLocaleString()} = ${c.total_inv.toLocaleString()} 万元`,
+        inputs: ['eng_cost', 'other_cost'], stds: ['304-2023', 'BJ-1309'],
+        check: '✓ calc.py 确定性计算（0 误差）· 已含 5% 基本预备费'
+      },
+      reserve_cost: {
+        title: '基本预备费', val: `${c.reserve_cost.toLocaleString()} 万元`,
+        formula: '基本预备费 = (工程费用 + 工程建设其他费) × 5%',
+        calcStr: `(${f.eng_cost.val.toLocaleString()} + ${f.other_cost.val.toLocaleString()}) × 0.05 = ${c.reserve_cost.toLocaleString()} 万元`,
+        inputs: ['eng_cost', 'other_cost'], stds: ['304-2023'],
+        check: '✓ 符合北京市政府投资项目基本预备费 5% 计取口径'
+      },
+      total_area: {
+        title: '总建筑面积', val: `${c.total_area.toLocaleString()} m²`,
+        formula: '总建筑面积 = 地上计容建筑面积 + 地下建筑面积',
+        calcStr: `${f.above_ground_area.val.toLocaleString()} + ${f.underground_area.val.toLocaleString()} = ${c.total_area.toLocaleString()} m²`,
+        inputs: ['above_ground_area', 'underground_area'], stds: ['GB50099'],
+        check: '✓ 地上/地下分项与 1#/2#/3# 单体及规划条件书严格闭合'
+      },
+      far: {
+        title: '容积率', val: `${c.far}`,
+        formula: '容积率 = 地上计容建筑面积 ÷ 总用地面积',
+        calcStr: `${f.above_ground_area.val.toLocaleString()} ÷ ${f.site_area.val.toLocaleString()} = ${c.far}`,
+        inputs: ['above_ground_area', 'site_area'], stds: ['GB50099'],
+        check: c.far <= 0.8 ? `✓ 实际容积率 ${c.far} ≤ 规划条件上限 0.80（合规）` : `⚠ 实际容积率 ${c.far} 超出规划上限 0.80！`,
+        warn: c.far > 0.8
+      },
+      total_students: {
+        title: '总学位数', val: `${c.total_students} 人`,
+        formula: '总学位数 = 办学规模(班) × 每班人数上限(人/班)',
+        calcStr: `${f.class_count.val} × ${f.students_per_class.val} = ${c.total_students} 人`,
+        inputs: ['class_count', 'students_per_class'], stds: ['GB50099'],
+        check: '✓ 已自动拦截原草稿第 5 章“1020人”笔误，全篇统一 1080 人'
+      },
+      area_per_student: {
+        title: '生均用地面积', val: `${c.area_per_student} m²/人`,
+        formula: '生均用地 = 总用地面积 ÷ 总学位数',
+        calcStr: `${f.site_area.val.toLocaleString()} ÷ ${c.total_students} = ${c.area_per_student} m²/人`,
+        inputs: ['site_area', 'class_count'], stds: ['GB50099'],
+        check: '✓ 紧凑型城区完全中学，已通过屋面运动场与地下风雨操场复合补足'
+      },
+      air_defense_area: {
+        title: '应建人防工程面积', val: `${c.air_defense_area.toLocaleString()} m²`,
+        formula: '应建人防面积 = 地上计容建筑面积 × 9%（r≤1.5 档）',
+        calcStr: `${f.above_ground_area.val.toLocaleString()} × 9% = ${c.air_defense_area.toLocaleString()} m²`,
+        inputs: ['above_ground_area', 'air_defense_parking'], stds: ['RF-106'],
+        check: '✓ 符合《京人防发〔2020〕106号》9% 配建下限要求'
+      },
+      staff_count: {
+        title: '教职工编制估算', val: `${c.staff_count} 人`,
+        formula: '教职工数 = (2.9 专任教师 + 0.6 职员) × 班级数',
+        calcStr: `3.5 × ${f.class_count.val} = ${c.staff_count} 人`,
+        inputs: ['class_count'], stds: ['304-2023'],
+        check: '✓ 符合北京市完全中学师生比测算口径'
+      }
+    };
+    const d = map[key] || map.total_inv;
+    setProvTypeActive('formula');
+    document.getElementById('insp-title').textContent = `🧮 公式溯源 · ${d.title}`;
+    document.getElementById('insp-badge').textContent = 'calc.py 派生';
+    document.getElementById('insp-badge').className = 'pill ok';
+    document.getElementById('insp-body').innerHTML = `
+      <div class="prov-check ${d.warn ? 'warn' : 'ok'}">${d.check}</div>
+      <div class="prov-section">
+        <div class="prov-label">计算公式与实时代入（当前结果：${d.val}）</div>
+        <div class="prov-formula">${d.formula}</div>
+        <div class="prov-formula" style="color:var(--tone-slate-deep);font-weight:700;">= ${d.calcStr}</div>
+      </div>
+      <div class="prov-section">
+        <div class="prov-label">上游输入数字（点击向上溯源至客户原件）</div>
+        <div class="prov-chain">${d.inputs.map(k => `<button class="prov-node" onclick="inspectSlot('${k}')">📄 ${f[k].label}：${f[k].val}${f[k].unit}</button>`).join('')}</div>
+      </div>
+      <div class="prov-section">
+        <div class="prov-label">公式依据的标准 / 政策（点击查条文原文）</div>
+        <div class="prov-chain">${d.stds.map(sc => { const r = REFERENCES.find(x => x.code === sc); return r ? `<button class="prov-node std" onclick="inspectRef('${sc}')">📏 ${r.std}</button>` : ''; }).join('')}</div>
+      </div>`;
+    document.getElementById('insp-meta').textContent = '确定性引擎：calc.py（禁止 LLM 心算，上游改动自动全篇重算）';
+    document.getElementById('insp-actions').innerHTML = `<button class="btn btn-sm btn-slate" onclick="toggleFactStrip(true)">⊞ 展开顶部参数对照条</button>`;
+    switchRightTab('inspector');
+  }
+
+  function inspectHandoff() {
+    setProvTypeActive('handoff');
+    document.getElementById('insp-title').textContent = '🤝 接口与人工溯源 · 暖通→电气';
+    document.getElementById('insp-badge').textContent = STATE.handoffSigned ? '✓ 已签认' : '⏳ 待复核';
+    document.getElementById('insp-badge').className = STATE.handoffSigned ? 'pill ok' : 'pill warn';
+    document.getElementById('insp-body').innerHTML = `
+      <div class="prov-check ${STATE.handoffSigned ? 'ok' : 'warn'}">${STATE.handoffSigned ? '✓ 电气专业已复核签认：4000kVA 变压器满足 502kW 冬季峰值' : '⚠ 待签认：暖通 5.2.7 变更负荷 502kW（原草稿电气侧为 414kW）'}</div>
+      <div class="prov-section">
+        <div class="prov-label">跨专业条件单链路</div>
+        <div><strong>提出专业：</strong>暖通 5.2.7（2台地源热泵 + 3台空气源热泵，负荷 502kW）<br><strong>接收专业：</strong>电气 5.2.8（两处 10/0.4kV 变配电室，总装机 4000kVA）</div>
+      </div>
+      <div class="prov-section">
+        <div class="prov-label">人工定稿与锁定段落记录</div>
+        <div>已锁定段落数：<strong>${Object.values(STATE.lockedBlocks).filter(Boolean).length} 段</strong>（如 5.2.2 杨帆总工润色段，受防 AI 覆盖保护，联动修改仅以红绿建议态浮现）。</div>
+      </div>`;
+    document.getElementById('insp-meta').textContent = '协同台账：跨专业接口条件单 + 逐段锁定审计日志';
+    document.getElementById('insp-actions').innerHTML = STATE.handoffSigned
+      ? `<button class="btn btn-sm" onclick="selectChapter('ch05')">定位第5章接口单</button>`
+      : `<button class="btn btn-sm btn-terra" onclick="signOffHandoff();inspectHandoff()">✓ 立即执行电气专业签认</button>`;
+    switchRightTab('inspector');
+  }
 
   function acceptPatch() { STATE.patchPending = false; STATE.patchAccepted = true; renderEditor(); toast('已接受联动修订并保存版本'); }
   function dismissPatch() { STATE.patchPending = false; renderEditor(); toast('已关闭修订提示卡'); }
