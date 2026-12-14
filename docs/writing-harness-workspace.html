@@ -438,6 +438,21 @@
   .prov-check { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 9px; font-size: 11.6px; font-weight: 600; margin-bottom: 9px; line-height: 1.5; }
   .prov-check.ok { background: rgba(100,134,149,0.12); color: var(--tone-slate-deep); border: 1px solid rgba(100,134,149,0.28); }
   .prov-check.warn { background: rgba(216,104,67,0.12); color: var(--tone-terra-deep); border: 1px solid rgba(216,104,67,0.3); }
+  .scope-pill-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 1.5px 6px; border-radius: 99px; background: rgba(100,134,149,0.12); color: var(--tone-slate-deep); border: 1px solid rgba(100,134,149,0.25); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .scope-pill-tag.targeted { background: rgba(216,104,67,0.11); color: var(--tone-terra-deep); border-color: rgba(216,104,67,0.3); }
+  .scope-mode-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .scope-mode-btn { padding: 9px 11px; border-radius: 11px; border: 1.5px solid var(--glass-border-strong); background: rgba(255,255,255,0.75); cursor: pointer; text-align: left; transition: all 0.16s var(--spring); }
+  .scope-mode-btn:hover { background: #fff; }
+  .scope-mode-btn.active { border-color: var(--tone-obsidian); background: var(--tone-obsidian); color: #fff; }
+  .scope-mode-btn.active .sm-sub { color: rgba(255,255,255,0.75); }
+  .sm-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .scope-tree { max-height: 220px; overflow-y: auto; border: 1px solid var(--glass-border-strong); border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,0.72); display: flex; flex-direction: column; gap: 7px; }
+  .scope-ch { padding-bottom: 6px; border-bottom: 1px dashed var(--glass-border); }
+  .scope-ch:last-child { border-bottom: none; padding-bottom: 0; }
+  .scope-ch-head { display: flex; align-items: center; gap: 6px; font-size: 12.2px; font-weight: 700; cursor: pointer; }
+  .scope-subs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; padding-left: 20px; }
+  .scope-sub-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--glass-border-strong); background: rgba(255,255,255,0.85); color: var(--ink-2); cursor: pointer; transition: all 0.14s; }
+  .scope-sub-chip.checked { background: var(--tone-terra); color: #fff; border-color: var(--tone-terra); font-weight: 600; }
   .gate-row { display: flex; align-items: center; justify-content: space-between; padding: 6.5px 0; border-bottom: 1px solid var(--glass-border); font-size: 12px; }
   .gate-row:last-child { border-bottom: none; }
 
@@ -829,7 +844,7 @@
       {
         folder: '01_立项与规划条件', open: true,
         files: [
-          { id: 'f_plan', name: '2018规(朝)测字0024号_测量成果.pdf', type: 'pdf', status: 'applied', note: '已应用 3 项指标', extracts: [
+          { id: 'f_plan', name: '2018规(朝)测字0024号_测量成果.pdf', type: 'pdf', status: 'applied', scope: '🌐 全文（第1–10章）', note: '已应用 3 项指标', extracts: [
             { key: 'site_area', label: '总用地面积', newVal: 24000, unit: 'm²', page: 'P1', quote: '将台乡1016-031地块，A331基础教育用地，面积2.4公顷(24000m²)。', kind: 'same', decision: 'keep' },
             { key: 'above_ground_area', label: '地上建筑面积', newVal: 19200, unit: 'm²', page: 'P2', quote: '规划容积率≤0.8，地上计容建面上限19200m²。', kind: 'same', decision: 'keep' },
             { key: 'building_height', label: '建筑控制高度', newVal: 18, unit: 'm', page: 'P2', quote: '建筑控高18米，绿地率≥30%，建筑密度≤30%。', kind: 'same', decision: 'keep' }
@@ -839,10 +854,10 @@
       {
         folder: '02_需求与评审纪要', open: true,
         files: [
-          { id: 'f_req1', name: '项目建设需求书_v1.pdf', type: 'pdf', status: 'applied', note: '已应用 3 项指标', extracts: [
+          { id: 'f_req1', name: '项目建设需求书_v1.pdf', type: 'pdf', status: 'applied', scope: '🌐 全文（第1–10章）', note: '已应用 3 项指标', extracts: [
             { key: 'class_count', label: '办学规模', newVal: 24, unit: '班', page: 'P2', quote: '引入清华附中，建设24班完全中学，提供学位1080个。', kind: 'same', decision: 'keep' }
           ]},
-          { id: 'f_minutes', name: '专家评审修订纪要-202511.pdf', type: 'pdf', status: 'pending', note: '待确认差异 3 项', extracts: [
+          { id: 'f_minutes', name: '专家评审修订纪要-202511.pdf', type: 'pdf', status: 'pending', scope: '🌐 全文（第1–10章）', note: '待确认差异 3 项', extracts: [
             { key: 'eng_cost', label: '工程费用', oldVal: 19669.96, oldSrc: '投资估算初版 P9', newVal: 20491.64, unit: '万元', page: 'P2', quote: '补计绿建三星增量、抗震阻尼器及地源热泵监测后，工程费用调增至20491.64万元（总投资23209.03万元）。', kind: 'conflict', decision: 'adopt' },
             { key: 'duration_months', label: '建设工期', oldVal: 23, oldSrc: '项目需求书_v1.pdf P9', newVal: 28, unit: '个月', page: 'P3', quote: '考虑古树保护、文勘及寒暑假施工窗口，建设工期调整为28个月（2025年9月—2027年12月）。', kind: 'conflict', decision: 'adopt' },
             { key: 'air_defense_parking', label: '人防停车位', oldVal: 43, oldSrc: '人防测算初稿 P43', newVal: 45, unit: '个', page: 'P3', quote: '结合地下一层柱网优化，平战结合人防停车位最终核定为45个。', kind: 'conflict', decision: 'adopt' }
@@ -852,13 +867,13 @@
       {
         folder: '03_地勘与专项评估', open: true,
         files: [
-          { id: 'f_geo_miss', name: '正式工程地质勘察报告（待补）', type: 'pdf', status: 'missing', note: '缺失 · 影响 4.2.4', extracts: [] }
+          { id: 'f_geo_miss', name: '正式工程地质勘察报告（待补）', type: 'pdf', status: 'missing', scope: '🎯 定向：4.2.4, 5.2.7.4', note: '缺失 · 影响 4.2.4', extracts: [] }
         ]
       },
       {
         folder: '04_参考历史报告（禁串数）', open: false,
         files: [
-          { id: 'f_hist', name: '朝阳某旧校改造可研_2023.docx', type: 'doc', status: 'ref', note: '数值已隔离(防13928m²串数)', extracts: [] }
+          { id: 'f_hist', name: '朝阳某旧校改造可研_2023.docx', type: 'doc', status: 'ref', scope: '⚪ 仅参考框架（隔离数值）', note: '数值已隔离(防13928m²串数)', extracts: [] }
         ]
       }
     ]
@@ -1183,6 +1198,7 @@
                 <span style="color:${fl.status === 'pending' ? 'var(--tone-terra-deep);font-weight:700;' : 'var(--ink-3);'}">${fl.note}</span>
                 <span>查看 →</span>
               </div>
+              ${fl.scope ? `<div style="margin-top:4px;"><span class="scope-pill-tag ${fl.scope.includes('定向') ? 'targeted' : ''}">${fl.scope}</span></div>` : ''}
             </div>`).join('')}
         </div>
       </div>`).join('');
@@ -1293,7 +1309,7 @@
       document.getElementById('modal-bg').classList.add('open'); return;
     }
     if (!fl.extracts.length) {
-      document.getElementById('modal-body').innerHTML = `<div class="info-card">该文件位于 <strong>参考历史报告</strong> 目录，仅借鉴目录结构与论证框架，已自动隔离其旧数值（如 13,928.01m² / 16,087.30万），绝不会串入亮马J新建学校报告。</div>`;
+      document.getElementById('modal-body').innerHTML = `<div style="margin-bottom:10px;"><span class="scope-pill-tag ${fl.scope && fl.scope.includes('定向') ? 'targeted' : ''}">生效作用域：${fl.scope || '🌐 全文'}</span></div><div class="info-card">${fl.status === 'ref' ? '该文件位于 <strong>参考历史报告</strong> 目录，仅借鉴目录结构与论证框架，已自动隔离其旧数值（如 13,928.01m² / 16,087.30万），绝不会串入亮马J新建学校报告。' : `已按指定作用域 <strong>${fl.scope || '全文'}</strong> 挂载入库，上游抽取 Agent 仅对所选章节/子章节槽位进行定向解析，不干扰其他章节口径。`}</div>`;
       document.getElementById('modal-foot').innerHTML = `<button class="btn btn-dark" onclick="closeModal()">知道了</button>`;
       document.getElementById('modal-bg').classList.add('open'); return;
     }
@@ -1316,7 +1332,7 @@
       return `<div class="extract-item ${cls}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;"><strong>${ex.label}：${ex.newVal} ${ex.unit}</strong>${badge}</div><div style="font-size:12px;color:var(--ink-2);">原文摘录（${ex.page}）：「${ex.quote}」</div>${cmp}</div>`;
     }).join('');
 
-    document.getElementById('modal-body').innerHTML = `<p style="font-size:12px;color:var(--ink-2);margin-bottom:12px;">系统已自动列出本文件抽取的事实并与历史文件比对。请确认裁决后再统一填充到报告各章：</p>${bodyHtml}`;
+    document.getElementById('modal-body').innerHTML = `<div style="margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="scope-pill-tag ${fl.scope && fl.scope.includes('定向') ? 'targeted' : ''}">生效作用域：${fl.scope || '🌐 全文（第1–10章）'}</span><span style="font-size:11.5px;color:var(--ink-3);">仅向所选作用域内的章节与槽位抽取比对</span></div><p style="font-size:12px;color:var(--ink-2);margin-bottom:12px;">系统已自动列出本文件抽取的事实并与历史文件比对。请确认裁决后再统一填充到报告各章：</p>${bodyHtml}`;
     document.getElementById('modal-foot').innerHTML = fl.status === 'pending'
       ? `<button class="btn" onclick="closeModal()">稍后处理</button><button class="btn btn-terra" onclick="applyFileExtracts('${fid}')">✓ 确认裁决并填充到报告</button>`
       : `<button class="btn btn-dark" onclick="closeModal()">关闭</button>`;
@@ -1345,15 +1361,130 @@
     toast(`已填充 ${applied} 项并联动更新全篇（总投资 ${calc().total_inv.toLocaleString()} 万元）`);
   }
 
-  function simulateUploadFile() {
-    const grp = STATE.fileTree[2];
-    if (grp.files.some(x => x.id === 'f_geo_ok')) { openFileDiffModal('f_geo_ok'); return; }
-    grp.files = [{
-      id: 'f_geo_ok', name: '将台1016-031正式地勘报告.pdf', type: 'pdf', status: 'pending', note: '可补齐留白 1 项',
+  const UPLOAD_OUTLINE = [
+    { id: 'ch01', label: '第1章 概述', subs: ['1.1 项目概况', '1.4 研究过程与指标总表'] },
+    { id: 'ch02', label: '第2章 项目背景和建设必要性', subs: ['2.1 规划背景', '2.2 建设必要性'] },
+    { id: 'ch03', label: '第3章 需求分析与产出方案', subs: ['3.1 学位需求测算', '3.2 建设规模与产出'] },
+    { id: 'ch04', label: '第4章 项目选址与要素保障', subs: ['4.1.4 用地红线与规划条件', '4.2.4 地质条件与地勘', '4.3 市政公用与交通配套'] },
+    { id: 'ch05', label: '第5章 项目建设方案', subs: ['5.2.1 建设规模与功能', '5.2.2 规划布局', '5.2.4 建筑抗震与绿建', '5.2.5 给排水/暖通/新能源', '5.2.7.4 岩土热响应校核'] },
+    { id: 'ch06', label: '第6章 项目运营方案', subs: ['6.1 组织架构与编制', '6.2 运维与安全管理'] },
+    { id: 'ch07', label: '第7章 投融资与财务方案', subs: ['7.1 投资估算', '7.2 资金筹措与新能源补助'] },
+    { id: 'ch08', label: '第8章 影响效果分析', subs: ['8.1 节能与碳排放', '8.2 环境与交通影响'] },
+    { id: 'ch09', label: '第9章 项目风险管控方案', subs: ['9.1 古树保护与施工风险', '9.2 应急预案'] },
+    { id: 'ch10', label: '第10章 研究结论及建议', subs: ['10.1 综合结论', '10.2 下阶段建议'] }
+  ];
+
+  const UPLOAD_DRAFT = { fileName: '将台1016-031正式地勘报告.pdf', folderIdx: 2, mode: 'targeted', selected: new Set(['4.2.4 地质条件与地勘', '5.2.7.4 岩土热响应校核']) };
+
+  function simulateUploadFile(preset) {
+    if (preset === 'traffic') {
+      UPLOAD_DRAFT.fileName = '朝阳区交通影响评价批复_202512.pdf';
+      UPLOAD_DRAFT.folderIdx = 2; UPLOAD_DRAFT.mode = 'targeted';
+      UPLOAD_DRAFT.selected = new Set(['4.3 市政公用与交通配套', '8.2 环境与交通影响']);
+    } else if (preset === 'tree') {
+      UPLOAD_DRAFT.fileName = '古树名木5米保护专项方案.pdf';
+      UPLOAD_DRAFT.folderIdx = 2; UPLOAD_DRAFT.mode = 'targeted';
+      UPLOAD_DRAFT.selected = new Set(['5.2.2 规划布局', '9.1 古树保护与施工风险']);
+    } else if (preset === 'minutes_v2') {
+      UPLOAD_DRAFT.fileName = '发改委二次评审纪要_202512.pdf';
+      UPLOAD_DRAFT.folderIdx = 1; UPLOAD_DRAFT.mode = 'all';
+      UPLOAD_DRAFT.selected = new Set();
+    } else {
+      UPLOAD_DRAFT.fileName = '将台1016-031正式地勘报告.pdf';
+      UPLOAD_DRAFT.folderIdx = 2; UPLOAD_DRAFT.mode = 'targeted';
+      UPLOAD_DRAFT.selected = new Set(['4.2.4 地质条件与地勘', '5.2.7.4 岩土热响应校核']);
+    }
+    renderUploadModal();
+  }
+
+  function setUploadMode(m) { UPLOAD_DRAFT.mode = m; renderUploadModal(); }
+  function toggleUploadChapter(chId) {
+    const ch = UPLOAD_OUTLINE.find(x => x.id === chId); if (!ch) return;
+    const allIn = ch.subs.every(s => UPLOAD_DRAFT.selected.has(s));
+    ch.subs.forEach(s => allIn ? UPLOAD_DRAFT.selected.delete(s) : UPLOAD_DRAFT.selected.add(s));
+    renderUploadModal();
+  }
+  function toggleUploadSub(sub) {
+    if (UPLOAD_DRAFT.selected.has(sub)) UPLOAD_DRAFT.selected.delete(sub); else UPLOAD_DRAFT.selected.add(sub);
+    renderUploadModal();
+  }
+
+  function renderUploadModal() {
+    document.getElementById('modal-title').textContent = '📎 导入新文件 · 指定输入作用域（全文 / 定向章节）';
+    const selList = Array.from(UPLOAD_DRAFT.selected);
+    const scopeSummary = UPLOAD_DRAFT.mode === 'all'
+      ? '🌐 全文通用输入（自动扫描第 1–10 章全部槽位）'
+      : (selList.length ? `🎯 定向 ${selList.length} 处：${selList.map(s => s.split(' ')[0]).join('、')}` : '⚠ 请至少勾选 1 个章节或子章节，或切换为「全文」');
+
+    const treeHtml = UPLOAD_OUTLINE.map(ch => {
+      const allChecked = ch.subs.every(s => UPLOAD_DRAFT.selected.has(s));
+      return `<div class="scope-ch">
+        <label class="scope-ch-head"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleUploadChapter('${ch.id}')" /><span>${ch.label}</span></label>
+        <div class="scope-subs">${ch.subs.map(s => `<span class="scope-sub-chip ${UPLOAD_DRAFT.selected.has(s) ? 'checked' : ''}" onclick="toggleUploadSub('${s}')">${UPLOAD_DRAFT.selected.has(s) ? '✓ ' : ''}${s}</span>`).join('')}</div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('modal-body').innerHTML = `
+      <div class="prov-section" style="margin-bottom:12px;">
+        <div class="prov-label">1. 选择文件与归档目录</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+          <input id="upload-fname" class="blank-input" style="flex:1;min-width:200px;" value="${UPLOAD_DRAFT.fileName}" oninput="UPLOAD_DRAFT.fileName=this.value" />
+          <label class="btn btn-sm" style="cursor:pointer;">选择本地文件<input type="file" style="display:none;" onchange="if(this.files[0]){UPLOAD_DRAFT.fileName=this.files[0].name;renderUploadModal();}" /></label>
+          <select id="upload-folder" class="blank-input" onchange="UPLOAD_DRAFT.folderIdx=parseInt(this.value)">
+            ${STATE.fileTree.map((g, i) => `<option value="${i}" ${i === UPLOAD_DRAFT.folderIdx ? 'selected' : ''}>${g.folder}</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--ink-3);">
+          <span>快捷示例：</span>
+          <button class="qchip" onclick="simulateUploadFile('geo')">地勘报告(定向4.2.4/5.2.7.4)</button>
+          <button class="qchip" onclick="simulateUploadFile('traffic')">交评批复(定向4.3/8.2)</button>
+          <button class="qchip" onclick="simulateUploadFile('tree')">古树方案(定向5.2.2/9.1)</button>
+          <button class="qchip" onclick="simulateUploadFile('minutes_v2')">评审纪要(全文)</button>
+        </div>
+      </div>
+
+      <div class="prov-label" style="margin-bottom:6px;">2. 选择该文件的输入作用域（决定抽取 Agent 扫描范围）</div>
+      <div class="scope-mode-bar">
+        <button class="scope-mode-btn ${UPLOAD_DRAFT.mode === 'all' ? 'active' : ''}" onclick="setUploadMode('all')">
+          <div style="font-size:12.5px;font-weight:700;">🌐 全文通用输入</div>
+          <div class="sm-sub">适用于规划条件书、评审纪要等全局文件</div>
+        </button>
+        <button class="scope-mode-btn ${UPLOAD_DRAFT.mode === 'targeted' ? 'active' : ''}" onclick="setUploadMode('targeted')">
+          <div style="font-size:12.5px;font-weight:700;">🎯 定向章节 / 子章节</div>
+          <div class="sm-sub">精准指定 1 个或多个章节/子节，防误串省耗时</div>
+        </button>
+      </div>
+
+      ${UPLOAD_DRAFT.mode === 'targeted' ? `<div class="scope-tree">${treeHtml}</div>` : `<div class="prov-check ok" style="margin-bottom:0;">✓ 将由上游抽取专家全篇扫描第 1–10 章并聚合《新旧文件差异确认台》</div>`}
+
+      <div class="prov-check ${UPLOAD_DRAFT.mode === 'targeted' && !selList.length ? 'warn' : 'ok'}" style="margin-top:10px;margin-bottom:0;">${scopeSummary}</div>`;
+
+    document.getElementById('modal-foot').innerHTML = `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-terra" onclick="confirmUploadFile()">✓ 确认导入并按作用域抽取</button>`;
+    document.getElementById('modal-bg').classList.add('open');
+  }
+
+  function confirmUploadFile() {
+    const selList = Array.from(UPLOAD_DRAFT.selected);
+    if (UPLOAD_DRAFT.mode === 'targeted' && !selList.length) { toast('请至少勾选 1 个章节/子章节，或选择「全文」'); return; }
+    const fname = (UPLOAD_DRAFT.fileName || '未命名补充文件.pdf').trim();
+    const scopeLabel = UPLOAD_DRAFT.mode === 'all'
+      ? '🌐 全文（第1–10章）'
+      : `🎯 定向：${selList.map(s => s.split(' ')[0]).join(', ')}`;
+    const grp = STATE.fileTree[UPLOAD_DRAFT.folderIdx] || STATE.fileTree[2];
+    const isGeo = fname.includes('地勘');
+    const fid = isGeo ? 'f_geo_ok' : ('f_up_' + Date.now());
+    const newFile = isGeo ? {
+      id: fid, name: fname, type: 'pdf', status: 'pending', scope: scopeLabel, note: '可补齐留白 1 项',
       extracts: [{ key: 'geotech_bearing', label: '地基承载力特征值', oldVal: null, oldSrc: '4.2.4 留白', newVal: 185, unit: 'kPa', page: 'P14', quote: '场区第四纪粉质黏土层地基承载力特征值 fak=185 kPa，抗震设防 8 度 II 类场地。', kind: 'fill', decision: 'adopt' }]
-    }];
-    switchLeftTab('files'); renderLeftRail(); openFileDiffModal('f_geo_ok');
-    toast('已导入《将台1016-031正式地勘报告.pdf》：可一键补齐第 4 章留白');
+    } : {
+      id: fid, name: fname, type: fname.endsWith('.docx') || fname.endsWith('.doc') ? 'doc' : 'pdf', status: 'applied', scope: scopeLabel,
+      note: UPLOAD_DRAFT.mode === 'all' ? '已全篇解析入库' : `已定向解析 ${selList.length} 处`,
+      extracts: []
+    };
+    if (isGeo) { grp.files = grp.files.filter(x => x.id !== 'f_geo_miss' && x.id !== 'f_geo_ok'); }
+    grp.files.push(newFile); grp.open = true;
+    closeModal(); switchLeftTab('files'); renderLeftRail(); openFileDiffModal(fid);
+    toast(`已导入《${fname}》（${scopeLabel}）`);
   }
 
   function fillGeotech() { const v = parseFloat(document.getElementById('input-geo').value); if (isNaN(v)) { toast('请输入数值如 185'); return; } quickUpdateFact('geotech_bearing', v); }

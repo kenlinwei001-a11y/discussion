@@ -433,8 +433,9 @@ routing:
   └─ 独立盲审（DeepSeek Reasoner 10%）+ 可沉淀复用《专家审校清单》→ 导出报批 Word
 ```
 
-### 11.2 融合落地前需做的 3 项轻量改造（面向 DeepSeek Flash）
+### 11.2 融合落地前需做的 4 项轻量改造（面向 DeepSeek Flash）
 
 1. **清理抽取专家 `agents/expert.md` 的 v1 / v2 混写残留**：将第三～七节残留的旧版 `block_id / submit_block / not_found / pending` 统一为第十六节（v2）的 `slot` 与 `{filled, partial, conflict, gap, na, blocked}` 六态枚举，防止 Flash 字段漂移。
 2. **新增按 `file_id` 聚合的增量差异视图（`file_intake_diffs`）**：抽取专家落库后由确定性脚本按新上传文件聚合变更（`补齐留白 / 与旧文件冲突 / 一致`），直接驱动前端差异裁决台，裁决后将旧文件标记为 `superseded`。
 3. **高频工程公式从抽取 Agent 移交 `calc.py`**：抽取专家只负责把原始输入槽位与逐字原文抽准，不再由模型自行立式心算（根除“漏除 100 差百倍”等算术风险）。
+4. **文件上传新增「输入作用域（`target_scope`）」过滤**：用户在前端上传新文件时，可选择 **`🌐 全文（ALL）`** 或在章节/子章节目录树中多选 **`🎯 定向章节/子章节`**（如地勘报告仅定向作用于 `4.2.4` 与 `5.2.7.4`）；上游 `client-input-extraction` 仅扫描该作用域内绑定的槽位，既减少 Token 与耗时，又从源头杜绝专项文件误串其他章节口径。
