@@ -1,6 +1,6 @@
 # 「知识处理专家」前端产品需求文档（PRD）
 
-> **文档版本**：`v2.3（最终定稿版 · 三段式 PageIndex 流水线 + 6 类交集 + 4 类逻辑自验真）` ｜ **编制日期：2026-12-17**  
+> **文档版本**：`v2.4（全闭环定稿版 · 含上传入口 / PageIndex结果页 / 七族关系 / 四维自动分类 / 人工签收）` ｜ **编制日期：2026-12-17**  
 > **所属目录**：`knowledge-processing-expert/`（与 [工程架构方案](./plan-c-shape-pack-expert.md) 及 [v2.4 专家 ZIP](./知识处理专家-方案C重构版-v2.4.zip) 同目录交付）  
 > **视觉基线**：100% 继承 [推演写作工作台](../docs/writing-harness-workspace.html) 的 **曜石黑 + 板岩钢蓝 + 赤陶橙三色系统、Apple 液态磨砂玻璃材质、极简二态与灵动岛交互范式**。
 
@@ -60,16 +60,18 @@
 ### 视图 ①：三段式 PageIndex 形值提炼与跨章关联（3 份历史报告 + 预置 304 JSON）
 **核心心智**：严格执行 **「Stage 1 单篇 PageIndex 建树 → Stage 2 同子章节求交集（找形） → Stage 3 跨子章节找关联（织网）」** 三段式编译器（70% 确定性 Python + 30% 精准模型），彻底解决历史报告编号错位、个案污染与跨章断链问题。
 
-1. **极简投料区 + 预置 304 大纲选择器（严守边界，无国标投料，零重复上传 304）**
-   - **顶部基准大纲选择器**：默认自动挂载平台预置只读基线 **`🔵 已内置 · 发改投资规〔2023〕304号大纲 (core/outlines/gov-304-2023.json)`**（点开可预览法定目录树；仅当未来国家换新版大纲时才点 `＋ 导入自定义大纲 JSON`）；
-   - **主投料区（3 份历史过会标杆报告）**：支持拖拽上传 `.docx` / `.pdf`（含会上标注/修订版），展示页数、解析状态与脱敏指纹。
-2. **三段式提炼结果面板（中央主区，支持三段切换查看）**
-   - **Stage 1（单篇 PageIndex 建树）**：将 3 份非标历史报告各自解析并锚定至 304 标准语义节点，生成 3 棵同构语义树（`Tree A / B / C`），自动消灭各报告子节编号错位；
-   - **Stage 2（同子章节求 6 类黄金交集）**：仅在同一语义节点内求 `Tree A ∩ B ∩ C`，聚焦抽取 **① 章节骨架、② 核心槽位与表头、③ 确定性算式与红线、④ 高频政策引用、⑤ 论证要点与比选维度、⑥ 评审高频质疑**，并以三色克制体系内的 **三档交集热度** 呈现：
-     - **`3/3 强交集`** → **🔵 板岩蓝实心胶囊**（自动锁定为必填/标准件）；
-     - **`2/3 准交集`** → **🔵 板岩蓝描边胶囊**（推荐纳入，专家可一键取消）；
-     - **`1/3 个案差集`** → **🟠 赤陶橙折叠区**（默认剥离为个案值，专家可手动捞回为条件可选）；
-   - **Stage 3（跨子章节找关联）**：跨章扫描共享槽位推导链（如 `ch03 规模人数 → ch03 总建面 → ch05 暖通负荷 → ch07 总投资 → ch01/ch10`）与方案-政策-资金共现边（如 `ch05 新能源耦合 ↔ ch07 30%补助 ↔ ch08 碳减排`），生成跨章 `pack.yaml` DAG 与 `ref_tree.json -> cross_links[]`。
+1. **真实历史报告上传入口 + 4 维自动分类标签（存库可检索、支持人工增删）**
+   - **顶部基准大纲选择器**：默认自动挂载平台预置只读基线 **`🔵 已内置 · 发改投资规〔2023〕304号大纲 (core/outlines/gov-304-2023.json)`**；
+   - **`＋ 上传历史过会报告` 入口**：支持多文件拖拽/选择 `.docx` / `.pdf`，可勾选 **`标记为会上标注/修订版`**（触发 `extract_docx_comments.py`），支持单文件删除与替换；
+   - **数据库 4 维自动分类标签（`taxonomy_tags`）**：上传解析后由「规则词典 + 1 次轻量 Flash」自动打标并支持总工手动修正，实现按行业与建筑单体颗粒度复用：
+     1. `sector_path`（行业层级树）：如 `教育 / 基础教育 / 小学`、`教育 / 高等教育 / 科研楼`；
+     2. `building_subtypes[]`（建筑单体多标签）：如 `建筑工程-教学楼`、`建筑工程-食堂`、`建筑工程-风雨操场`、`建筑工程-人防车库`；
+     3. `region_tag`（地域政策口径）：如 `北京-朝阳`、`通用-全国304`；
+     4. `doc_role`（文档角色）：`过会终稿` / `会上标注版`。
+2. **三段式提炼结果面板（中央主区，全程支持人工编辑与逐项签收确认）**
+   - **Stage 1（PageIndex 树形结果浏览页）**：提供「单份报告树 / 合并树」切换器，左侧为可展开的 **10 章 PageIndex 目录树（含页码区间）**，右侧展示选中节点的 **`summary 摘要`、`page_range`、`coverage_topics`（可人工增删）、`cited_policies`、`extracted_tables` 与 304 映射锚点**，支持逐节点 **`确认签收`**；
+   - **Stage 2（同子章节求 6 类黄金交集）**：仅在同一语义节点内求 `Tree A ∩ B ∩ C`，聚焦抽取 **① 章节骨架、② 核心槽位与表头、③ 确定性算式与红线、④ 高频政策引用、⑤ 论证要点与比选维度、⑥ 评审高频质疑**，以 **3 格微指示条** 呈现 `3/3 强交集 / 2/3 准交集 / 1/3 个案差集`，每行支持 **人工编辑与 `确认 / 剔除`**；
+   - **Stage 3（七族跨子章节关联拓扑）**：完整对齐 `relation-extraction-skill` **七族关系词表**（**A 推理 / B 结构可加 / C 引用 / D 消歧 / E 治理 / F 规则超边 / G 约束**），支持按七族筛选 SVG 跨章拓扑图与三元组载荷明细表，每条关系支持 **`确认 / 驳回`**。
 3. **右侧悬浮抽屉：三段式透明步骤流 + 知识质量审计卡**
    - 实时流式输出每步执行属性（显式标出 `🔧 确定性脚本` vs `🧠 模型语义提炼`）与耗时；
    - **只读质量审计摘要**（承接 19 个建图与审计 Skill）：展示 `证据覆盖率`、`悬空引用数（0）`、`实体同名消歧待审项` 与 `3 份报告反代验真通过率`。
@@ -135,17 +137,18 @@
 
 ---
 
-## 4. 前后端接口契约（直连 v2.3 现有脚本）
+## 4. 前后端接口契约与后端支撑度盘点（75% 已有脚本 + 25% 待封装）
 
-| 前端动作 | REST / SSE 接口 | 后端直接调用的 `v2.3` 脚本 |
+| 前端动作 | REST / SSE 接口 | 后端支撑现状 |
 | :--- | :--- | :--- |
-| 七道工序形值提炼与质量审计 | `POST /api/studio/plugins/{id}/extract-shape` + `GET .../stream` | `cross_doc_aligner.py` + `table_formula_miner.py` + `extract_docx_comments.py` + `pipeline_runner.py` |
-| 形包槽位保存与一致性校验 | `PUT /api/studio/plugins/{id}/shape-extraction` | `shape_to_pack.py --validate-shape` |
-| 算式编辑与 AST 实时试算 | `POST /api/studio/plugins/{id}/pack/simulate` & `PUT .../pack` | `shape_to_pack.py` + `dag_engine` |
-| 脱敏扫描 / 漏脱敏修复 / 误脱敏还原 | `POST /api/studio/plugins/{id}/snippets/{ch}/sanitize` | `snippet_desensitizer.py` |
-| PageIndex 参考树编辑与 MCP 试查 | `PUT /api/studio/plugins/{id}/ref-tree` & `POST .../ref-tree/query` | `cross_doc_aligner.py` / DSH PageIndex MCP（`pageindex_get_node` / `pageindex_search_tree`） |
-| 样板试跑与 14 项 E2E 门禁 | `POST /api/studio/plugins/{id}/eval` | `eval_plugin_e2e.py` + `gate_cli.py` |
-| 不可变版本发布与回滚 | `POST /api/studio/plugins/{id}/publish` & `/rollback` | 原子写入 `plugins/<id>/releases/vX.Y/` |
+| 历史报告上传 + 4 维自动打标 | `POST /api/studio/plugins/{id}/reports/upload` | 🟡 需补 FastAPI 上传接口 + `taxonomy_tags` 规则/Flash 打标 |
+| 三段式形值提炼与质量审计 | `POST /api/studio/plugins/{id}/extract-shape` + `GET .../stream` | ✅ **已有脚本**：`cross_doc_aligner.py` + `table_formula_miner.py` + `extract_docx_comments.py` + `pipeline_runner.py`（仅需套 FastAPI SSE） |
+| 形包槽位编辑与确认 | `PUT /api/studio/plugins/{id}/shape-extraction` | ✅ **已有脚本**：`shape_to_pack.py --validate-shape` |
+| 四类逻辑编辑、AST 试算与逆向绑定 | `POST .../pack/simulate` & `POST .../pack/reverse-bind` | ✅ AST 编译已有 `shape_to_pack.py`；🟡 逆向绑定需补只读调 `std_search` 脚本 |
+| 脱敏扫描 / 漏脱敏修复 / 误脱敏还原 | `POST /api/studio/plugins/{id}/snippets/{ch}/sanitize` | ✅ **已有脚本**：`snippet_desensitizer.py` |
+| PageIndex 参考树编辑与 MCP 试查 | `PUT .../ref-tree` & `POST .../ref-tree/query` | ✅ 建树已有 `cross_doc_aligner.py`；🟡 DSH PageIndex MCP Server 需独立封装 |
+| 样板试跑与 14 项 E2E 门禁 | `POST /api/studio/plugins/{id}/eval` | ✅ **已有脚本**：`eval_plugin_e2e.py` + `gate_cli.py`（已实测 14/14） |
+| 不可变版本发布与回滚 | `POST .../publish` & `/rollback` | 🟡 需补服务端 `releases/vX.Y/` 版本锁定与在途项目查询接口 |
 
 ---
 
