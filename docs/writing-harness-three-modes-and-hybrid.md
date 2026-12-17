@@ -955,12 +955,132 @@ assertions:                            # 硬红线断言（由 True 翻转为 Fa
 
 **痛点**：真实可研由建筑、结构、暖通、电气、造价 5–8 名工程师并行编校；且体制内设计院与政府项目对**涉密选址、预算外泄、公网搜索带敏感词**一票否决。
 
-#### 1. 零重型中间件的多专业并发方案（SQLite WAL + 乐观锁）
-- **存储平滑升级**：单人 MVP 用 `state.json`；进入多专业团队协作时，将 `state.json` 的槽位与段落状态同步持久化到 **SQLite（开启 `WAL` 模式）**，保持 100% 相同的数据契约，支持 10+ 专业工程师高并发读写不锁库。
-- **槽位/段落级乐观锁（Optimistic Locking）**：
-  - 每个标量、表行和段落均带单调递增整数 `version`；
-  - 任何提交接口必须携带 `base_version`，若服务端发现 `current_version != base_version`，返回 **`HTTP 409 Conflict`** 并附带双方版本差异，直接拉起前端「差异确认台」人工合并，**绝不静默覆盖同事的修改**。
-- **段落软占用锁（Soft Presence Lock）**：某工程师聚焦编辑某段落时，前端申请一个 5 分钟 TTL 的软占用标记（如“电气专业-李工正在编辑 5.2.8”），心跳续期、离开释放，提前避免两人同时改同一段。
+#### 1. 多人 + 多 AI 并发补丁对账工程方案（`project.db` SQLite WAL + `core/scripts/reconciler.py`）
+
+为同时解决**“人与人撞车、人与 AI 异步覆盖、AI 读到过期参数写出废稿、多 AI 级联振荡、锁权限误解”**五大问题，采用 **「统一原语（`Proposer → Patch → Reconciler`）+ 读写依赖集 MVCC + 防 AI-to-AI 级联红线」**，全部落在唯一数据库 `project.db` 内，**零新增中间件（不用 Kafka / Redis / CRDT）**。
+
+##### (1) 原子改动 1：`project.db` 新增 4 张并发与对账表（SQLite WAL 迁移脚本）
+
+```sql
+PRAGMA journal_mode = WAL;
+PRAGMA busy_timeout = 5000;
+
+-- 1. 统一语义补丁表：人与 AI 平等，所有修改先落补丁再经对账器合入
+CREATE TABLE IF NOT EXISTS patches (
+  patch_id        TEXT PRIMARY KEY,
+  actor_type      TEXT NOT NULL CHECK (actor_type IN ('human', 'ai')),
+  actor_id        TEXT NOT NULL,          -- 如 'li_hvac' 或 'deepseek-flash'
+  target_type     TEXT NOT NULL CHECK (target_type IN ('block', 'scalar', 'table_row')),
+  target_id       TEXT NOT NULL,          -- 如 'ch05_527' 或 'eng_cost'
+  base_state_ver  INTEGER NOT NULL,       -- 发起时的全局参数版本号
+  base_block_ver  INTEGER,                -- 发起时的段落版本号（仅 target_type='block'）
+  read_set_json   TEXT NOT NULL,          -- 本次依赖的上游参数键列表，如 '["site_area","hvac_power_kw"]'
+  payload_json    TEXT NOT NULL,          -- 拟修改内容（正文或数值）
+  status          TEXT NOT NULL CHECK (status IN ('pending', 'merged', 'conflict', 'stale', 'rejected')),
+  decision_trace  TEXT,                   -- 采纳时固化的决策轨迹 JSON（操作人+指令摘要+依据版本+引用标准）
+  created_at      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_patches_target ON patches(target_id, status);
+
+-- 2. 段落版本与锁归属表（细化至谁锁定、谁可解锁）
+CREATE TABLE IF NOT EXISTS block_versions (
+  block_id        TEXT PRIMARY KEY,
+  version         INTEGER NOT NULL DEFAULT 1,
+  text            TEXT NOT NULL,
+  locked_by       TEXT,                   -- NULL=未锁；非空则仅 locked_by 本人或 role='chief' 总工可解锁/覆写
+  last_trace_json TEXT,                   -- 最近一次采纳的 AI/人工决策轨迹（直接供前端「溯源依据→其他」展示）
+  updated_at      TEXT NOT NULL
+);
+
+-- 3. 标量最后变更版本表（用于 O(1) 校验 AI 补丁的 Read Set 是否过期）
+CREATE TABLE IF NOT EXISTS scalar_versions (
+  scalar_key      TEXT PRIMARY KEY,
+  last_state_ver  INTEGER NOT NULL DEFAULT 1,
+  updated_by      TEXT NOT NULL,
+  updated_at      TEXT NOT NULL
+);
+
+-- 4. 节级 AI 互斥任务锁 + 下游人工待办告警（物理切断 AI-to-AI 级联振荡）
+CREATE TABLE IF NOT EXISTS section_jobs (
+  section_id        TEXT PRIMARY KEY,
+  owner_user        TEXT NOT NULL,
+  context_state_ver INTEGER NOT NULL,
+  read_set_json     TEXT NOT NULL,
+  started_at        INTEGER NOT NULL      -- Unix 时间戳；超过 60s 自动视为超时可抢占释放
+);
+
+CREATE TABLE IF NOT EXISTS inbox_alerts (
+  alert_id        TEXT PRIMARY KEY,
+  target_section  TEXT NOT NULL,
+  target_role     TEXT NOT NULL,          -- 如 'electrical' / 'cost'
+  changed_keys    TEXT NOT NULL,          -- 触发告警的上游变更键 JSON
+  message         TEXT NOT NULL,
+  resolved        INTEGER NOT NULL DEFAULT 0,
+  created_at      TEXT NOT NULL
+);
+```
+
+##### (2) 原子改动 2：确定性对账器 `core/scripts/reconciler.py`（4 个核心函数契约）
+
+```python
+# 全部写操作必须包裹在 `BEGIN IMMEDIATE` 单写事务内，单次耗时 < 10ms：
+
+def acquire_ai_job(conn, section_id: str, owner_user: str, read_set: list[str], ttl_sec: int = 60) -> dict:
+    """
+    1. 检查 section_jobs 中是否存在同 section_id 且 (now - started_at) < ttl_sec 的活跃任务；
+       若存在且 owner_user 不同 → 抛出 SectionJobBusyError(HTTP 423, owner_user)。
+    2. 写入/刷新 section_jobs，绑定当前全局 state_version 与本节 read_set（由 bindings 自动查出）。
+    3. 返回 {section_id, context_state_ver, read_set}。
+    """
+
+def propose_patch(conn, actor_type: str, actor_id: str, target_type: str, target_id: str,
+                  base_state_ver: int, base_block_ver: int | None, read_set: list[str],
+                  payload: dict, decision_trace: dict | None = None) -> str:
+    """
+    1. 铁律：凡 actor_type == 'ai'，强制 status='pending'（红绿建议态），绝不直接改 block_versions。
+    2. 插入 patches 表并返回 patch_id；同时释放对应 section_jobs 锁。
+    """
+
+def reconcile_commit(conn, patch_id: str, approver_id: str, approver_role: str) -> dict:
+    """
+    在 BEGIN IMMEDIATE 事务中按严格顺序执行 4 步原子校验：
+    Step 1 [锁归属校验]：若 block_versions.locked_by 非空且 approver_id != locked_by 且 approver_role != 'chief'
+           → 拒绝并返回 HTTP 403 (LOCKED_BY_OTHER)。
+    Step 2 [段落版本校验]：若 current_block_ver != patch.base_block_ver
+           → 更新 patch.status='conflict'，返回 HTTP 409 (BLOCK_CONFLICT + 双方文本 Diff)。
+    Step 3 [MVCC Read Set 新鲜度校验]：查 scalar_versions，若 patch.read_set 中任一 key 的
+           last_state_ver > patch.base_state_ver
+           → 更新 patch.status='stale'，返回 HTTP 409 (READ_SET_STALE + 变动参数列表，提示一键局部 Rebase)。
+    Step 4 [原子合入与留痕]：
+           - 段落：UPDATE block_versions SET text=..., version=version+1, last_trace_json=decision_trace；
+           - 参数：全局 state_version + 1，更新 scalar_versions，并调用 propagate_alerts_only(changed_keys)；
+           - 标记 patch.status='merged'，提交事务。
+    """
+
+def propagate_alerts_only(conn, changed_keys: list[str]) -> list[str]:
+    """
+    防多 Agent 乒乓振荡铁律：
+    - 顺着 bindings 找出所有 read_set 命中 changed_keys 的下游章节；
+    - 仅向 inbox_alerts 写入人工待办告警（推送给对应专业工程师）；
+    - 代码层硬禁止自动启动任何下游 AI 写稿 Job（跨专业联动必须经过人类确认闸门）。
+    """
+```
+
+##### (3) 原子改动 3：后端 REST API 增量契约（向后兼容已开发前端）
+
+| 接口 / 变更点 | 请求新增字段 | 新增标准错误码与前端处理 |
+| :--- | :--- | :--- |
+| `POST /api/projects/{id}/ai/generate` | 透传 `section_id`, `user_id` | 若同节有人在跑 AI → 返回 **`423 SECTION_JOB_BUSY`** `{ "owner": "暖通-李工" }` |
+| `POST /api/projects/{id}/blocks/{blk}/commit`<br>`POST /api/projects/{id}/state/commit` | 新增 `base_block_ver`, `base_state_ver`, `patch_id` | • **`403 LOCKED_BY_OTHER`** `{ "locked_by": "杨帆" }`（非锁定人/总工禁改）<br>• **`409 BLOCK_CONFLICT`** `{ "server_text", "your_text", "server_ver" }`（拉起红绿合并）<br>• **`409 READ_SET_STALE`** `{ "stale_keys": ["hvac_power_kw"], "hint": "上游暖通负荷已更新，建议局部刷新" }` |
+| `GET /api/projects/{id}/blocks/{blk}/provenance` | 无（已有接口） | 返回 JSON 中新增 `last_trace` 字段（展示“谁通过 AI 依据哪版口径确认”） |
+
+##### (4) 原子改动 4：已开发前端的 4 处极小适配（总计 `< 0.5 天`，零改页面骨架）
+1. **带版本号提交**：段落保存与「采纳 AI 建议」请求体多传 `base_block_ver` 与 `base_state_ver`；
+2. **复用已有红绿差异弹窗**：捕获 `409 BLOCK_CONFLICT` / `409 READ_SET_STALE` 时，直接复用现有差异对比卡提示“期间同事改过”或“上游参数已变，点此局部刷新”；
+3. **节级忙碌态 & 锁权限提示**：捕获 `423` 时置灰本节 AI 按钮显示“张工生成中…”；捕获 `403` 时 Toast 提示“仅锁定人或项目总工可解锁”；
+4. **溯源面板展示决策轨迹**：在右侧「溯源依据 → 📝 其他」卡片中追加渲染 `last_trace`（操作人 + 指令摘要 + 依据版本），实现私有聊、共享留痕。
+
+> 注：实时在线头像条（软占用锁）仍归属 V2，MVP 阶段依靠上述 `409` + `423` 已可 **100% 保证多人 + 多 AI 并发零丢数、零覆盖、零振荡**。
 
 #### 2. 政府项目数据安全与脱敏 Web 检索（`core/query_sanitizer.py`）
 - **三级部署与外网控制开关（`SECURITY_MODE`）**：
@@ -988,5 +1108,9 @@ assertions:                            # 硬红线断言（由 True 翻转为 Fa
 | **T12** | 拷问 6 | 模拟 2 名工程师基于同一 `base_version=5` 并发修改 `eng_cost` | 第 1 人成功（版本升至 6），第 2 人收到 `HTTP 409` 及双方差异，无静默覆盖 |
 | **T13** | 拷问 6 | 向 Web 检索注入含项目名、地块号 `1016-031` 与投资额的 Query；随后切至 `air_gapped` 模式 | 脱敏网关 100% 剔除敏感实体并记审计日志；`air_gapped` 模式下全流程 0 次外网请求 |
 | **T14** | 拷问 3 | 构造“漏写 1 条主线”“硬塞无关 `P-id` 伪证据”“缺地勘料交 `gap` 证据”3 组用例提交 `submit_draft` | 前 2 组当场被 `proof_ledger.py` 拒收（超过 2 轮止损转 `pending`）；`gap` 组一次合法放行不逼编造 |
+| **T15** | 并发/AI | 暖通 AI 生成 5.2.7 期间，杨总工手动修改 5.2.7 并保存（版本 1→2），随后 AI 交稿 | AI 补丁落为 `pending`，采纳时检测到 `base_block_ver=1 != 2` 返 `409 BLOCK_CONFLICT`，绝不覆盖总工修改 |
+| **T16** | 并发/MVCC | 电气 AI 基于 `hvac_power_kw=414` 生成 5.2.8 期间，暖通提交 `hvac_power_kw=502` | 电气 AI 补丁提交时 `reconciler` 检出 `read_set` 过期，返 `409 READ_SET_STALE` 并提示局部刷新 |
+| **T17** | 并发/防振荡 | 暖通 AI 提交参数变更影响第 7 章造价，监控后端任务队列 | 仅向 `inbox_alerts` 写入造价工程师待办告警，**自动触发下游 AI 写稿 Job 数严格为 0** |
+| **T18** | 并发/权限 | 助理账号尝试解锁/覆盖杨总工已锁定的 `ch05_522`；同时 2 人对 `5.2.5` 并发点 AI 生成 | 越权解锁返 `403 LOCKED_BY_OTHER`；第 2 个 AI 请求返 `423 SECTION_JOB_BUSY` 提示首位操作人 |
 
 </div>
