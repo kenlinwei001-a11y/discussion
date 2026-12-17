@@ -11,8 +11,8 @@
 
 | 阶段 | 核心目标 | 交付重点 | 商业定位 |
 | :--- | :--- | :--- | :--- |
-| **Phase I（MVP 已封板）** | **能写对、算得准、不编数、可交付** | `project.db` 唯一真相源 + `dag_engine` + 双宿主门禁 `gate_cli` + 透明步骤条 + 安全脱敏盾牌 + 亮马J学校端到端垂直切片 | 解决“效率与准确性”——证明比人工快、比纯聊天准 |
-| **Phase II（本文档）** | **千人千面沉淀 + 信任感拉满 + 高迁移壁垒** | **私有 Playbook（个人/院级防污染引擎）** + **PDF BBox 原件高亮** + **Review Tables 批量矩阵** + **决策驾驶舱与情景沙盘** + **多垂类复制** | 解决“信任、习惯与机构锁定（Lock-in）”——让设计院越用越离不开 |
+| **Phase I（MVP 已封板）** | **能写对、算得准、不编数、可交付** | `project.db` 唯一真相源 + `dag_engine` + 双宿主门禁 `gate_cli` + 透明步骤条 + 安全脱敏盾牌 + **原生文本型 PDF BBox 同屏高亮** + 亮马J学校端到端垂直切片 | 解决“效率、准确性与第一眼信任”——证明比人工快、比纯聊天准、原件 3 秒可验 |
+| **Phase II（本文档）** | **千人千面沉淀 + 杂乱/扫描资料全覆盖 + 平台升维** | **私有 Playbook（个人/院级防污染引擎）** + **扫描件 PDF OCR 坐标与原地纠偏** + **Review Tables 批量矩阵** + **决策驾驶舱与情景沙盘** + **多垂类复制** | 解决“复杂场景全覆盖与机构锁定（Lock-in）”——让设计院越用越离不开 |
 
 > **对 Phase I 研发的唯一零成本要求（预留钩子）**：
 > Phase I 不开发以下任何功能，只需保持 `project.db` 的 `edit_history`（记录 `user_id / project_id / block_id / before_text / after_text`）与文档解析的 `page_no` 字段完整落盘，即可在进入 Phase II 时零迁移成本无缝激活。
@@ -112,50 +112,19 @@ CREATE TABLE IF NOT EXISTS playbook_rules (
 
 ---
 
-## 2. 模块二：PDF 原件 BBox 同屏高亮对照（信任感最后一公里）
+## 2. 模块二：扫描件 PDF 的 OCR 坐标提取与原地纠偏（原生 PDF 高亮已前置至 Phase I）
 
-> 借鉴 Harvey AI 的 `Citation → Side-by-Side PDF Highlight`，将 Phase I 的「4 类溯源依据」从纯文本摘录升级为**肉眼 3 秒可验的 PDF 原件级高亮对照**，彻底打消总工对“AI 看错数字/断章取义”的戒心。
+> **与 Phase I 的精准衔接**：**原生文本型 PDF 的 BBox 同屏高亮**（`PyMuPDF` + `source_spans` 表 + `PDF.js` 黄色高亮叠加层）已前置并入 [Phase I §13.6.3](./writing-harness-three-modes-and-hybrid.md)。本模块在 Phase II 仅聚焦攻克**纯图片扫描件 PDF / 盖章批复照片**的 OCR 坐标还原与低置信度纠偏闭环。
 
-### 2.1 后端解析与相对坐标归一化流水线
+### 2.1 扫描件 OCR 坐标回填流水线
+1. **自动触发**：复用 Phase I `source_spans` 表；当文件解析判定 `is_scanned = 1`（单页原生字符 `< 20`）时，投递至本地 GPU/CPU OCR 队列（`PaddleOCR` / `MinerU`）；
+2. **坐标归一化回写**：将 OCR 输出的文本行与四点坐标归一化为 `[0.0, 1.0]` 相对比例框写入 `source_spans.bboxes_json`，同步写入 `ocr_conf` 置信度，**前端 PDF.js 渲染器零改动直接复现高亮效果**。
 
-1. **双路解析（原生文本优先 + 扫描件 OCR 兜底）**：
-   - **原生 PDF**（规划条件函、电子批复、红头文件）：用 `PyMuPDF (fitz)` 直接提取词级/行级坐标，耗时 `< 100ms/页`；
-   - **扫描件 PDF / 图片**：当单页可提取字符数 `< 20` 时自动路由至本地 OCR（`PaddleOCR` / `MinerU`）提取行级坐标，并标记 `ocr_used = 1`。
-2. **统一归一化坐标（`0.0 ~ 1.0` 相对比例，杜绝缩放漂移）**：
-   - 无论原件是 A4、A3 图纸还是 150/300 DPI 扫描件，入库前统一除以页面宽高归一化为 `[x0, y0, x1, y1] ∈ [0, 1]`；
-   - 支持**跨行、跨页、整表区域**高亮，用 `bboxes_json` 数组存储多个矩形框。
-
-### 2.2 数据表契约（复用 `project.db`，零新增数据库）
-
-```sql
--- 证据物理坐标定位表（由文件解析器写入，供 4 类溯源与 Review Tables 共用）
-CREATE TABLE IF NOT EXISTS source_spans (
-  span_id       TEXT PRIMARY KEY,
-  project_id    TEXT NOT NULL,
-  file_id       TEXT NOT NULL,
-  page_no       INTEGER NOT NULL,        -- 1-based 页码
-  bboxes_json   TEXT NOT NULL,           -- JSON: [{"page":4,"rect":[0.12,0.38,0.86,0.41]}]
-  text_excerpt  TEXT NOT NULL,           -- 对应原文逐字摘录
-  text_hash     TEXT NOT NULL,           -- sha256，用于原件重传时校验是否位移
-  ocr_used      INTEGER DEFAULT 0,       -- 0=原生PDF文本层 / 1=OCR识别
-  ocr_conf      REAL DEFAULT 1.0,        -- OCR 置信度（<0.85 前端显橙提示人工核眼）
-  created_at    TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_spans_file_page ON source_spans(file_id, page_no);
-```
-
-### 2.3 REST API 契约
-
-- `GET /api/projects/{project_id}/spans/{span_id}`：返回 `{file_id, file_name, page_no, bboxes, text_excerpt, ocr_used, ocr_conf, total_pages}`；
-- `GET /api/projects/{project_id}/files/{file_id}/pdf`：支持 HTTP `Range` 分片加载，供前端 PDF.js 毫秒级直跳目标页（无需等整本 100MB PDF 下载完）；
-- `POST /api/projects/{project_id}/spans/{span_id}/correct-ocr`：当扫描件 OCR 把 `8` 认成 `3` 时，总工在原件旁一键手动纠偏文本，自动触发 `dag_engine` 差异预览并更新真相源。
-
-### 2.4 前端同屏交互规范（零破坏 Phase I 现有布局）
-
-- **触发入口**：复用 Phase I 正文内所有溯源角标（`📄 数字` / `🧮 公式` / `📏 约束` / `📝 其他`）；点击任意角标后，右侧「溯源依据」抽屉底部自动展开内嵌 **PDF.js + Canvas 叠加层**；
-- **定位动效**：自动跳转至 `page_no` 页、垂直滚动使高亮框居中，并用半透明琥珀黄高亮框（`rgba(255, 204, 0, 0.35)` + `1.5px` 实线边框）标出精确原文；
-- **50/50 全屏核对模式**：抽屉右上角提供「⤢ 分屏对照」按钮，一键切换为左侧可研正文、右侧原件 PDF 并排核对；
-- **低置信度防呆**：若 `ocr_used = 1` 且 `ocr_conf < 0.85`，高亮框旁自动浮现 `⚠️ 扫描件模糊，请核对原件` 标签与「纠偏」按钮。
+### 2.2 扫描件专属接口与原地纠偏闭环
+- `POST /api/projects/{project_id}/spans/{span_id}/correct-ocr`：
+  - 当老旧盖章扫描件 OCR 把 `8` 错认成 `3` 时，总工在右侧原件 PDF 高亮框旁点击「纠偏」，直接修改识别文本；
+  - 后端更新 `source_spans.text_excerpt`（置 `ocr_conf = 1.0`），若该 span 绑定了 `project.db` 的数值槽位，自动触发 `dag_engine` 影响半径预览供确认。
+- **前端低置信度防呆**：当 `is_scanned = 1` 且 `ocr_conf < 0.85` 时，高亮框旁自动浮现 `⚠️ 扫描件模糊，请核对原件` 提示与一键「纠偏」按钮。
 
 ---
 
@@ -276,7 +245,7 @@ CREATE TABLE IF NOT EXISTS review_cells (
 
 | 批次 | 核心交付模块 | 预计周期 | 对 Phase I 已开发前端的影响 | 商业价值 |
 | :--- | :--- | :---: | :--- | :--- |
-| **Phase II-A（先打信任与粘性）** | **模块 1（私有 Playbook 防污染引擎）** + **模块 2（PDF BBox 高亮对照）** | 3–4 周 | 增量抽屉 + 右侧溯源组件升级（不改主编辑区） | 解决大客户“千人千面 + 肉眼秒验真伪”头号诉求 |
+| **Phase II-A（先打粘性与扫描件）** | **模块 1（私有 Playbook 防污染引擎）** + **模块 2（扫描件 OCR 坐标与纠偏）** | 3–4 周 | 增量抽屉 + 扫描件纠偏浮标（复用 Phase I PDF.js 壳） | 解决大客户“千人千面 + 老旧盖章扫描件核验”诉求 |
 | **Phase II-B（再打批处理）** | **模块 3（Review Tables 自然语言建列矩阵）** | 2–3 周 | 左侧资料库新增独立矩阵视图 | 搞定 20–50 份杂乱前期资料的横向排查与冲突回流 |
 | **Phase II-C（平台化升维）** | **模块 4（决策驾驶舱 + 情景沙盘 + 软占用锁）** + **模块 5（多垂类复制）** | 4–6 周 | 顶部新增默认总览 Tab + Feature Flag 打开 V2 按钮 | 从“写作工具”升维为“工程投资决策平台” |
 
@@ -292,7 +261,7 @@ CREATE TABLE IF NOT EXISTS review_cells (
 | **P2-T2** | Playbook 复现门槛 | 张总工在项目 A 删掉“综上所述”并补造价对标句（第 1 次）；随后在项目 B 重复同样修改（第 2 次） | 第 1 次仅入 `shadow` 池、**不生效**；第 2 次自动升级 `ready_to_promote` 并弹出确认卡 |
 | **P2-T3** | Playbook 优先级 | 个人规则故意写“允许略过无依据参数直接估算”，提交写稿校验 | `L0` 零编造硬门禁最高优生效，直接拦截并提示个人规则不得覆盖 `L0` 红线 |
 | **P2-T4** | Playbook 脱敏门禁 | 专家手工提交个人规则含具体项目名 `亮马J学校` 或孤立数字 `23209万` | 入库门禁拒绝保存，提示替换为 `[SLOT]` 占位符 |
-| **P2-T5** | PDF BBox 对照 | 在正文点击 `容积率 0.8`，触发右侧溯源查看 | 右侧 PDF 渲染器 1 秒内跳至规划条件函对应页，黄色高亮框精准覆盖原文坐标 |
+| **P2-T5** | 扫描件 OCR 纠偏 | 上传纯图片盖章批复扫描件并点击低置信度（`<0.85`）溯源框纠偏数字 | 识别框精准定位并浮现模糊提示，人工原地纠偏后自动触发 `dag_engine` 影响半径预览 |
 | **P2-T6** | Review Tables | 选中 20 份项目文件，新建列 `资金来源与分摊比例` 与 `退线要求` | 并发 Map-Reduce 全部填表，自动标红跨文件冲突单元格，点击直跳对应 PDF BBox |
 | **P2-T7** | 情景沙盘 | 基于 `base`（36 班）克隆 `plan_b`（48 班）并重算 | 沙盘并排展示投资/建面/生均指标与断言差异，`base` 线数据 0 污染 |
 | **P2-T8** | 软占用锁 | 2 名工程师同时打开项目，A 开始编辑 `5.2.7` | B 的界面 1 秒内显示 `A 正在编辑本节` 提示条，A 保存离开后提示条自动消失 |

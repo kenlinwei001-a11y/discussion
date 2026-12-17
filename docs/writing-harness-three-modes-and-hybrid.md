@@ -15,7 +15,7 @@
 > **关联交付物**：
 > - 可交互工作台原型：[writing-harness-workspace.html](./writing-harness-workspace.html)
 > - **方案 C · 形包抽取专家与垂类插件工程方案**：[plan-c-shape-pack-expert.md](./plan-c-shape-pack-expert.md)（2026-12-17 新增，含 `v2.3` 重构版 ZIP）
-> - **方案 C · Phase II（V2 演进与商业化护城河工程方案）**：[plan-c-phase2-roadmap.md](./plan-c-phase2-roadmap.md)（2026-12-17 新增：私有 Playbook 防污染引擎、PDF BBox 对照、Review Tables、决策驾驶舱与情景沙盘）
+> - **方案 C · Phase II（V2 演进与商业化护城河工程方案）**：[plan-c-phase2-roadmap.md](./plan-c-phase2-roadmap.md)（2026-12-17 新增：私有 Playbook 防污染引擎、扫描件 OCR 纠偏、Review Tables、决策驾驶舱与情景沙盘）
 > - 方案 A（强编排）：[writing-harness-architecture.md](./writing-harness-architecture.md) ｜ 方案 B（极简原生）：[writing-harness-minimalist-claude-code.md](./writing-harness-minimalist-claude-code.md)
 > - 现有三份专家包：[形包抽取专家 v2.3 ZIP](../experts/知识处理专家-方案C重构版-v2.3.zip) ｜ [客户抽取专家 ZIP](../experts/政府类投资可研项目客户信息输入抽取专家.expert.zip) ｜ [写作专家团 ZIP](../experts/政府投资类可研报告写作专家团.expert.zip)
 
@@ -53,6 +53,7 @@
 | **7. 决策驾驶舱默认首页（长期演进）** | **⚪ V2 可选（MVP 不动现有首页）** | MVP 继续保持现有「类 Word 编辑器」为主工作面，不打乱已开发前端进度；待 V2 再在顶部 Tab 最左侧平滑增加 1 个「决策总览」视图。 |
 | **8. 透明思考步骤条（Visible Steps）** | **🟢 极小增量（0.5 天，非阻塞）** | **零新页面、复用现有生成状态区**：订阅后端 SSE `GET /jobs/{job_id}/stream`，将后台真实执行阶段（读参 → 校验强条 → MCP 检索 → 写稿 → 验账）实时渲染为可展开步骤条，替代干等转圈（详见 §13.6.1）。 |
 | **9. 企业级零留存/脱敏安全盾牌（Security Shield）** | **🟢 极小增量（0.5 天，非阻塞）** | **零主区改动**：顶部工具栏右侧加 1 枚状态盾牌徽章，调用 `GET /security/status` 与 `/security/audit-logs`，点击滑出只读抽屉查看脱敏拦截记录与导出审计表（详见 §13.6.2）。 |
+| **10. 原生文本型 PDF 的 BBox 同屏高亮对照** | **🟢 增量增强（1.5–2 天，非阻塞）** | **零主区改动、复用右侧「溯源依据」抽屉**：后端用 `PyMuPDF` 零 GPU 提取/秒算 `[0,1]` 相对坐标入 `source_spans`，前端在抽屉底部内嵌 `PDF.js + Canvas` 黄色高亮框居中定位；扫描件 OCR 坐标与纠偏仍留 Phase II（详见 §13.6.3）。 |
 
 </div>
 
@@ -1124,6 +1125,7 @@ def propagate_alerts_only(conn, changed_keys: list[str]) -> list[str]:
 | **T20** | 防硬背标准 | 构造正文手写 `依据 GB 55037-2022 第4.1.2条` 但本节从未调用 MCP 检索该条款 | `post_submit_gate` 拦截并报 `UNVERIFIED_STD_CITE`，禁止模型凭记忆硬背标准号 |
 | **T21** | 透明步骤条 | 触发第 5 章单节生成并抓包 `GET /jobs/{job_id}/stream` SSE 事件流 | 全程按真实后端执行顺序推送 `read_params → check_norms → std_search → draft_write → verify_gate`，无假进度，单步失败时实时显红并透出原因 |
 | **T22** | 安全盾牌 | 触发含项目名与地块号的外网/模型请求后，调用 `GET /security/status` 与 `/security/audit-logs` | 盾牌徽章实时显示 `cloud_sanitized` 与累计脱敏拦截次数，抽屉可见脱敏前后摘要且支持一键导出审计 CSV；切 `air_gapped` 后徽章秒变「完全离线」 |
+| **T23** | PDF BBox 高亮 | 点击正文中来自原生文本型 PDF（含折行/隐藏空格中文）的溯源角标 | 右侧抽屉 1 秒内跳至对应页并居中渲染琥珀黄高亮框，跨行多框精准覆盖；遇纯图片扫描件平滑降级展示纯文本摘录与 Phase II 提示 |
 
 ---
 
@@ -1306,5 +1308,45 @@ CREATE INDEX IF NOT EXISTS idx_audit_proj_time ON outbound_audit_logs(project_id
 ##### 4. 前端交互规范（0.5 天落地，零主区改动）
 - **常驻入口**：顶部导航栏右侧放 1 枚轻量化盾牌药丸（如 `🛡️ 脱敏保护中 · 已拦截 27 处敏感词`），视觉克制不抢编辑器注意力；
 - **点击滑出只读抽屉**：展示 ① 当前安全模式与 ZDR 零训练声明；② 本项目自动受保护敏感实体类别计数（项目名/地块号/甲方/坐标/投资额）；③ 最近外发脱敏审计流水；④ **「导出安全审计日志（CSV）」** 按钮。
+
+---
+
+#### 13.6.3 原生文本型 PDF 的 BBox 同屏高亮对照（零 GPU · 直接开工级）
+
+> **范围边界**：Phase I 仅覆盖**非扫描版（原生文本型）PDF**（规划条件函、电子批复、红头文件、电子可研/纪要等），纯确定性 `PyMuPDF + PDF.js`，零算力成本、总工期 `1.5–2` 人天；**扫描件 PDF 的 OCR 坐标提取与原地纠偏**保留在 [Phase II 模块二](./plan-c-phase2-roadmap.md#2-模块二扫描件-pdf-的-ocr-坐标提取与原地纠偏原生-pdf-高亮已前置至-phase-i)。
+
+##### 1. 后端坐标提取与防断行匹配（`core/scripts/pdf_bbox_locator.py`，单页 `< 30ms`）
+- **入库预存 + 按需秒算双兜底**：
+  1. 解析原生 PDF 时，先检测单页文本字符数：若 `len(page.get_text("text").strip()) >= 20`，判定为原生文本型 PDF；否则标记 `is_scanned = 1`（Phase I 降级为纯文本摘录，不阻塞流程）；
+  2. 将摘录 `text_excerpt` 与 `PyMuPDF (fitz)` 的 `page.search_for()` 匹配，并将所有矩形框 `[x0, y0, x1, y1]` 除以页面宽高 `(page.rect.width, page.rect.height)` 归一化为 **`[0.0, 1.0]` 相对比例坐标**（杜绝不同屏幕缩放/DPI 漂移）；
+  3. **中文折行 / 隐藏空格防漏算法**：匹配前对摘录与页文本做去空白归一化；若整句未直接命中，自动降级为匹配 **首 10 字 + 尾 10 字** 两个锚点矩形框并取行区间并集，跨行/跨单元格返回多个矩形组成 `bboxes_json` 数组。
+
+##### 2. 数据表契约（复用 `project.db`，与 Phase II 扫描件 OCR 100% 兼容）
+
+```sql
+CREATE TABLE IF NOT EXISTS source_spans (
+  span_id       TEXT PRIMARY KEY,
+  project_id    TEXT NOT NULL,
+  file_id       TEXT NOT NULL,
+  page_no       INTEGER NOT NULL,        -- 1-based 页码
+  bboxes_json   TEXT NOT NULL,           -- JSON: [{"page":4,"rect":[0.12,0.38,0.86,0.41]}]
+  text_excerpt  TEXT NOT NULL,           -- 原文逐字摘录
+  text_hash     TEXT NOT NULL,           -- sha256，原件重传时校验是否位移
+  is_scanned    INTEGER DEFAULT 0,       -- 0=原生文本型PDF(Phase I高亮) / 1=扫描件(Phase II OCR)
+  ocr_conf      REAL DEFAULT 1.0,        -- 预留给 Phase II OCR 置信度
+  created_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_spans_file_page ON source_spans(file_id, page_no);
+```
+
+##### 3. REST API 契约（2 个极简接口）
+- `GET /api/projects/{project_id}/spans/{span_id}`：返回 `{file_id, file_name, page_no, total_pages, bboxes, text_excerpt, is_scanned}`（若未预存 `bboxes`，现场调 `pdf_bbox_locator.py` `<30ms` 算完并回写缓存）；
+- `GET /api/projects/{project_id}/files/{file_id}/pdf`：支持 HTTP `Range` 分片传输，供前端 `PDF.js` 直接跳页渲染目标单页，无需等待大 PDF 全量下载。
+
+##### 4. 前端同屏交互规范（1 天落地，零主区改动）
+- **复用右侧「溯源依据」抽屉**：点击正文任意 `📄 数字` / `🧮 公式` / `📏 约束` / `📝 其他` 角标，若来源为原生 PDF，抽屉下半区自动展开内嵌 `PDF.js` 单页 `<canvas>` 渲染器；
+- **精准高亮与居中**：在 `<canvas>` 上叠加绝对定位透明层，按 `bboxes` 百分比坐标绘制半透明琥珀黄高亮框（`rgba(255, 204, 0, 0.35)` + `1.5px` 实线边框），自动 `scrollIntoView({block: 'center'})` 居中展示；
+- **50/50 分屏对照**：抽屉右上角提供「⤢ 分屏对照」按钮，一键切换为左正文、右原件 PDF 并排核对；
+- **扫描件平滑降级**：若 `is_scanned == 1`，隐藏高亮框，展示纯文本摘录并温和提示 `📄 扫描件原件，可点击打开整页查看（OCR 逐句高亮将于二期支持）`。
 
 </div>
