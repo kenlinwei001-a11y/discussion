@@ -1082,6 +1082,11 @@ def propagate_alerts_only(conn, changed_keys: list[str]) -> list[str]:
 
 > 注：实时在线头像条（软占用锁）仍归属 V2，MVP 阶段依靠上述 `409` + `423` 已可 **100% 保证多人 + 多 AI 并发零丢数、零覆盖、零振荡**。
 
+##### (5) <u>🔴 总工级「全局推演批处理（Global Cascade Batch）」</u>（兼顾重大改版效率与防振荡底线）
+- **触发权限与场景**：仅限 **`role='chief'`（项目总工）** 在发生全局重大变更（如 24 班→30 班、规划红线调整）时手动一键发起 `POST /api/projects/{id}/cascade-batch`（绝不由下层 AI 自动触发）。
+- **确定性执行链路**：① 基于 `BlastRadiusReport` 锁定全篇受影响段落清单；② 按 **Wave 1 → Wave 2 → Wave 3 拓扑顺序**批量为受影响段落生成 AI 局部重写；③ 全部产出统一落盘为带同一 `batch_id` 的 **`patches(status='pending')` 红绿修订建议包**（绝不直接覆写原文，且严格保护 🔒 锁定段）。
+- **1 屏集中拍板**：总工（或各专业）在「全局修订汇总台」统一审阅该 `batch_id` 下的全部联动建议，支持**逐条微调或一键批量采纳**，兼顾“全局一键推演联动”的效率与“零失控、零振荡、可追责”的工程底线。
+
 #### 2. 政府项目数据安全与脱敏 Web 检索（`core/query_sanitizer.py`）
 - **三级部署与外网控制开关（`SECURITY_MODE`）**：
 
@@ -1098,7 +1103,7 @@ def propagate_alerts_only(conn, changed_keys: list[str]) -> list[str]:
 
 ---
 
-### <span style="color:#D83B2D"><u>🔴 13.4 红队攻坚专项 QA 验收用例（T9–T13）</u></span>
+### <span style="color:#D83B2D"><u>🔴 13.4 红队攻坚专项 QA 验收用例（T9–T18）</u></span>
 
 | 用例编号 | 对应拷问 | 验收场景与输入 | 预期通过标准 |
 | :---: | :---: | :--- | :--- |
