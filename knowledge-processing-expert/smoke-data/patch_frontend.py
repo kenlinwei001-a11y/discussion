@@ -33,9 +33,18 @@ for ci, c in enumerate(D["chapters_l1"]):
                   "summary": "含 %d 个小节、%d 张表；写作属性占比：%s" % (len(kids), c["tables"], role_text(c["roles"])),
                   "topics": [k["title"] for k in kids][:8], "policies": c["std_codes"][:6], "tables": ["共 %d 张表" % c["tables"]] if c["tables"] else [],
                   "roles": c["roles"]})
-    lead = c.get("lead") or []
+    lead = list(c.get("lead") or [])
+    if len(lead) < 3:
+        for kd in kids:
+            for lp in (kd.get("lead") or []):
+                if lp not in lead:
+                    lead.append("【%s】%s" % (kd["title"], lp))
+                if len(lead) >= 3:
+                    break
+            if len(lead) >= 3:
+                break
     lib["chp_%d" % ci] = [{"doc": DOC, "page": "第%d章 · %s" % (ci + 1, c["title"]) if ci < 10 else c["title"],
-                           "html": "".join("<p>%s</p>" % esc(x) for x in lead[:2]) or "<p>（本章为标题页或仅含图表）</p>"}]
+                           "html": "".join("<p>%s</p>" % esc(x) for x in lead[:3]) or "<p>（附表/附图章节）</p>"}]
 sec_idx = 0
 for c_i, c in enumerate(D["chapters_l1"]):
     for k in [x for x in D["sections_l2"] if x["parent"] == c["title"]][:6]:
@@ -143,7 +152,7 @@ snip = {"ch01": {"orig": sn["invest"]["orig"], "clean": inv_clean},
 leak_cnt = site_leaky.count("leak-chip")
 
 def sub_const(name, value, text):
-    pat = re.compile(r"  const %s = (?:\[|\{).*?\n  (?:\]|\});\n" % name, re.S)
+    pat = re.compile(r"  const %s = (?:\[|\{).*?(?:\]|\});\n" % name, re.S)
     m = pat.search(text)
     assert m, name
     return text[:m.start()] + "  const %s = %s;\n" % (name, value) + text[m.end():]
