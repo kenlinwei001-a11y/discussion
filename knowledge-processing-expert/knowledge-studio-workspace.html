@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>知识工坊 · 知识处理专家 v2.4（与推演写作同源）</title>
+<style>
+  :root {
+    /* Exact Three Signature Tones from Writing Harness: Obsidian + Slate Steel Blue + Terracotta */
+    --tone-obsidian: #141515;
+    --tone-obsidian-soft: #252728;
+    --tone-slate: #648695;
+    --tone-slate-deep: #294654;
+    --tone-slate-bg: rgba(100, 134, 149, 0.14);
+    --tone-slate-bd: rgba(100, 134, 149, 0.34);
+    --tone-terra: #D86843;
+    --tone-terra-deep: #9E3D1C;
+    --tone-terra-bg: rgba(216, 104, 67, 0.12);
+    --tone-terra-bd: rgba(216, 104, 67, 0.36);
+
+    /* Exact Apple Liquid Frosted Glass Material Tokens */
+    --glass-panel: rgba(255, 255, 255, 0.56);
+    --glass-surface: rgba(255, 255, 255, 0.74);
+    --glass-bar: rgba(248, 249, 250, 0.58);
+    --glass-hover: rgba(100, 134, 149, 0.11);
+    --glass-border: rgba(20, 21, 21, 0.075);
+    --glass-border-strong: rgba(20, 21, 21, 0.13);
+    --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 0.75px rgba(255, 255, 255, 0.52);
+    --glass-shadow: 0 16px 44px rgba(15, 23, 30, 0.08), 0 2px 8px rgba(15, 23, 30, 0.04);
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --ink: #141515;
+    --ink-2: #485056;
+    --ink-3: #7A838A;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Inter", sans-serif;
+    --font-serif: "Songti SC", "New York", "Noto Serif SC", Georgia, serif;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; color: var(--ink); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.56;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    background: linear-gradient(135deg, #DDE3E8 0%, #ECEEF1 46%, #E8DDD7 100%);
+    position: relative;
+  }
+
+  /* Soft Luminous Ambient Orbs behind Liquid Glass */
+  body::before, body::after {
+    content: ""; position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(80px); opacity: 0.55; animation: floatOrb 22s ease-in-out infinite alternate;
+  }
+  body::before {
+    width: 580px; height: 580px; left: -120px; top: -110px;
+    background: radial-gradient(circle, rgba(100, 134, 149, 0.55), rgba(100, 134, 149, 0) 70%);
+  }
+  body::after {
+    width: 620px; height: 620px; right: -130px; bottom: -140px;
+    background: radial-gradient(circle, rgba(216, 104, 67, 0.42), rgba(216, 104, 67, 0) 70%);
+    animation-delay: -10s;
+  }
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(40px, 28px) scale(1.08); }
+  }
+  @keyframes glassPop {
+    0% { opacity: 0; transform: translateY(6px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes islandPulse {
+    0% { transform: scale(1); box-shadow: 0 8px 24px rgba(20,21,21,0.18); }
+    45% { transform: scale(1.055); box-shadow: 0 12px 34px rgba(216,104,67,0.40), 0 0 0 2px rgba(216,104,67,0.52); }
+    100% { transform: scale(1); box-shadow: 0 8px 24px rgba(20,21,21,0.18); }
+  }
+  .vitals.island-pulse { animation: islandPulse 0.72s var(--spring); }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(20, 21, 21, 0.14); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(20, 21, 21, 0.28); }
+
+  .shell { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+  /* ==================== APPLE FLOATING GLASS TOP BAR ==================== */
+  .global-bar {
+    height: 56px; margin: 10px 12px 0; border-radius: 18px;
+    background: var(--glass-bar);
+    backdrop-filter: blur(36px) saturate(190%); -webkit-backdrop-filter: blur(36px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 8px 28px rgba(15, 23, 30, 0.06), var(--glass-rim);
+    padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; z-index: 20;
+  }
+  .bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.2px; white-space: nowrap; cursor: pointer; }
+  .brand-icon {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: linear-gradient(145deg, #27292B, #141515); color: #FFF;
+    display: grid; place-items: center; font-size: 11px; font-weight: 800; letter-spacing: -0.5px;
+    position: relative; box-shadow: 0 4px 12px rgba(20,21,21,0.22), inset 0 1px 0 rgba(255,255,255,0.24);
+  }
+  .brand-icon::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 8.5px; height: 8.5px; border-radius: 50%; background: var(--tone-terra); border: 1.5px solid rgba(255,255,255,0.95); }
+  .sep { color: rgba(20, 21, 21, 0.16); }
+  .proj-name { font-weight: 600; font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 195px; }
+
+  .view-tabs {
+    display: inline-flex; background: rgba(20, 21, 21, 0.055);
+    box-shadow: inset 0 1px 2px rgba(20, 21, 21, 0.06);
+    padding: 3px; border-radius: 99px; gap: 2px;
+  }
+  .vtab {
+    border: none; background: transparent; padding: 5px 13px; border-radius: 99px;
+    font-size: 12px; color: var(--ink-2); cursor: pointer; font-weight: 500;
+    transition: all 0.24s var(--spring); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .vtab:hover { color: var(--ink); }
+  .vtab.active {
+    background: #FFF; color: var(--ink); font-weight: 600;
+    box-shadow: 0 2px 8px rgba(20, 21, 21, 0.09);
+  }
+  .dot-terra { width: 6px; height: 6px; border-radius: 50%; background: var(--tone-terra); display: inline-block; }
+  .dot-slate { width: 6px; height: 6px; border-radius: 50%; background: var(--tone-slate); display: inline-block; }
+
+  .bar-right { display: flex; align-items: center; gap: 9px; }
+  /* Dynamic Island Vitals Capsule (Exact Writing Harness style) */
+  .vitals {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--tone-obsidian); color: rgba(255,255,255,0.92);
+    padding: 5px 13px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(20,21,21,0.18), inset 0 1px 0 rgba(255,255,255,0.16);
+    cursor: pointer; transition: transform 0.2s var(--spring);
+  }
+  .vitals:hover { transform: scale(1.02); }
+  .v-sep { width: 1px; height: 11px; background: rgba(255,255,255,0.18); }
+
+  /* Buttons */
+  .btn {
+    border: none; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 600;
+    padding: 6px 13px; border-radius: 99px; transition: all 0.2s var(--spring);
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .btn-obsidian {
+    background: linear-gradient(180deg, #27292B, #141515); color: #FFF;
+    box-shadow: 0 4px 14px rgba(20,21,21,0.22), inset 0 1px 0 rgba(255,255,255,0.18);
+  }
+  .btn-obsidian:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(20,21,21,0.28); }
+  .btn-obsidian:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+  .btn-glass {
+    background: var(--glass-surface); color: var(--ink);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: 0 2px 6px rgba(15,23,30,0.04);
+  }
+  .btn-glass:hover { background: #FFF; }
+  .btn-terra {
+    background: var(--tone-terra-bg); color: var(--tone-terra-deep);
+    border: 1px solid var(--tone-terra-bd);
+  }
+  .btn-terra:hover { background: rgba(216,104,67,0.20); }
+  .btn-slate {
+    background: var(--tone-slate-bg); color: var(--tone-slate-deep);
+    border: 1px solid var(--tone-slate-bd);
+  }
+  .btn-sm { font-size: 11.5px; padding: 4px 10px; }
+
+  /* ==================== THREE-COLUMN FLOATING GLASS WORKSPACE ==================== */
+  .workspace {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-columns: 256px 1fr 340px; gap: 12px;
+    padding: 12px;
+  }
+  .glass-col {
+    background: var(--glass-panel);
+    backdrop-filter: blur(32px) saturate(180%); -webkit-backdrop-filter: blur(32px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.74);
+    border-radius: 18px;
+    box-shadow: var(--glass-shadow), var(--glass-rim);
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+
+  /* Left Sidebar */
+  .side-scroll { padding: 14px 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .sec-kicker {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink-3); padding: 0 6px;
+  }
+  .plugin-card {
+    padding: 10px 11px; border-radius: 13px; cursor: pointer;
+    background: rgba(255,255,255,0.44); border: 1px solid transparent;
+    transition: all 0.2s var(--spring);
+  }
+  .plugin-card:hover { background: rgba(255,255,255,0.75); }
+  .plugin-card.active {
+    background: #FFF; border-color: var(--tone-slate-bd);
+    box-shadow: 0 6px 18px rgba(41, 70, 84, 0.09);
+  }
+  .p-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 650; }
+  .p-sub { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
+  .p-tags { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px;
+  }
+  .pill-slate { background: var(--tone-slate-bg); color: var(--tone-slate-deep); border: 1px solid var(--tone-slate-bd); }
+  .pill-slate-outline { background: transparent; color: var(--tone-slate-deep); border: 1px solid var(--tone-slate-bd); }
+  .pill-terra { background: var(--tone-terra-bg); color: var(--tone-terra-deep); border: 1px solid var(--tone-terra-bd); }
+  .pill-ink { background: rgba(20,21,21,0.06); color: var(--ink-2); }
+
+  .asset-tree { display: flex; flex-direction: column; gap: 4px; }
+  .tree-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 9px; border-radius: 9px; font-size: 12px; color: var(--ink-2);
+    cursor: pointer; transition: background 0.14s;
+  }
+  .tree-item:hover { background: var(--glass-hover); color: var(--ink); }
+  .tree-item code { font-family: var(--mono); font-size: 11px; }
+
+  .core-lock-card {
+    margin-top: auto; padding: 11px 12px; border-radius: 13px;
+    background: rgba(20, 21, 21, 0.045); border: 1px solid var(--glass-border);
+    font-size: 11.5px; color: var(--ink-2); line-height: 1.55;
+  }
+  .core-lock-card strong { color: var(--ink); }
+
+  /* Center Main Canvas */
+  .center-scroll { padding: 16px 20px 24px; overflow-y: auto; flex: 1; }
+
+  /* Guided Next-Best-Action Capsule (Exact Writing Harness style) */
+  .nba-capsule {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 16px; padding: 9px 14px; border-radius: 13px;
+    background: linear-gradient(90deg, rgba(216,104,67,0.11), rgba(255,255,255,0.92), rgba(100,134,149,0.08));
+    border: 1px solid var(--tone-terra-bd); box-shadow: 0 4px 16px rgba(216,104,67,0.08);
+    font-size: 12.5px; transition: all 0.24s var(--spring);
+  }
+  .nba-capsule.all-clear {
+    background: linear-gradient(90deg, rgba(100,134,149,0.13), rgba(255,255,255,0.95));
+    border-color: var(--tone-slate-bd); box-shadow: 0 4px 16px rgba(100,134,149,0.08);
+  }
+  .nba-step { background: var(--tone-obsidian); color: #FFF; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .nba-capsule.all-clear .nba-step { background: var(--tone-slate); }
+
+  .view { display: none; animation: glassPop 0.22s var(--spring); }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--glass-surface); border: 1px solid rgba(255,255,255,0.85);
+    border-radius: 15px; padding: 16px 18px; margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(15,23,30,0.04);
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .card-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .card-desc { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+
+  /* Outline Bar + Dropzone */
+  .outline-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 9px 12px; border-radius: 11px; margin-bottom: 12px;
+    background: var(--tone-slate-bg); border: 1px solid var(--tone-slate-bd);
+    font-size: 12px; color: var(--tone-slate-deep);
+  }
+  .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .report-chip {
+    padding: 11px 12px; border-radius: 12px; background: rgba(255,255,255,0.86);
+    border: 1px solid var(--glass-border); font-size: 12px;
+  }
+  .report-chip .r-name { font-weight: 650; color: var(--ink); margin-bottom: 4px; display: block; }
+  .report-chip .r-meta { font-size: 11px; color: var(--ink-3); }
+
+  /* Stage Switcher */
+  .stage-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .stage-btn {
+    border: 1px solid var(--glass-border-strong); background: rgba(255,255,255,0.7);
+    padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    color: var(--ink-2); cursor: pointer; transition: all 0.18s;
+  }
+  .stage-btn.active { background: var(--tone-obsidian); color: #FFF; border-color: var(--tone-obsidian); }
+  .stage-pane { display: none; }
+  .stage-pane.active { display: block; }
+
+  /* Tables */
+  table.clean-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.clean-tbl th {
+    text-align: left; font-size: 11px; font-weight: 700; color: var(--ink-3);
+    padding: 8px 10px; border-bottom: 1px solid var(--glass-border);
+  }
+  table.clean-tbl td {
+    padding: 9px 10px; border-bottom: 1px solid rgba(20,21,21,0.05); vertical-align: middle;
+  }
+  .val-stripped { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-decoration: line-through; margin-right: 6px; }
+
+  /* Sub-tabs in View 2 */
+  .sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .sub-tab {
+    border: 1px solid var(--glass-border-strong); background: rgba(255,255,255,0.68);
+    padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    color: var(--ink-2); cursor: pointer; transition: all 0.18s;
+  }
+  .sub-tab.active { background: var(--tone-obsidian); color: #FFF; border-color: var(--tone-obsidian); }
+  .sub-pane { display: none; }
+  .sub-pane.active { display: block; }
+
+  /* Logic & Formula Cards */
+  .logic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .logic-card {
+    padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.88);
+    border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 6px;
+  }
+  .logic-card code { font-family: var(--mono); font-size: 11.5px; color: var(--tone-slate-deep); }
+
+  /* Snippets Compare */
+  .ch-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .ch-pill {
+    border: 1px solid var(--glass-border-strong); background: rgba(255,255,255,0.72);
+    padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; cursor: pointer; color: var(--ink-2);
+  }
+  .ch-pill.active { background: var(--tone-obsidian); color: #FFF; border-color: var(--tone-obsidian); }
+  .ch-pill.leak { border-color: var(--tone-terra); color: var(--tone-terra-deep); }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .paper-box {
+    padding: 14px 16px; border-radius: 13px; background: rgba(255,255,255,0.92);
+    border: 1px solid var(--glass-border); font-family: var(--font-serif); font-size: 13.5px; line-height: 1.85;
+  }
+  .paper-head { font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .slot-chip {
+    display: inline-block; padding: 0 7px; border-radius: 6px; cursor: pointer;
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 650;
+    background: var(--tone-slate-bg); color: var(--tone-slate-deep); border: 1px solid var(--tone-slate-bd);
+    transition: all 0.15s;
+  }
+  .slot-chip:hover { background: rgba(100,134,149,0.24); }
+  .leak-chip {
+    display: inline-block; padding: 0 6px; border-radius: 6px;
+    background: var(--tone-terra-bg); color: var(--tone-terra-deep); font-weight: 700;
+    border-bottom: 2px wavy var(--tone-terra);
+  }
+
+  /* Right Drawer */
+  .right-head {
+    padding: 14px 16px 10px; border-bottom: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .right-title { font-size: 13.5px; font-weight: 700; }
+  .right-scroll { padding: 14px 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+  .step-item {
+    display: grid; grid-template-columns: 22px 1fr auto; gap: 9px; align-items: start;
+    padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,0.72);
+    border: 1px solid var(--glass-border); font-size: 12px;
+  }
+  .step-item.running { border-color: var(--tone-terra-bd); background: var(--tone-terra-bg); }
+  .step-dot {
+    width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 11px; font-weight: 700; background: var(--tone-slate-bg); color: var(--tone-slate-deep);
+  }
+  .step-item.running .step-dot { background: var(--tone-terra); color: #FFF; }
+
+  .assert-card {
+    padding: 11px 12px; border-radius: 12px; background: rgba(255,255,255,0.86);
+    border: 1px solid var(--glass-border); border-left: 3.5px solid var(--tone-slate);
+    font-size: 12px; transition: all 0.2s var(--spring);
+  }
+  .assert-card.fail { border-left-color: var(--tone-terra); background: var(--tone-terra-bg); }
+
+  .input-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini-field {
+    background: rgba(255,255,255,0.85); border: 1px solid var(--glass-border);
+    padding: 7px 9px; border-radius: 10px;
+  }
+  .mini-field label { display: block; font-size: 10.5px; color: var(--ink-3); font-weight: 600; }
+  .mini-field input {
+    width: 100%; border: none; background: transparent; outline: none;
+    font-family: var(--font-mono); font-size: 13.5px; font-weight: 700; color: var(--ink);
+  }
+
+  .eval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .eval-row {
+    padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,0.85);
+    border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
+    z-index: 99; padding: 9px 16px; border-radius: 99px;
+    background: rgba(20, 21, 21, 0.90); color: #FFF; font-size: 12.5px; font-weight: 550;
+    backdrop-filter: blur(20px); box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    opacity: 0; pointer-events: none; transition: all 0.24s var(--spring);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- FLOATING LIQUID GLASS TOP BAR -->
+  <header class="global-bar">
+    <div class="bar-left">
+      <div class="brand" onclick="showToast('点击可与「推演写作工作台」一键互跳（前店后厂同源）')">
+        <div class="brand-icon">知</div>
+        <span>知识工坊</span>
+      </div>
+      <span class="sep">/</span>
+      <span class="proj-name" id="topPluginName">高校科研用房可研（v2.4）</span>
+    </div>
+
+    <nav class="view-tabs" id="mainTabs">
+      <button class="vtab active" data-view="extract">① 形值提炼与关联</button>
+      <button class="vtab" data-view="assets">② 形包与资产精修 <span class="dot-terra" id="leakNavDot"></span></button>
+      <button class="vtab" data-view="publish">③ 样板试跑与发布</button>
+    </nav>
+
+    <div class="bar-right">
+      <div class="vitals" id="dynamicIsland" onclick="switchView('publish')">
+        <span><span class="dot-slate"></span> E2E 14/14</span>
+        <span class="v-sep"></span>
+        <span id="islandPending"><span class="dot-terra"></span> 2 处脱敏待修</span>
+      </div>
+      <button class="btn btn-obsidian" onclick="switchView('publish')">发布插件</button>
+    </div>
+  </header>
+
+  <!-- THREE-COLUMN FLOATING WORKSPACE -->
+  <div class="workspace">
+
+    <!-- LEFT SIDEBAR (256px) -->
+    <aside class="glass-col">
+      <div class="side-scroll">
+        <div class="sec-kicker">垂类瘦插件库（plugins/）</div>
+
+        <div class="plugin-card active" onclick="selectPlugin(this, '高校科研用房可研（v2.4）')">
+          <div class="p-row"><span>高校科研用房</span><span class="pill pill-slate">v2.4</span></div>
+          <div class="p-sub">feasibility-edu-research</div>
+          <div class="p-tags">
+            <span class="pill pill-ink">5 AST算式</span>
+            <span class="pill pill-ink">PageIndex树</span>
+          </div>
+        </div>
+
+        <div class="plugin-card" onclick="selectPlugin(this, '中小学完全中学可研（v1.0）')">
+          <div class="p-row"><span>中小学完全中学</span><span class="pill pill-slate-outline">MVP</span></div>
+          <div class="p-sub">feasibility-k12-school</div>
+          <div class="p-tags">
+            <span class="pill pill-ink">亮马J基准</span>
+            <span class="pill pill-ink">144节点</span>
+          </div>
+        </div>
+
+        <button class="btn btn-glass" style="width:100%;justify-content:center;" onclick="showToast('新建垂类：拖入 3 份历史过会报告即可自动挂载预置 304 大纲炼制'); switchView('extract')">＋ 新建垂类插件</button>
+
+        <div class="sec-kicker" style="margin-top:4px;">当前插件 5 大核心活资产</div>
+        <div class="asset-tree">
+          <div class="tree-item" onclick="jumpAsset('sub-shape')"><span><code>shape-extraction.yaml</code></span><span class="dot-slate"></span></div>
+          <div class="tree-item" onclick="jumpAsset('sub-logic')"><span><code>pack.yaml</code>（4类逻辑）</span><span class="dot-slate"></span></div>
+          <div class="tree-item" onclick="jumpAsset('sub-snippets')"><span><code>gold_snippets/ch01-10</code></span><span class="dot-terra" id="treeLeakDot"></span></div>
+          <div class="tree-item" onclick="jumpAsset('sub-reject')"><span><code>rejections.yaml</code></span><span class="dot-slate"></span></div>
+          <div class="tree-item" onclick="jumpAsset('sub-tree')"><span><code>ref_tree.json</code> (PageIndex)</span><span class="dot-slate"></span></div>
+        </div>
+
+        <div class="core-lock-card">
+          <strong>公共胖底座（core/）</strong><br/>
+          • 仅处理 3 份历史报告 + 预置 304 JSON<br/>
+          • 不越界处理国标/政策 PDF<br/>
+          • <strong>19 个底层 MCP Skill</strong>：<span style="color:var(--tone-slate-deep);font-weight:700;">100% 字节级锁定</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER MAIN CANVAS -->
+    <main class="glass-col">
+      <div class="center-scroll">
+
+        <!-- Guided Next-Best-Action Capsule -->
+        <div class="nba-capsule" id="nbaBar">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <span class="nba-step" id="nbaStep">下一步</span>
+            <span id="nbaText"><strong>ch05 脱敏切片</strong> 检测到 2 处旧项目残留实体（阻断发布），建议立即修复。</span>
+          </div>
+          <button class="btn btn-terra btn-sm" id="nbaBtn" onclick="jumpAsset('sub-snippets')">前往修复 →</button>
+        </div>
+
+        <!-- ==================== VIEW 1: 3-STAGE PAGEINDEX EXTRACTION ==================== -->
+        <section class="view active" id="view-extract">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">① 历史过会报告投料 · 预置 304 法定大纲</div>
+                <div class="card-desc">严格边界：仅处理 3 份历史过会标杆报告 + 预置 304 大纲 JSON，零重复上传大纲、不越界处理国标 PDF</div>
+              </div>
+              <button class="btn btn-obsidian" id="runPipeBtn" onclick="run3StagePipeline()">⚡ 启动三段式提炼</button>
+            </div>
+
+            <div class="outline-bar">
+              <div><strong>🔵 基准大纲已内置：</strong><code>core/outlines/gov-304-2023.json</code>（发改投资规〔2023〕304号 · 10章41子节）</div>
+              <button class="btn btn-glass btn-sm" onclick="showToast('已预置全国通用 304 大纲 JSON；如需地方特化大纲可在此替换')">切换自定义大纲 JSON</button>
+            </div>
+
+            <div class="report-grid">
+              <div class="report-chip">
+                <span class="r-name">📄 985高校前沿交叉科研楼(过会版).docx</span>
+                <span class="r-meta">218页 · 已建 PageIndex 树 · 128节点</span>
+              </div>
+              <div class="report-chip">
+                <span class="r-name">📄 国家重点实验室改造可研.docx</span>
+                <span class="r-meta">194页 · 已建 PageIndex 树 · 116节点</span>
+              </div>
+              <div class="report-chip">
+                <span class="r-name">📄 先进材料研究中心(会上标注版).docx</span>
+                <span class="r-meta">221页 · 17条评审批注已抽取</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">三段式编译结果（建树 → 6 类交集 → 跨章关联）</div>
+                <div class="card-desc">70% 确定性 Python + 30% 精准模型：只在 304 同语义节点内求交集，彻底消灭编号错位与个案污染</div>
+              </div>
+            </div>
+
+            <div class="stage-bar">
+              <button class="stage-btn" onclick="switchStage(this, 'st-1')">Stage 1 · 单篇 PageIndex 建树</button>
+              <button class="stage-btn active" onclick="switchStage(this, 'st-2')">Stage 2 · 同子章节 6 类交集</button>
+              <button class="stage-btn" onclick="switchStage(this, 'st-3')">Stage 3 · 跨子章节关联网</button>
+            </div>
+
+            <!-- Stage 1 -->
+            <div class="stage-pane" id="st-1">
+              <table class="clean-tbl">
+                <thead><tr><th>304 标准语义节点</th><th>报告 A 原编号</th><th>报告 B 原编号</th><th>报告 C 原编号</th><th>对齐状态</th></tr></thead>
+                <tbody>
+                  <tr><td><code>ch03.scale</code> 建设规模</td><td>3.2 规模论证</td><td>3.1 建设规模</td><td>3.2 需求与规模</td><td><span class="pill pill-slate">已同构锚定</span></td></tr>
+                  <tr><td><code>ch05.hvac</code> 暖通供热方案</td><td>5.2.5 暖通空调</td><td>5.2.7 供热比选</td><td>5.3.2 暖通工程</td><td><span class="pill pill-slate">已消除编号错位</span></td></tr>
+                  <tr><td><code>ch07.invest</code> 投资估算</td><td>7.1 投资估算</td><td>7.1 总投资测算</td><td>7.2 估算汇总</td><td><span class="pill pill-slate">已同构锚定</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Stage 2 -->
+            <div class="stage-pane active" id="st-2">
+              <table class="clean-tbl">
+                <thead><tr><th>提炼出的共性「形」槽位</th><th>交集频次</th><th>已物理剥离的个案「值」（绝不入库）</th><th>策略</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><strong>总建筑面积</strong> <code>total_area (m²)</code></td>
+                    <td><span class="pill pill-slate">3/3 强交集</span></td>
+                    <td><span class="val-stripped">27,428</span><span class="val-stripped">42,800</span><span class="val-stripped">31,600</span></td>
+                    <td>自动锁定必填</td>
+                  </tr>
+                  <tr>
+                    <td><strong>估算总投资</strong> <code>total_inv (万元)</code></td>
+                    <td><span class="pill pill-slate">3/3 强交集</span></td>
+                    <td><span class="val-stripped">23,515.56</span><span class="val-stripped">23,209.03</span><span class="val-stripped">28,900</span></td>
+                    <td>自动锁定必填</td>
+                  </tr>
+                  <tr>
+                    <td><strong>人均科研面积</strong> <code>area_per_res (m²/人)</code></td>
+                    <td><span class="pill pill-slate-outline">2/3 准交集</span></td>
+                    <td><span class="val-stripped">34.28</span><span class="val-stripped">38.60</span></td>
+                    <td>推荐纳入</td>
+                  </tr>
+                  <tr>
+                    <td><strong>古树名木保护专项</strong> <code>ancient_tree_count</code></td>
+                    <td><span class="pill pill-terra">1/3 个案差集</span></td>
+                    <td><span class="val-stripped">3株</span></td>
+                    <td><button class="btn btn-glass btn-sm" onclick="showToast('已捞回为条件可选模块（默认剥离，不污染通用形包）')">默认剥离 · 捞回</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Stage 3 -->
+            <div class="stage-pane" id="st-3">
+              <div class="logic-grid">
+                <div class="logic-card">
+                  <div style="display:flex;justify-content:space-between;"><strong>跨章数值推导链（DAG）</strong><span class="pill pill-slate">3/3 验真</span></div>
+                  <code>ch03.researchers → ch03.total_area → ch05.hvac_load → ch07.total_inv → ch01/ch10</code>
+                  <span style="font-size:11.5px;color:var(--ink-2);">已写入 <code>pack.yaml</code>，支撑写作台改一处全局联动重算。</span>
+                </div>
+                <div class="logic-card">
+                  <div style="display:flex;justify-content:space-between;"><strong>跨章方案-政策-资金呼应边</strong><span class="pill pill-slate">cross_links</span></div>
+                  <code>ch05.5.2.7 新能源耦合(京发改1309号) ↔ ch07.7.2 30%补助 ↔ ch08 碳减排</code>
+                  <span style="font-size:11.5px;color:var(--ink-2);">已写入 <code>ref_tree.json</code>，供 DSH PageIndex MCP 跨章提醒。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: 5 CORE ASSETS INSPECTOR ==================== -->
+        <section class="view" id="view-assets">
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-sub="sub-shape" onclick="switchSub(this,'sub-shape')">2.1 抽取形包</button>
+            <button class="sub-tab" data-sub="sub-logic" onclick="switchSub(this,'sub-logic')">2.2 四类逻辑与验真</button>
+            <button class="sub-tab" data-sub="sub-snippets" onclick="switchSub(this,'sub-snippets')">2.3 脱敏切片 <span class="dot-terra" id="subLeakDot"></span></button>
+            <button class="sub-tab" data-sub="sub-reject" onclick="switchSub(this,'sub-reject')">2.4 退审雷区</button>
+            <button class="sub-tab" data-sub="sub-tree" onclick="switchSub(this,'sub-tree')">2.5 PageIndex 参考树</button>
+          </div>
+
+          <!-- 2.1 Shape Extraction -->
+          <div class="sub-pane active" id="sub-shape">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">shape-extraction.yaml · 同义词与伪同义词防线</div>
+                  <div class="card-desc">遵循 8 要素事实契约 + Quote-Before-Value 原文校验 + anti_aliases 伪同义词互斥黑名单</div>
+                </div>
+                <span class="pill pill-slate">15 核心槽位 · 零悬空</span>
+              </div>
+              <table class="clean-tbl">
+                <thead><tr><th>标准槽位</th><th>同义词（最长词优先）</th><th>伪同义词互斥（anti_aliases）</th><th>必填</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><code>site_area</code><br/><span style="font-size:11px;color:var(--ink-3)">建设用地面积 (m²)</span></td>
+                    <td>规划建设用地、净用地面积</td>
+                    <td><span class="pill pill-terra">互斥：代征道路 / 代征绿地</span></td>
+                    <td><input type="checkbox" checked /></td>
+                  </tr>
+                  <tr>
+                    <td><code>above_area</code><br/><span style="font-size:11px;color:var(--ink-3)">地上计容建面 (m²)</span></td>
+                    <td>地上总建筑面积、地上计容面积</td>
+                    <td><span class="pill pill-terra">互斥：地下 / 不计容</span></td>
+                    <td><input type="checkbox" checked /></td>
+                  </tr>
+                  <tr>
+                    <td><code>eng_cost</code><br/><span style="font-size:11px;color:var(--ink-3)">工程费用 (万元)</span></td>
+                    <td>工程费用合计</td>
+                    <td><span class="pill pill-terra">互斥：仅建安费(缺设备费)</span></td>
+                    <td><input type="checkbox" checked /></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 2.2 4-Type Logic + Reverse Norm Binding -->
+          <div class="sub-pane" id="sub-logic">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">pack.yaml · 四类逻辑自验真 & 逆向条款绑定</div>
+                  <div class="card-desc">所有公式/函数经 3 份历史报告真值反代验真（误差 ≤ 1.5%）；悬空引用通过只读标准 MCP 逆向补全精确条号</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-terra btn-sm" onclick="simulateBreach()">🧪 模拟超标 68.57m²</button>
+                  <button class="btn btn-glass btn-sm" onclick="resetSandbox()">↺ 恢复正常</button>
+                </div>
+              </div>
+
+              <div class="logic-grid">
+                <div class="logic-card">
+                  <div style="display:flex;justify-content:space-between;"><strong>① 确定性公式 (formulas)</strong><span class="pill pill-slate">3/3 反代通过</span></div>
+                  <code>total_area = above_area + under_area</code>
+                  <code>total_inv = eng_cost + other_cost + reserve_cost</code>
+                  <code>far = above_area / site_area</code>
+                </div>
+                <div class="logic-card">
+                  <div style="display:flex;justify-content:space-between;"><strong>② 声明式分段函数 (functions)</strong><span class="pill pill-slate">JSON查表</span></div>
+                  <code>subsidy_rate = 0.30 if renew_ratio >= 0.60 else 0.0</code>
+                  <span style="font-size:11.5px;color:var(--ink-2);">逆向绑定：<span class="pill pill-slate">🔵 京发改〔2023〕1309号::3.2</span></span>
+                </div>
+                <div class="logic-card">
+                  <div style="display:flex;justify-content:space-between;"><strong>③ 量化硬约束 (assertions)</strong><span class="pill pill-slate">可改阈值</span></div>
+                  <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                    <code>area_per_res <=</code>
+                    <input type="number" id="jbCapInput" value="45.0" step="0.5" style="width:62px;padding:2px 6px;border-radius:6px;border:1px solid var(--glass-border-strong);font-family:var(--font-mono);font-weight:700;" oninput="recalcDAG()" />
+                    <span>m²/人</span>
+                  </div>
+                  <span style="font-size:11.5px;color:var(--ink-2);">逆向绑定：<span class="pill pill-slate">🔵 建标191-2018::表12</span></span>
+                </div>
+                <div class="logic-card">
+                  <div style="display:flex;justify-content:space-between;"><strong>④ 悬空取数逆向绑定（待确认）</strong><span class="pill pill-terra">🟠 需5秒确认</span></div>
+                  <code>给水定额 = 40 L/(人·d) · 污水系数 = 0.85</code>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+                    <span style="font-size:11px;color:var(--ink-2);">MCP 候选：<code>GB50015-2019::3.2.2</code> (30~50)</span>
+                    <button class="btn btn-slate btn-sm" onclick="this.textContent='✓ 已绑定';this.disabled=true;showToast('已确认逆向绑定 GB50015-2019::3.2.2 写入 pack.yaml')">确认绑定</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.3 Gold Snippets Dual-Way Trim -->
+          <div class="sub-pane" id="sub-snippets">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">10 章 [SLOT] 脱敏标杆切片 · 双向防串台修剪</div>
+                  <div class="card-desc">既治「漏脱敏」（一键修复旧项目名/数字），也治「误脱敏」（点击蓝色 [SLOT] 胶囊一键还原法定常数）</div>
+                </div>
+                <button class="btn btn-terra btn-sm" id="fixLeakBtn" onclick="fixSnippetLeak()">✨ 一键修复 2 处泄露</button>
+              </div>
+              <div class="ch-pills">
+                <button class="ch-pill" onclick="selectSnippet('ch01',this)">ch01 概述</button>
+                <button class="ch-pill active leak" id="ch05Btn" onclick="selectSnippet('ch05',this)">ch05 建设方案 ⚠</button>
+                <button class="ch-pill" onclick="selectSnippet('ch07',this)">ch07 投融资</button>
+              </div>
+              <div class="compare-grid">
+                <div class="paper-box">
+                  <div class="paper-head"><span>历史过会原稿（只读对照 · 严禁入库）</span><span class="pill pill-ink">原稿</span></div>
+                  <div id="snipOrig"></div>
+                </div>
+                <div class="paper-box">
+                  <div class="paper-head"><span>脱敏标杆切片（点蓝色胶囊可还原法定常数）</span><span class="pill pill-terra" id="snipStatusPill">2 处泄露阻断</span></div>
+                  <div id="snipClean"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.4 Rejections -->
+          <div class="sub-pane" id="sub-reject">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">rejections.yaml · 历史评审批注沉淀的退审雷区</div>
+                  <div class="card-desc">由 extract_docx_comments.py 从标注版 Word 自动抽取 17 条真实批注聚类沉淀</div>
+                </div>
+                <button class="btn btn-glass btn-sm" onclick="addRej()">＋ 新增雷区</button>
+              </div>
+              <div class="logic-grid" id="rejList">
+                <div class="logic-card">
+                  <div style="display:flex;justify-content:space-between;"><strong>R-01 · 科研面积超建标上限</strong><span class="pill pill-ink">ch03.3.2</span></div>
+                  <div style="font-size:12px;color:var(--tone-terra-deep);">质疑：人均超 45m²/人，是否超规模？</div>
+                  <div style="font-size:12px;color:var(--ink-2);">封堵：剥离大型共享仪器平台与洁净室特殊增量后对标。</div>
+                </div>
+                <div class="logic-card">
+                  <div style="display:flex;justify-content:space-between;"><strong>R-02 · 供热方案缺 LCCA 算账</strong><span class="pill pill-ink">ch05.5.2.7</span></div>
+                  <div style="font-size:12px;color:var(--tone-terra-deep);">质疑：地源热泵贵 480 万，财政凭什么买单？</div>
+                  <div style="font-size:12px;color:var(--ink-2);">封堵：附 20 年全生命周期成本与 30% 市政府补助回收期。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.5 PageIndex Ref Tree -->
+          <div class="sub-pane" id="sub-tree">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">ref_tree.json · PageIndex 脱敏目录摘要树</div>
+                  <div class="card-desc">选定本垂类模板时自动挂载，未来由 WorkDSH PageIndex 插件通过 2-Tool MCP 对外提供只读检索</div>
+                </div>
+                <span class="pill pill-slate">10 章 · 零老项目数值</span>
+              </div>
+              <table class="clean-tbl">
+                <thead><tr><th>节点 ID</th><th>覆盖要点（coverage_topics）</th><th>高频引用政策（cited_policies）</th><th>跨章呼应</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><code>ch03</code></td>
+                    <td>科研人员规模核定、人均面积合规对标、地上地下配比</td>
+                    <td><span class="pill pill-ink">建标191-2018</span></td>
+                    <td><code>→ ch05, ch07</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>ch05.5.2.7</code></td>
+                    <td>地源+空气源耦合比选、新能源装机占比测算、机房布置</td>
+                    <td><span class="pill pill-ink">京发改〔2023〕1309号</span> <span class="pill pill-ink">GB55015-2021</span></td>
+                    <td><code>↔ ch07.7.2, ch08</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>ch07.7.1</code></td>
+                    <td>单方造价同类对标、地下/洁净室增量剥离、资金拼盘</td>
+                    <td><span class="pill pill-ink">发改投资规〔2023〕304号</span></td>
+                    <td><code>↔ ch01, ch10</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: EVAL & IMMUTABLE PUBLISH ==================== -->
+        <section class="view" id="view-publish">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">③ 下游样板试跑 + 14 项出厂硬门禁（eval_plugin_e2e.py）</div>
+                <div class="card-desc">必须 14/14 全绿（100分）且 0 实体泄露才解锁发布；发布实行「不可变版本锁定」，绝不中断存量在途项目</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-glass" onclick="runE2E()">▶ 运行 14 项 E2E</button>
+                <button class="btn btn-obsidian" id="pubBtn" onclick="publishNewVer()">🚀 发布不可变版本 v2.5</button>
+              </div>
+            </div>
+            <div class="eval-grid" id="evalGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">不可变版本发布历史（支持秒级回滚）</div>
+            <div id="verHistory" style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;">
+              <div style="display:flex;justify-content:space-between;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,0.85);border:1px solid var(--glass-border);">
+                <span><strong>v2.4</strong> · 当前线上 · 补齐 3 脚本 + PageIndex 参考树 · E2E 14/14</span>
+                <span class="pill pill-slate">12 个在途项目锁定中</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,0.65);border:1px solid var(--glass-border);">
+                <span><strong>v2.3</strong> · 2026-12-17 · 剥离写作职能，19 MCP Skill 零改动</span>
+                <button class="btn btn-glass btn-sm" onclick="showToast('已模拟回滚新建项目默认版本至 v2.3')">↺ 回滚</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- RIGHT VALIDATION / INSPECTOR DRAWER (340px) -->
+    <aside class="glass-col">
+      <div class="right-head">
+        <span class="right-title" id="rightTitle">实时校验与审计抽屉</span>
+        <span class="pill pill-slate" id="rightBadge">70%代码 + 30%模型</span>
+      </div>
+      <div class="right-scroll" id="rightBody"></div>
+    </aside>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let leakFixed = false;
+  let constRestored = false;
+  let currentView = 'extract';
+  let currentSub = 'sub-shape';
+  let pubMinor = 5;
+
+  // Sandbox state
+  const sbState = { site: 25000, above: 20000, under: 7428, res: 800, eng: 18200, other: 5315.56 };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function pulseIsland() {
+    const el = document.getElementById('dynamicIsland');
+    el.classList.remove('island-pulse');
+    void el.offsetWidth;
+    el.classList.add('island-pulse');
+  }
+
+  function switchView(v) {
+    currentView = v;
+    document.querySelectorAll('.vtab').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+    document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+    renderRightDrawer();
+  }
+  document.querySelectorAll('.vtab').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+  function selectPlugin(el, name) {
+    document.querySelectorAll('.plugin-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('topPluginName').textContent = name;
+    showToast('已切换垂类插件：' + name);
+  }
+
+  function switchStage(btn, id) {
+    document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.stage-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(id).classList.add('active');
+  }
+
+  function switchSub(btn, id) {
+    currentSub = id;
+    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.sub-pane').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById(id).classList.add('active');
+    renderRightDrawer();
+  }
+
+  function jumpAsset(subId) {
+    switchView('assets');
+    const btn = document.querySelector(`.sub-tab[data-sub="${subId}"]`);
+    switchSub(btn, subId);
+  }
+
+  function updateNBA() {
+    const bar = document.getElementById('nbaBar');
+    const step = document.getElementById('nbaStep');
+    const txt = document.getElementById('nbaText');
+    const btn = document.getElementById('nbaBtn');
+    const isl = document.getElementById('islandPending');
+    if (leakFixed) {
+      bar.classList.add('all-clear');
+      step.textContent = '已就绪';
+      txt.innerHTML = '<strong>全部出厂检查通过（E2E 14/14 · 0 实体泄露）</strong>，可前往发布不可变版本。';
+      btn.className = 'btn btn-slate btn-sm';
+      btn.textContent = '去发布 →';
+      btn.onclick = () => switchView('publish');
+      isl.innerHTML = '<span class="dot-slate"></span> 0 阻断';
+      document.getElementById('leakNavDot').className = 'dot-slate';
+      document.getElementById('treeLeakDot').className = 'dot-slate';
+      document.getElementById('subLeakDot').className = 'dot-slate';
+    }
+  }
+
+  // Right Drawer Dynamic Renderer
+  function renderRightDrawer() {
+    const title = document.getElementById('rightTitle');
+    const badge = document.getElementById('rightBadge');
+    const body = document.getElementById('rightBody');
+
+    if (currentView === 'extract') {
+      title.textContent = '三段式回执 & 质量审计';
+      badge.textContent = '70%代码 + 30%模型';
+      body.innerHTML = `
+        <div class="step-item" id="rs0"><div class="step-dot">✓</div><div><strong>Stage 1 · PageIndex 建树</strong><div style="color:var(--ink-3);font-size:11px;">🔧 cross_doc_aligner.py · 3棵树锚定304</div></div><span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);">0.6s</span></div>
+        <div class="step-item" id="rs1"><div class="step-dot">✓</div><div><strong>Stage 2 · 同子节 6 类交集</strong><div style="color:var(--ink-3);font-size:11px;">🔧+🧠 15槽位 · 9必填 · 剥离个案值</div></div><span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);">1.1s</span></div>
+        <div class="step-item" id="rs2"><div class="step-dot">✓</div><div><strong>Stage 3 · 跨章 DAG 与呼应</strong><div style="color:var(--ink-3);font-size:11px;">🔧 table_formula_miner + 批注17条</div></div><span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);">0.8s</span></div>
+        <div style="margin-top:6px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.82);border:1px solid var(--glass-border);font-size:12px;line-height:1.7;">
+          <div style="font-weight:700;margin-bottom:4px;">只读知识质量审计卡</div>
+          • 证据覆盖率：<strong>98.4%</strong>（达标）<br/>
+          • 悬空引用数：<strong>0</strong><br/>
+          • 3 份报告反代验真：<strong>100% 通过</strong><br/>
+          • 实体消歧待审：<span class="pill pill-terra" style="cursor:pointer" onclick="this.className='pill pill-slate';this.textContent='✓ 已合并';showToast('已确认合并同义实体：校园净占地 → site_area')">1 项待确认</span>
+        </div>`;
+    } else if (currentView === 'assets' && currentSub === 'sub-logic') {
+      title.textContent = 'AST 实时试算与断言灯';
+      badge.textContent = 'dag_engine';
+      const cap = parseFloat(document.getElementById('jbCapInput')?.value || 45.0);
+      const totalArea = sbState.above + sbState.under;
+      const far = sbState.above / sbState.site;
+      const apr = totalArea / sbState.res;
+      const inv = sbState.eng + sbState.other;
+      const jbOk = apr <= cap;
+      const farOk = far <= 1.5;
+      body.innerHTML = `
+        <div class="input-mini-grid">
+          <div class="mini-field"><label>用地 site_area</label><input type="number" value="${sbState.site}" oninput="sbState.site=+this.value||1;recalcDAG()" /></div>
+          <div class="mini-field"><label>地上 above_area</label><input type="number" value="${sbState.above}" oninput="sbState.above=+this.value||0;recalcDAG()" /></div>
+          <div class="mini-field"><label>地下 under_area</label><input type="number" value="${sbState.under}" oninput="sbState.under=+this.value||0;recalcDAG()" /></div>
+          <div class="mini-field"><label>科研人数 res</label><input type="number" value="${sbState.res}" oninput="sbState.res=+this.value||1;recalcDAG()" /></div>
+        </div>
+        <div style="padding:10px 12px;border-radius:11px;background:rgba(255,255,255,0.86);border:1px solid var(--glass-border);font-family:var(--font-mono);font-size:11.5px;line-height:1.8;">
+          total_area = <strong>${totalArea.toFixed(1)} m²</strong><br/>
+          far = <strong>${far.toFixed(2)}</strong> ｜ total_inv = <strong>${inv.toFixed(2)}万</strong><br/>
+          area_per_res = <strong>${apr.toFixed(2)} m²/人</strong>
+        </div>
+        <div class="assert-card ${jbOk?'':'fail'}">
+          <div style="display:flex;justify-content:space-between;font-weight:700;"><span>建标191-2018 · 人均上限</span><span class="pill ${jbOk?'pill-slate':'pill-terra'}">${jbOk?'PASS':'翻红告警'}</span></div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-2);margin-top:3px;">${apr.toFixed(2)} ${jbOk?'<=':'>'} ${cap.toFixed(1)} m²/人</div>
+        </div>
+        <div class="assert-card ${farOk?'':'fail'}">
+          <div style="display:flex;justify-content:space-between;font-weight:700;"><span>控规红线 · 容积率</span><span class="pill ${farOk?'pill-slate':'pill-terra'}">${farOk?'PASS':'翻红告警'}</span></div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-2);margin-top:3px;">${far.toFixed(2)} ${farOk?'<=':'>'} 1.50</div>
+        </div>`;
+    } else if (currentView === 'assets' && currentSub === 'sub-tree') {
+      title.textContent = 'DSH PageIndex MCP 试查';
+      badge.textContent = '2-Tool MCP';
+      body.innerHTML = `
+        <div style="font-size:12px;color:var(--ink-2);">模拟写作专家团通过 WorkDSH PageIndex 插件查询脱敏目录树（零老项目数字）：</div>
+        <div style="display:flex;gap:6px;">
+          <input id="mcpQuery" value="新能源供热补贴与跨章呼应" style="flex:1;padding:7px 10px;border-radius:10px;border:1px solid var(--glass-border-strong);background:rgba(255,255,255,0.9);font-size:12px;outline:none;" />
+          <button class="btn btn-obsidian btn-sm" onclick="runMcpSim()">试查</button>
+        </div>
+        <div id="mcpOut" style="padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.88);border:1px solid var(--glass-border);font-family:var(--font-mono);font-size:11px;line-height:1.65;color:var(--ink-2);">
+          <strong>Tool:</strong> pageindex_search_tree()<br/>
+          <strong>Hit:</strong> ch05.5.2.7 (0ms)<br/>
+          <strong>Topics:</strong> 耦合比选、新能源占比<br/>
+          <strong>Policies:</strong> 京发改〔2023〕1309号<br/>
+          <strong>Cross-Links:</strong> ↔ ch07.7.2 (30%补助), ch08
+        </div>`;
+    } else if (currentView === 'publish') {
+      title.textContent = '不可变版本影响评估';
+      badge.textContent = '零中断发布';
+      body.innerHTML = `
+        <div class="assert-card">
+          <div style="font-weight:700;margin-bottom:4px;">Breaking Change 检查：通过</div>
+          <div style="color:var(--ink-2);">未删除或改名任何既有必填槽位，向下 100% 兼容。</div>
+        </div>
+        <div class="assert-card">
+          <div style="font-weight:700;margin-bottom:4px;">存量在途项目保护（12 个）</div>
+          <div style="color:var(--ink-2);">12 个在途项目默认<strong>锁定 v2.4 不中断</strong>，仅在写作台顶栏温和提示可手动升级；新建项目自动启用新版本。</div>
+        </div>
+        <div class="assert-card ${leakFixed?'':'fail'}">
+          <div style="font-weight:700;margin-bottom:4px;">脱敏零泄露门禁</div>
+          <div style="color:var(--ink-2);">${leakFixed ? '✓ 10 章切片 0 旧项目残留，允许发布。' : '⚠ ch05 存在 2 处实体泄露，已阻断发布，请先修复。'}</div>
+        </div>`;
+    } else {
+      title.textContent = '资产校验与防呆说明';
+      badge.textContent = '双铁律护航';
+      body.innerHTML = `
+        <div class="assert-card">
+          <div style="font-weight:700;margin-bottom:4px;">Quote-Before-Value 原文硬校验</div>
+          <div style="color:var(--ink-2);">抽取时先出原文摘录再出值，后端确定性校验摘录存在，干掉 95% 幻觉。</div>
+        </div>
+        <div class="assert-card">
+          <div style="font-weight:700;margin-bottom:4px;">表内守恒定律 2 轮局部重抽</div>
+          <div style="color:var(--ink-2);">分项之和 ≠ 总计时自动回原表补抽漏行，超过 2 轮止损转人工确认。</div>
+        </div>`;
+    }
+  }
+
+  function run3StagePipeline() {
+    const btn = document.getElementById('runPipeBtn');
+    btn.disabled = true;
+    const ids = ['rs0', 'rs1', 'rs2'];
+    ids.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('running'); });
+    let i = 0;
+    function step() {
+      if (i > 0 && document.getElementById(ids[i-1])) document.getElementById(ids[i-1]).classList.remove('running');
+      if (i >= ids.length) {
+        btn.disabled = false;
+        pulseIsland();
+        showToast('⚡ 三段式提炼完成：已生成形包、pack.yaml 与 PageIndex 脱敏参考树');
+        return;
+      }
+      if (document.getElementById(ids[i])) document.getElementById(ids[i]).classList.add('running');
+      i++;
+      setTimeout(step, 520);
+    }
+    step();
+  }
+
+  function recalcDAG() { renderRightDrawer(); }
+  function simulateBreach() {
+    sbState.res = 400;
+    renderRightDrawer();
+    pulseIsland();
+    showToast('🟠 强条断言已精准翻红：人均科研面积 68.57 m² > 上限');
+  }
+  function resetSandbox() {
+    sbState.site = 25000; sbState.above = 20000; sbState.under = 7428; sbState.res = 800;
+    renderRightDrawer();
+  }
+
+  // Snippets
+  const snipData = {
+    ch01: {
+      orig: '本项目位于海淀区学院路38号，拟新建前沿科研楼总建筑面积 27,428 平方米，估算总投资 23,515.56 万元。',
+      clean: '本项目位于 <span class="slot-chip">[SLOT:site_location]</span>，拟新建 <span class="slot-chip">[SLOT:building_type]</span> 总建筑面积 <span class="slot-chip">[SLOT:total_area]</span> 平方米，估算总投资 <span class="slot-chip">[SLOT:total_inv]</span> 万元。'
+    },
+    ch05: {
+      orig: '亮马J学校采用地源+空气源耦合供热，满足京发改〔2023〕1309号新能源占比≥60%要求，按总投资 23,209 万元口径申请30%补助。',
+      leaky: '<span class="leak-chip">亮马J学校</span>采用地源+空气源耦合供热，满足 <span class="slot-chip">[SLOT:policy_code]</span> 新能源占比 ≥ <span class="slot-chip" id="constSlot" onclick="restoreConst()" title="点击还原法定常数">[SLOT:60%]</span> 要求，按总投资 <span class="leak-chip">23,209 万元</span> 口径申请 30% 补助。',
+      safe: '<span class="slot-chip">[SLOT:project_name]</span> 采用地源+空气源耦合供热，满足 <span class="slot-chip">[SLOT:policy_code]</span> 新能源占比 ≥ <span id="constSlotHolder"></span> 要求，按总投资 <span class="slot-chip">[SLOT:total_inv]</span> 口径申请 30% 补助。'
+    },
+    ch07: {
+      orig: '本项目工程费用 18,200 万元，其他费用及预备费 5,315.56 万元，单方造价处于同类高校合理区间。',
+      clean: '本项目工程费用 <span class="slot-chip">[SLOT:eng_cost]</span> 万元，其他费用及预备费 <span class="slot-chip">[SLOT:other_cost]</span> 万元，单方造价处于同类 <span class="slot-chip">[SLOT:building_type]</span> 合理区间。'
+    }
+  };
+
+  function selectSnippet(ch, btn) {
+    document.querySelectorAll('.ch-pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('snipOrig').textContent = snipData[ch].orig;
+    const isLeaky = ch === 'ch05' && !leakFixed;
+    if (ch === 'ch05') {
+      document.getElementById('snipClean').innerHTML = leakFixed ? snipData.ch05.safe : snipData.ch05.leaky;
+      if (leakFixed) {
+        document.getElementById('constSlotHolder').innerHTML = constRestored
+          ? '<strong>60%</strong>'
+          : '<span class="slot-chip" onclick="restoreConst()" title="点击还原法定常数">[SLOT:60%]</span>';
+      } else if (constRestored) {
+        const el = document.getElementById('constSlot');
+        if (el) el.outerHTML = '<strong>60%</strong>';
+      }
+    } else {
+      document.getElementById('snipClean').innerHTML = snipData[ch].clean;
+    }
+    const pill = document.getElementById('snipStatusPill');
+    const fbtn = document.getElementById('fixLeakBtn');
+    if (isLeaky) {
+      pill.className = 'pill pill-terra'; pill.textContent = '2 处泄露阻断'; fbtn.style.display = 'inline-flex';
+    } else {
+      pill.className = 'pill pill-slate'; pill.textContent = '✓ 零旧项目残留'; fbtn.style.display = 'none';
+    }
+  }
+
+  function fixSnippetLeak() {
+    leakFixed = true;
+    document.getElementById('ch05Btn').classList.remove('leak');
+    document.getElementById('ch05Btn').textContent = 'ch05 建设方案 ✓';
+    selectSnippet('ch05', document.getElementById('ch05Btn'));
+    updateNBA();
+    pulseIsland();
+    showToast('✅ 已将 2 处残留实体替换为 [SLOT]，防串台门禁通过');
+  }
+
+  function restoreConst() {
+    constRestored = true;
+    selectSnippet('ch05', document.getElementById('ch05Btn'));
+    showToast('🔵 已还原法定常数「60%」并加入防误脱敏白名单');
+  }
+
+  function addRej() {
+    const d = document.createElement('div');
+    d.className = 'logic-card';
+    d.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>R-03 · 缺地勘报告擅定地基参数</strong><span class="pill pill-ink">ch04 / ch05</span></div>
+      <div style="font-size:12px;color:var(--tone-terra-deep);">质疑：无初勘依据，结构参数从何而来？</div>
+      <div style="font-size:12px;color:var(--ink-2);">封堵：严禁编数，显式标 GAP 并写明下阶段以正式地勘为准。</div>`;
+    document.getElementById('rejList').appendChild(d);
+    showToast('已新增退审雷区 R-03');
+  }
+
+  function runMcpSim() {
+    const q = document.getElementById('mcpQuery').value || '供热';
+    document.getElementById('mcpOut').innerHTML = `
+      <strong>Tool:</strong> pageindex_search_tree(q="${q}")<br/>
+      <strong>Hit:</strong> ch05.5.2.7 (18ms · 脱敏树)<br/>
+      <strong>Topics:</strong> 耦合比选、新能源占比≥60%、机房布置<br/>
+      <strong>Policies:</strong> 京发改〔2023〕1309号, GB55015-2021<br/>
+      <strong>Cross-Links:</strong> ↔ ch07.7.2 (30%补助), ch08`;
+    showToast('✓ DSH PageIndex MCP 试查命中 ch05.5.2.7（0 老项目数字泄露）');
+  }
+
+  // E2E 14 items
+  const eval14 = [
+    ['P1_MANIFEST', '插件目录与元数据契约'], ['P2_ZERO_ENGINE_DUP', '零重复业务引擎代码'],
+    ['P3_SHAPE_TO_PACK', '5 AST 算式无环闭合'], ['P4_NORM_WATCHER', '软约束接口就绪'],
+    ['P5_SLIM_CONTEXT', 'SKILL.md ≤ 4KB 预算'], ['P6_GOLD_SNIPPETS', '10 章切片零泄露'],
+    ['E1_REAL_DAG_CALC', '总投资 23515.56 闭合'], ['E2_ASSERTION_FLIP', '68.57 > 45.0 精准翻红'],
+    ['E3_GATE_CLI', '双宿主脱敏剔除地块号'], ['E4_PLUGIN_RESOLVER', '跨宿主路径解析'],
+    ['E5_CROSS_ALIGNER', '3份报告形值分离对齐'], ['E6_FORMULA_MINER', '表格恒等式自动反推'],
+    ['E7_DOCX_COMMENTS', '17条评审批注精准抽取'], ['E8_REF_TREE_INDEX', 'PageIndex脱敏树验真']
+  ];
+  function renderEval(n = 14) {
+    document.getElementById('evalGrid').innerHTML = eval14.map((e, i) => `
+      <div class="eval-row">
+        <div><code style="font-weight:700">${e[0]}</code><div style="font-size:11px;color:var(--ink-3);">${e[1]}</div></div>
+        <span class="pill ${i < n ? 'pill-slate' : 'pill-terra'}">${i < n ? 'PASS' : 'RUN'}</span>
+      </div>`).join('');
+  }
+  function runE2E() {
+    let n = 0;
+    const iv = setInterval(() => {
+      n += 2; renderEval(n);
+      if (n >= 14) { clearInterval(iv); pulseIsland(); showToast('✓ 14 / 14 项 E2E 全部通过（100分）'); }
+    }, 120);
+  }
+  function publishNewVer() {
+    if (!leakFixed) {
+      showToast('🟠 发布已阻断：请先在「② 资产精修 → 2.3 脱敏切片」修复 2 处泄露');
+      jumpAsset('sub-snippets');
+      return;
+    }
+    const row = document.createElement('div');
+    row.style = 'display:flex;justify-content:space-between;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,0.92);border:1px solid var(--tone-slate-bd);';
+    row.innerHTML = `<span><strong>v2.${pubMinor}</strong> · 刚刚发布 · 新建项目已自动挂载（含 PageIndex 树）</span><span class="pill pill-slate">最新线上</span>`;
+    document.getElementById('verHistory').prepend(row);
+    pulseIsland();
+    showToast(`🚀 已发布不可变版本 v2.${pubMinor}（12个在途项目保持 v2.4 不中断）`);
+    pubMinor++;
+  }
+
+  // Init
+  renderRightDrawer();
+  selectSnippet('ch05', document.getElementById('ch05Btn'));
+  renderEval(14);
+</script>
+</body>
+</html>
