@@ -7,5 +7,5 @@
 | :--- | :---: | :--- |
 | [PRD-knowledge-studio-frontend.md](./PRD-knowledge-studio-frontend.md) | 前端 PRD（`v2.0` 定稿） | 严格收敛为 **3 步闭环**（形值提炼与审计 / 4 资产精修 / 样板试跑与不可变发布），100% 视觉同源于 [推演写作工作台](../docs/writing-harness-workspace.html) |
 | [plan-c-shape-pack-expert.md](./plan-c-shape-pack-expert.md) | 工程架构文档 | 胖底座（`core/`）+ 瘦垂类插件（`plugins/<id>/`）架构方案、`v2.0 → v2.3` 重构与 `10/10` E2E 实测记录 |
-| [知识处理专家-方案C重构版-v2.4.zip](./知识处理专家-方案C重构版-v2.4.zip) | 专家包 ZIP（最新） | `v2.4` 定稿包（`485KB`｜补齐 `cross_doc_aligner.py` / `table_formula_miner.py` / `extract_docx_comments.py` 三个纯标准库脚本；19 个底层建图/MCP Skill 100% 字节级未改；实测 **`13/13` E2E 100 分**） |
+| [知识处理专家-方案C重构版-v2.4.zip](./知识处理专家-方案C重构版-v2.4.zip) | 专家包 ZIP（最新） | `v2.4` 交付级定稿包（`488KB`｜补齐并注册 `cross_doc_aligner.py`（含 PageIndex 脱敏参考树 `ref_tree.json`）/ `table_formula_miner.py` / `extract_docx_comments.py`；19 个底层建图/MCP Skill 100% 字节级未改；实测 **`14/14` E2E 100 分**） |
 | `knowledge-studio-workspace.html` | HTML 原型 | *待 v2.0 PRD 确认后，按同源三色液态玻璃 Token 生成* |

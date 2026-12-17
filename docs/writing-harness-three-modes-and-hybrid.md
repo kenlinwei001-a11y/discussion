@@ -46,7 +46,7 @@
 | :--- | :---: | :--- |
 | **1. 物理存储统一为 `project.db`** | **🟢 零改动（0 天）** | 纯后端内部收口，所有 REST API 路径与返回 JSON 结构保持 100% 不变。 |
 | **2. `adapters/model_runtime/` 隔离 + `gate_cli.py` 双宿主门禁** | **🟢 零改动（0 天）** | 纯后端与 Agent 运行时改造，前端无感知。 |
-| **3. 垂类插件化（`plugins/<vertical-id>/`）** | **🟢 极小（<1 小时）** | 仅在「新建项目」表单增加 1 个 `vertical_id` 下拉传参（MVP 默认填 `feasibility-k12-school` 或 `feasibility-edu-research` 即可）。 |
+| **3. 垂类插件化（`plugins/<vertical-id>/`）** | **🟢 极小（<1 小时）** | 仅在「新建项目」表单增加 1 个 `vertical_id` 下拉传参（MVP 默认填 `feasibility-k12-school` 或 `feasibility-edu-research` 即可）；**选定垂类模板时，后端自动同步挂载该插件内置的 PageIndex 脱敏参考树 `ref_tree.json`（前端零额外改动）**。 |
 | **4. V2 延后项（情景沙盘 / 免登录审阅页 / 软占用锁）** | **🟡 仅隐藏入口（<1 小时）** | 若前端已画了相关占位按钮，用 Feature Flag（`ENABLE_V2_FEATURES=false`）默认隐藏；后端 `/state/commit` 仍默认走 `active_scenario="base"`，并发冲突直接返回 `HTTP 409` 由前端弹窗提示刷新即可。 |
 | **5. 新增「📤 生成甲方变更后果确认单」** | **🟡 增量增强（0.5 天，非阻塞）** | **不改现有页面骨架，无需新后端接口**：在现有「差异确认台」与「改数预览弹窗」里加 1 个按钮，直接消费现有 `/state/simulate` 返回的 `blast_radius` 渲染 1 页 Markdown/长图供发微信给甲方确认。 |
 | **6. 新增 `rejections.yaml` 退审雷区预警 & 2 轮止损状态** | **🟡 增量增强（0.5 天，非阻塞）** | **零新增状态色**：① 退审预警直接复用右侧「审校清单」列表，仅加 1 个 `🎯 历史高发退审` 徽章；② `post_submit_gate` 触发 2 轮止损或断言翻红的段落，直接映射到现有极简二态的 **🟠 待处理**（橙色边栏 + 展示报错原因）。 |
@@ -1362,6 +1362,7 @@ CREATE INDEX IF NOT EXISTS idx_spans_file_page ON source_spans(file_id, page_no)
 3. **写前 1 轮红蓝微循环（Prosecutor-Defender）**：
    - **蓝军（挂载 `rejections.yaml`）**：基于本节事实与历史退审库，先生成 **3 条最刁钻的发改委/财政局退审拷问**；
    - **红军（Reasoner 写稿）**：强制在正文中用政策条款、量化对比与边界前置条件逐条封堵这 3 条拷问，并将 `defended_challenges[]` 随 `submit_draft` 写入审校清单（前端零改动，直接在右侧显示 `🎯 本节已提前封堵 3 个高危退审质疑`）；
-4. **LCCA 专用算账器（如 20 年供热全生命周期比选 `lcca_calc.py`）与各行业过会论证骨架库**留待 Phase II 按真实项目滚动沉淀。
+4. **LCCA 专用算账器（如 20 年供热全生命周期比选 `lcca_calc.py`）与各行业过会论证骨架库**留待 Phase II 按真实项目滚动沉淀；
+5. **PageIndex 脱敏历史参考树自动挂载（`plugins/<vertical-id>/ref_tree.json`）**：新建项目选定垂类模板时自动同步挂载；`section_pack_builder.py` 写任意节时 **90% 按 `section_id` 0ms 确定性直取**该节 `coverage_topics`（覆盖要点）与 `cited_policies`（历史引用政策文号，零老项目数字），仅在跨章 `/查参考` 时按 PageIndex 目录树导航。
 
 </div>
