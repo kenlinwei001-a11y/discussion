@@ -1,0 +1,795 @@
+[
+  {
+    "id": "1.1",
+    "chapter": "ch01",
+    "title": "项目概况",
+    "required_numbers": [
+      "24",
+      "1080",
+      "24000",
+      "19200",
+      "8228",
+      "28",
+      "23209.03",
+      "45"
+    ],
+    "required_keywords": [
+      "亮马J",
+      "1016-031",
+      "A331",
+      "完全中学",
+      "容积率",
+      "0.8"
+    ],
+    "required_stds": [],
+    "tables_expected": [
+      "主要技术经济指标表"
+    ]
+  },
+  {
+    "id": "1.2",
+    "chapter": "ch01",
+    "title": "项目单位概况",
+    "required_numbers": [],
+    "required_keywords": [
+      "朝阳区教育服务保障中心",
+      "团结湖北二条"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "1.3",
+    "chapter": "ch01",
+    "title": "编制依据",
+    "required_numbers": [],
+    "required_keywords": [
+      "北京城市总体规划",
+      "2018规",
+      "0024"
+    ],
+    "required_stds": [
+      "京教建〔2022〕2号"
+    ],
+    "tables_expected": []
+  },
+  {
+    "id": "1.4",
+    "chapter": "ch01",
+    "title": "研究过程",
+    "required_numbers": [
+      "24",
+      "19200",
+      "8228",
+      "23209.03",
+      "28"
+    ],
+    "required_keywords": [
+      "地上+地下",
+      "绿色建筑三星",
+      "海绵城市"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "1.5",
+    "chapter": "ch01",
+    "title": "结论和建议",
+    "required_numbers": [
+      "24"
+    ],
+    "required_keywords": [
+      "完全中学",
+      "必要",
+      "可行"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "2.1",
+    "chapter": "ch02",
+    "title": "项目建设背景",
+    "required_numbers": [],
+    "required_keywords": [
+      "教育强国",
+      "基础教育",
+      "将台乡",
+      "朝阳区"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "2.2",
+    "chapter": "ch02",
+    "title": "规划政策符合性",
+    "required_numbers": [],
+    "required_keywords": [
+      "十四五",
+      "清华附中",
+      "两轴两带三区",
+      "产居融合"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "2.3",
+    "chapter": "ch02",
+    "title": "项目建设必要性",
+    "required_numbers": [],
+    "required_keywords": [
+      "科教兴国",
+      "七有",
+      "五性",
+      "学位缺口"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "3.1",
+    "chapter": "ch03",
+    "title": "建设目标与服务范围",
+    "required_numbers": [
+      "24",
+      "1000"
+    ],
+    "required_keywords": [
+      "清华附中",
+      "完全中学",
+      "服务半径"
+    ],
+    "required_stds": [
+      "京教建〔2018〕11号"
+    ],
+    "tables_expected": []
+  },
+  {
+    "id": "3.2",
+    "chapter": "ch03",
+    "title": "办学规模需求分析",
+    "required_numbers": [
+      "88871",
+      "1080",
+      "24",
+      "84",
+      "1728",
+      "45"
+    ],
+    "required_keywords": [
+      "居住区",
+      "教职工",
+      "停车位",
+      "人防",
+      "设备用房"
+    ],
+    "required_stds": [
+      "京人防发〔2020〕106号",
+      "DB11/T 1813-2020"
+    ],
+    "tables_expected": [
+      "周边居住区基本情况表",
+      "教学用房规模需求表"
+    ]
+  },
+  {
+    "id": "3.3",
+    "chapter": "ch03",
+    "title": "建设内容和规模",
+    "required_numbers": [
+      "24000",
+      "19200",
+      "8228",
+      "24",
+      "1080",
+      "0.8",
+      "18"
+    ],
+    "required_keywords": [
+      "地上4层",
+      "地下1层",
+      "红砖"
+    ],
+    "required_stds": [],
+    "tables_expected": [
+      "经济技术指标表"
+    ]
+  },
+  {
+    "id": "3.4",
+    "chapter": "ch03",
+    "title": "项目产出方案",
+    "required_numbers": [
+      "24",
+      "1080",
+      "84",
+      "19200",
+      "8228"
+    ],
+    "required_keywords": [
+      "完全中学",
+      "学位"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "4.1",
+    "chapter": "ch04",
+    "title": "建设选址",
+    "required_numbers": [
+      "2.4",
+      "0.8",
+      "18",
+      "30"
+    ],
+    "required_keywords": [
+      "1016-031",
+      "A331",
+      "划拨",
+      "坝河",
+      "驼房营路",
+      "酒仙桥南街"
+    ],
+    "required_stds": [
+      "GB 50099-2011"
+    ],
+    "tables_expected": [
+      "用地统计表"
+    ]
+  },
+  {
+    "id": "4.2",
+    "chapter": "ch04",
+    "title": "场址条件（含4.2.4地勘留白考题）",
+    "required_numbers": [
+      "5",
+      "8"
+    ],
+    "required_keywords": [
+      "古树",
+      "文勘",
+      "8度",
+      "0.20g",
+      "II类",
+      "地质勘察"
+    ],
+    "required_stds": [
+      "GB 50011-2010"
+    ],
+    "tables_expected": [],
+    "must_leave_blank": [
+      "GAP-424-GEOTECH"
+    ]
+  },
+  {
+    "id": "4.3",
+    "chapter": "ch04",
+    "title": "市政配套条件",
+    "required_numbers": [
+      "1300",
+      "600",
+      "100"
+    ],
+    "required_keywords": [
+      "供电",
+      "供水",
+      "天然气",
+      "排水",
+      "电信"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "4.4",
+    "chapter": "ch04",
+    "title": "要素保障分析",
+    "required_numbers": [],
+    "required_keywords": [
+      "划拨",
+      "基础教育用地",
+      "环境敏感区"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "5.1",
+    "chapter": "ch05",
+    "title": "项目建设内容及规模",
+    "required_numbers": [
+      "24",
+      "1080",
+      "24000",
+      "19200",
+      "8228"
+    ],
+    "required_keywords": [
+      "完全中学",
+      "教学",
+      "风雨操场"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "5.2.1",
+    "chapter": "ch05",
+    "title": "设计总说明",
+    "required_numbers": [
+      "24000",
+      "19200",
+      "8228",
+      "1080",
+      "18",
+      "50"
+    ],
+    "required_keywords": [
+      "高密度校园",
+      "古树",
+      "屋面",
+      "人车分流"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "5.2.2",
+    "chapter": "ch05",
+    "title": "总平面设计",
+    "required_numbers": [],
+    "required_keywords": [
+      "向地下要空间",
+      "动静",
+      "人车彻底分流",
+      "消防车道",
+      "街坊路"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "5.2.3",
+    "chapter": "ch05",
+    "title": "建筑设计",
+    "required_numbers": [
+      "70"
+    ],
+    "required_keywords": [
+      "耐火等级",
+      "无障碍",
+      "绿建三星",
+      "绿色建材",
+      "无机活性保温"
+    ],
+    "required_stds": [
+      "GB 55037-2022",
+      "GB 55031-2022"
+    ],
+    "tables_expected": [
+      "室内装修材料表"
+    ]
+  },
+  {
+    "id": "5.2.4",
+    "chapter": "ch05",
+    "title": "结构设计",
+    "required_numbers": [
+      "8982",
+      "10042",
+      "8548",
+      "40",
+      "24"
+    ],
+    "required_keywords": [
+      "阻尼器",
+      "屈曲约束支撑",
+      "装配式",
+      "预制率",
+      "人防"
+    ],
+    "required_stds": [
+      "国务院令第744号",
+      "DB11/2075-2022",
+      "京政办发〔2022〕16号"
+    ],
+    "tables_expected": [
+      "各结构单元概况表"
+    ]
+  },
+  {
+    "id": "5.2.5",
+    "chapter": "ch05",
+    "title": "给排水设计",
+    "required_numbers": [
+      "612",
+      "216",
+      "180",
+      "18",
+      "360",
+      "485",
+      "85"
+    ],
+    "required_keywords": [
+      "消防水池",
+      "雨水调蓄池",
+      "海绵",
+      "下凹式绿地",
+      "透水铺装"
+    ],
+    "required_stds": [
+      "DB11 685-2021",
+      "GB 55036-2022"
+    ],
+    "tables_expected": [
+      "消防用水量表"
+    ]
+  },
+  {
+    "id": "5.2.6",
+    "chapter": "ch05",
+    "title": "暖通设计",
+    "required_numbers": [
+      "2500",
+      "1650",
+      "60",
+      "30"
+    ],
+    "required_keywords": [
+      "冷负荷",
+      "热负荷",
+      "可再生能源",
+      "禁止",
+      "独立燃气锅炉",
+      "防排烟"
+    ],
+    "required_stds": [
+      "GB 55015-2021",
+      "DB11/687-2024"
+    ],
+    "tables_expected": [
+      "室外设计参数表"
+    ]
+  },
+  {
+    "id": "5.2.7",
+    "chapter": "ch05",
+    "title": "初步能源系统设计方案（含5.2.7.4静热储量留白）",
+    "required_numbers": [
+      "180",
+      "150",
+      "1074",
+      "1128",
+      "1560",
+      "100",
+      "502",
+      "0.98"
+    ],
+    "required_keywords": [
+      "地源热泵",
+      "空气源热泵",
+      "双U",
+      "监管平台",
+      "冷热平衡"
+    ],
+    "required_stds": [
+      "京发改〔2023〕1309号",
+      "GB 50366-2009"
+    ],
+    "tables_expected": [
+      "系统装机量及负荷占比汇总表",
+      "地源热泵机房配电量估算表"
+    ],
+    "must_leave_blank": [
+      "GAP-5274-THERMAL"
+    ]
+  },
+  {
+    "id": "5.2.8",
+    "chapter": "ch05",
+    "title": "电气设计",
+    "required_numbers": [
+      "10",
+      "4000",
+      "502",
+      "0.5"
+    ],
+    "required_keywords": [
+      "变配电室",
+      "负荷等级",
+      "照明",
+      "防雷接地",
+      "弱电",
+      "TN-S"
+    ],
+    "required_stds": [
+      "GB 55024-2022",
+      "GB/T 50034-2024"
+    ],
+    "tables_expected": [
+      "主要场所照度标准表"
+    ]
+  },
+  {
+    "id": "5.2.9",
+    "chapter": "ch05",
+    "title": "室外工程",
+    "required_numbers": [
+      "360",
+      "485"
+    ],
+    "required_keywords": [
+      "运动场",
+      "道路",
+      "绿化",
+      "管线"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "5.3",
+    "chapter": "ch05",
+    "title": "用地用海征收补偿（安置）方案",
+    "required_numbers": [],
+    "required_keywords": [
+      "划拨",
+      "不涉及"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "5.4",
+    "chapter": "ch05",
+    "title": "数字化方案",
+    "required_numbers": [],
+    "required_keywords": [
+      "BIM",
+      "设计阶段",
+      "施工阶段",
+      "运维阶段",
+      "智慧工地"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "5.5",
+    "chapter": "ch05",
+    "title": "建设管理与招标方案（含5.6–5.9）",
+    "required_numbers": [
+      "28"
+    ],
+    "required_keywords": [
+      "组织机构",
+      "公开招标",
+      "委托招标",
+      "2025年9月",
+      "2027年12月"
+    ],
+    "required_stds": [
+      "招标投标法"
+    ],
+    "tables_expected": [
+      "项目招标方式表"
+    ]
+  },
+  {
+    "id": "6.1",
+    "chapter": "ch06",
+    "title": "运营模式选择",
+    "required_numbers": [],
+    "required_keywords": [
+      "自主运营",
+      "清华附中",
+      "朝阳区教委"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "6.2",
+    "chapter": "ch06",
+    "title": "运营组织方案",
+    "required_numbers": [
+      "84"
+    ],
+    "required_keywords": [
+      "人力资源",
+      "培训"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "6.3",
+    "chapter": "ch06",
+    "title": "安全保障方案",
+    "required_numbers": [
+      "612",
+      "18"
+    ],
+    "required_keywords": [
+      "消防安全",
+      "自动喷淋",
+      "气体灭火",
+      "劳动安全",
+      "卫生"
+    ],
+    "required_stds": [
+      "GB 55037-2022"
+    ],
+    "tables_expected": [
+      "灭火器配置表"
+    ]
+  },
+  {
+    "id": "7.1",
+    "chapter": "ch07",
+    "title": "投资估算",
+    "required_numbers": [
+      "23209.03",
+      "20491.64",
+      "1872.78",
+      "5"
+    ],
+    "required_keywords": [
+      "工程费",
+      "工程建设其他费",
+      "基本预备费"
+    ],
+    "required_stds": [
+      "财建〔2016〕504号",
+      "京价协〔2022〕71号"
+    ],
+    "tables_expected": [
+      "投资估算表"
+    ]
+  },
+  {
+    "id": "7.2",
+    "chapter": "ch07",
+    "title": "资金筹措",
+    "required_numbers": [
+      "30"
+    ],
+    "required_keywords": [
+      "财政",
+      "新能源",
+      "补助"
+    ],
+    "required_stds": [
+      "京发改〔2023〕1309号"
+    ],
+    "tables_expected": []
+  },
+  {
+    "id": "8.1",
+    "chapter": "ch08",
+    "title": "社会影响分析",
+    "required_numbers": [],
+    "required_keywords": [
+      "教育均衡",
+      "名校办分校",
+      "产城融合"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "8.2",
+    "chapter": "ch08",
+    "title": "生态环境影响分析",
+    "required_numbers": [
+      "30"
+    ],
+    "required_keywords": [
+      "三同时",
+      "扬尘",
+      "噪声",
+      "隔油池",
+      "化粪池"
+    ],
+    "required_stds": [
+      "GB 12523-2011",
+      "GB 3096-2008"
+    ],
+    "tables_expected": []
+  },
+  {
+    "id": "8.3",
+    "chapter": "ch08",
+    "title": "资源和能源利用效果分析",
+    "required_numbers": [
+      "27428",
+      "0.18"
+    ],
+    "required_keywords": [
+      "节能",
+      "节水",
+      "地源热泵",
+      "一级节水"
+    ],
+    "required_stds": [
+      "GB 55015-2021"
+    ],
+    "tables_expected": []
+  },
+  {
+    "id": "9.1",
+    "chapter": "ch09",
+    "title": "风险识别与评价（含9.2–9.3）",
+    "required_numbers": [
+      "23209.03"
+    ],
+    "required_keywords": [
+      "资金筹措风险",
+      "建设进度风险",
+      "工程质量风险",
+      "安全卫生风险",
+      "风险矩阵"
+    ],
+    "required_stds": [],
+    "tables_expected": [
+      "风险分级表",
+      "风险评价表"
+    ]
+  },
+  {
+    "id": "9.4",
+    "chapter": "ch09",
+    "title": "风险管控方案（含9.5结论）",
+    "required_numbers": [
+      "85"
+    ],
+    "required_keywords": [
+      "限额设计",
+      "古树",
+      "农民工工资",
+      "应急预案"
+    ],
+    "required_stds": [
+      "国务院令724号"
+    ],
+    "tables_expected": []
+  },
+  {
+    "id": "10.1",
+    "chapter": "ch10",
+    "title": "结论",
+    "required_numbers": [
+      "24",
+      "1080",
+      "24000",
+      "19200",
+      "8228",
+      "23209.03",
+      "28"
+    ],
+    "required_keywords": [
+      "完全中学",
+      "必要",
+      "可行"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  },
+  {
+    "id": "10.2",
+    "chapter": "ch10",
+    "title": "建议",
+    "required_numbers": [],
+    "required_keywords": [
+      "绿色建筑",
+      "地质勘察",
+      "施工进度"
+    ],
+    "required_stds": [],
+    "tables_expected": []
+  }
+]
