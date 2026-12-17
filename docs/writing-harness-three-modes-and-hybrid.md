@@ -1128,6 +1128,7 @@ def propagate_alerts_only(conn, changed_keys: list[str]) -> list[str]:
 | **T22** | 安全盾牌 | 触发含项目名与地块号的外网/模型请求后，调用 `GET /security/status` 与 `/security/audit-logs` | 盾牌徽章实时显示 `cloud_sanitized` 与累计脱敏拦截次数，抽屉可见脱敏前后摘要且支持一键导出审计 CSV；切 `air_gapped` 后徽章秒变「完全离线」 |
 | **T23** | PDF BBox 高亮 | 点击正文中来自原生文本型 PDF（含折行/隐藏空格中文）的溯源角标 | 右侧抽屉 1 秒内跳至对应页并居中渲染琥珀黄高亮框，跨行多框精准覆盖；遇纯图片扫描件平滑降级展示纯文本摘录与 Phase II 提示 |
 | **T24** | 20% 核心决策节点 | 触发打标 `tier: core_decision` 的 `5.2.7 供热方案比选` 与普通节 `5.2.1` 写稿 | `5.2.1` 走 Flash，`5.2.7` 自动路由 Reasoner 并产出 3 条已封堵的发改委高危质疑挂入审校清单，正文逐条正面回应 |
+| **T25** | 抽取双铁律 | 构造“伪造 `raw_quote` 原文不存在”与“漏抽地下人防 3200m² 导致分项和 ≠ 总建面”2 组测试 | 伪造引用被 `Quote-Before-Value` 门禁当场打回；守恒差额 >0.5% 自动触发原表局部重抽补齐漏行（最多 2 轮止损转待审） |
 
 ---
 
@@ -1364,5 +1365,20 @@ CREATE INDEX IF NOT EXISTS idx_spans_file_page ON source_spans(file_id, page_no)
    - **红军（Reasoner 写稿）**：强制在正文中用政策条款、量化对比与边界前置条件逐条封堵这 3 条拷问，并将 `defended_challenges[]` 随 `submit_draft` 写入审校清单（前端零改动，直接在右侧显示 `🎯 本节已提前封堵 3 个高危退审质疑`）；
 4. **LCCA 专用算账器（如 20 年供热全生命周期比选 `lcca_calc.py`）与各行业过会论证骨架库**留待 Phase II 按真实项目滚动沉淀；
 5. **PageIndex 脱敏历史参考树自动挂载（`plugins/<vertical-id>/ref_tree.json`）**：新建项目选定垂类模板时自动同步挂载；`section_pack_builder.py` 写任意节时 **90% 按 `section_id` 0ms 确定性直取**该节 `coverage_topics`（覆盖要点）与 `cited_policies`（历史引用政策文号，零老项目数字），仅在跨章 `/查参考` 时按 PageIndex 目录树导航。
+
+---
+
+#### 13.6.5 数据抽取防幻觉双铁律与 8 要素事实契约（< 50 行代码 · 质变级提准）
+
+适用于「客户信息输入抽取专家」与「知识处理专家」的统一结构化抽取校验层（`core/scripts/extract_guard.py`）：
+
+1. **8 要素工程事实原子契约 + `anti_aliases` 伪同义词防线**：
+   - 每条抽取出的数值事实必须完整携带 **8 要素**：`{raw_text, value, unit, factor, qualifier, time_or_version, provenance, certainty_status}`（避免现状/新建口径混淆、旧版覆盖新版、暂估数冒充批复铁数）；
+   - 槽位词典同时配置 `aliases`（最长词优先匹配）与 **`anti_aliases` 互斥黑名单**（如 `above_countable_area` 互斥 `地下/不计容`，`site_area` 互斥 `代征`），命中互斥词严禁强行归并。
+2. **铁律 A：`Quote-Before-Value` 原文存在性硬校验（防编造引用）**：
+   - 抽取 JSON Schema 强制 `raw_quote` 排在 `value` 之前；落库前 Python 对原文做去空白归一化子串校验（`norm(raw_quote) in norm(source_page_text)`），**搜不到当场判 `UNVERIFIED_QUOTE` 打回重抽**。
+3. **铁律 B：表内守恒定律触发局部重抽（Constraint-Guided Re-Extraction）**：
+   - 表格抽取完成后立即跑确定性守恒校验（如 `sum(分项建面) == total_area`、`eng_cost + other_cost + reserve_cost == total_inv`，容差 `≤ 0.5%`）；
+   - 一旦失衡，自动构造精准纠偏提示（*“分项之和比总计少 3,200 m²，请复查原表漏行”*）回传原表触发局部重抽（最多 **2 轮止损**，仍不平则标 `🟠 conflict` 交人工确认）。
 
 </div>
