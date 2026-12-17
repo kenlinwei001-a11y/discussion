@@ -23,7 +23,7 @@ feasibility-standard-mcp/
 │   ├── writing-harness-technical-bw.svg             # 面向技术人员的纯黑白中文架构图（统一方案 C）
 │   ├── writing-harness-minimalist-bw.svg            # 面向技术人员的纯黑白中文架构图（极简原生模式 v2）
 │   └── writing-harness-workspace.html               # 1:1 仿 Legora 风格的可交互前端工作台原型（直接浏览器打开）
-├── knowledge-processing-expert/               # 系统二：行业规则工坊（类别共性形包库 foundry_db · PRD v4.0 + HTML + v2.7.zip）
+├── knowledge-processing-expert/               # 系统二：行业规则工坊（纯类别形包库 foundry_db · PRD v5.0 + HTML + v2.8.zip，已彻底剥离 PageIndex）
 ├── pageindex/                                 # 系统一：历史判例库（单篇过会终稿索引库 vault_db · PRD v1.0 + HTML + 建库/检索脚本 + 将台中学实库样本）
 ├── evals/                                     # 真实报告测试集与逐子节评估基准
 ├── samples/                                   # 存放轻量技术标准 JSONL 样本包（大库建议走对象存储/Git LFS）

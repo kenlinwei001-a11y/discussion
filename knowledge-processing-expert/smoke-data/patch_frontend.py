@@ -187,7 +187,6 @@ def sub_const(name, value, text):
 
 H = sub_const("reports", J(reports), H)
 H = sub_const("sourceLibrary", J(lib), H)
-H = sub_const("piNodes", J(nodes), H)
 H = sub_const("shapeSlots", J(slots), H)
 H = sub_const("stdLinksData", J(rule_rows), H)
 H = sub_const("rejItems", J(cmt_items), H)
