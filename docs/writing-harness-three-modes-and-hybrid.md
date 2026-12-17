@@ -1,9 +1,12 @@
 # 可研 Writing Harness 总体设计、双专家包评估与「方案 C：外重内轻」工程方案
 
+> **文档版本与更新日期**：`v2.1` ｜ **最近更新：2026-12-17**
+>
 > **阅读导航（先看全貌，再看细节）**：
 > - **第 0 章（必读）**：用大白话讲清 **Writing Harness 是什么、整体 4 层结构长什么样**，以及对团队现有 **2 份专家 ZIP 包** 的客观评价（为什么不推倒重来、只需补哪几块）。
 > - **第 1–9 章（架构与工程细节）**：三种架构模式对比、方案 C 目录结构、确定性计算与硬门禁设计。
-> - **第 10–11 章（前端对齐与落地路线）**：类 Word 富媒体工作台、极简二态、12 个 `/` 命令与双专家融合路径。
+> - **第 10–11 章（前端对齐与落地路线）**：类 Word 富媒体工作台、极简二态、12 个 `/` 命令、4 类全链路溯源与双专家融合路径。
+> - **第 12 章（2026-12-17 新增 · 工业级开发说明书）**：**通用语义计算图内核（Semantic DAG）+ Excel / Word 双向投影 + 断言驱动定性失效预警 + 情景沙盘** 完整数据契约、模块接口、API 与验收测试。
 >
 > **业务约束基线**：主力模型 **DeepSeek Flash（90%）+ Reasoner（10% 盲审）**｜当前 **单垂类 MVP（学校可研）**｜未来 **多行业工程咨询平台**。
 >
@@ -439,3 +442,361 @@ routing:
 2. **新增按 `file_id` 聚合的增量差异视图（`file_intake_diffs`）**：抽取专家落库后由确定性脚本按新上传文件聚合变更（`补齐留白 / 与旧文件冲突 / 一致`），直接驱动前端差异裁决台，裁决后将旧文件标记为 `superseded`。
 3. **高频工程公式从抽取 Agent 移交 `calc.py`**：抽取专家只负责把原始输入槽位与逐字原文抽准，不再由模型自行立式心算（根除“漏除 100 差百倍”等算术风险）。
 4. **文件上传新增「输入作用域（`target_scope`）」过滤**：用户在前端上传新文件时，可选择 **`🌐 全文（ALL）`** 或在章节/子章节目录树中多选 **`🎯 定向章节/子章节`**（如地勘报告仅定向作用于 `4.2.4` 与 `5.2.7.4`）；上游 `client-input-extraction` 仅扫描该作用域内绑定的槽位，既减少 Token 与耗时，又从源头杜绝专项文件误串其他章节口径。
+
+---
+
+## 12. 通用语义计算图底座与 Excel / Word 双向投影开发说明书（2026-12-17 新增）
+
+> **编制日期**：2026-12-17  
+> **文档定位**：工业级工程研发说明书（可直接用于前后端研发拆解、接口联调与 QA 验收）  
+> **适用范围**：单垂类学校可研 MVP → 跨行业通用长文档与数据协同平台（医院、数据中心、产业园区、环评、财务尽调、招股书等）
+
+### 12.1 架构总览与 5 条不可妥协的设计原则
+
+传统可研协作试图在 Word 表格里维护数据，或把 Word 反复抽成局部 Excel 再人工贴回，导致**坐标脆弱（插一行公式全断）、跨行业不可复用、数字改了但定性结论已失效**三大顽疾。
+
+本底座采用 **「1 个行业无关内核 + 3 种等价视图投影」** 架构：
+
+```mermaid
+flowchart LR
+    subgraph IN["① 异构输入层（Ingestion Adapters）"]
+      E["客户 Excel (.xlsx/.csv)<br/>双读公式+值 · 语义表头映射"]
+      P["客户 PDF / 纪要<br/>上游抽取专家逐槽抽取"]
+      W0["历史 Word 旧稿（仅冷启动1次）<br/>表格一次性抽入语义表"]
+    end
+
+    subgraph CORE["② 通用语义计算图内核（Semantic DAG · 行业无关）"]
+      PK["pack.yaml<br/>语义表/语义公式/硬断言"]
+      ST["state.json<br/>单源真值/情景Delta/快照"]
+      BD["bindings.json<br/>表锚点/论断依赖/锁定段"]
+      ENG["dag_engine.py<br/>拓扑计算 · 断言判定 · Blast Radius"]
+      PK --> ENG
+      ST --> ENG
+      BD --> ENG
+    end
+
+    subgraph PROJ["③ 双向投影层（Live Projections）"]
+      V1["投影1：电子表格视图<br/>Web多Sheet工作簿 ⇄ 原生公式.xlsx"]
+      V2["投影2：文档视图<br/>Web富媒体编辑器 → 报批.docx"]
+      V3["投影3：变更与情景视图<br/>影响半径预览 · 方案A/B对比"]
+    end
+
+    E -->|"Semantic Key Diff + target_scope"| ENG
+    P -->|"file_intake_diffs"| ENG
+    W0 -->|"一次性冷启动迁移"| ST
+    ENG --> V1
+    ENG --> V2
+    ENG --> V3
+    V1 -->|"单元格改数/导回xlsx"| ENG
+    V2 -->|"划词改数/锁定段"| BD
+```
+
+#### 五条核心工程原则
+1. **语义键替代物理坐标**：所有计算关系基于语义键（如 `total_inv = SUM(cost_items.amount) * (1 + reserve_rate)`），严禁绑定 `A1:C18` 物理单元格坐标；换行业只换 `pack.yaml`，内核零改动。
+2. **语义主键 Diff 替代行号 Diff**：客户上传任意 `.xlsx` 时，先按表头语义对齐，再按业务主键（`primary_key`）比对变更，免疫插行、删行、列重排与表头别名变化。
+3. **断言驱动的「定性结论失效预警（Qualitative Drift）」**：不仅自动刷新数字，当上游改数导致硬断言由 `True → False`（如新能源占比 `62% → 58%`，跌破 `≥60%` 补助门槛）或核心指标波动超阈值时，自动将绑定的定性结论段落标橙预警，杜绝“数字对上了、结论变假话”。
+4. **原生情景沙盘（Scenario Branching）**：用轻量 Delta 覆盖层实现多套口径（如「基准方案」vs「压降投资方案 B」），0.05s 全图重算并自动输出方案对比表。
+5. **先预览影响半径（Blast Radius），再落库**：任何改数或 Excel 合入前，先在内存中试算影响半径（波及几张表、几处数字、哪条断言翻红、哪几段锁定内容需出红绿建议），人点确认后才写入 `state.json` 并生成可回滚快照。
+
+---
+
+### 12.2 核心数据契约（3 文件 Schema 规范）
+
+每个项目工作区（`projects/<project_id>/data/`）只需维护以下 **3 个标准文件**（JSON/YAML 纯文本，天然兼容 Git 审计与 SQLite 索引）：
+
+#### 12.2.1 `pack.yaml`（行业计算包契约）
+
+```yaml
+meta:
+  pack_id: "edu-school-feasibility-beijing"
+  version: "1.0.0"
+  precision: 2                         # 默认数值舍入位数（Decimal ROUND_HALF_UP）
+
+scalars:                               # 标量输入定义（含类型、单位、校验范围与同义词）
+  site_area:          { label: "总用地面积",     unit: "m²",   type: "number", min: 0, aliases: ["用地面积", "红线面积"] }
+  class_count:        { label: "办学规模",       unit: "班",   type: "int",    min: 1, aliases: ["班级数", "建设规模"] }
+  students_per_class: { label: "每班人数上限",   unit: "人/班", type: "int",    default: 45 }
+  underground_area:   { label: "地下建筑面积",   unit: "m²",   type: "number", min: 0 }
+  other_cost:         { label: "工程建设其他费", unit: "万元", type: "number", min: 0 }
+  reserve_rate:       { label: "基本预备费率",   unit: "%",    type: "number", default: 0.05 }
+  renewable_ratio:    { label: "可再生能源占比", unit: "%",    type: "number", min: 0, max: 1 }
+
+tables:                                # 动态语义表定义（不限行数，按 primary_key 对齐）
+  buildings:
+    label: "单体建筑面积明细表"
+    primary_key: "bldg_id"
+    columns:
+      bldg_id:    { label: "单体编号", type: "string", aliases: ["楼号", "编号", "单体名称"] }
+      name:       { label: "建筑名称", type: "string", aliases: ["名称", "功能名称"] }
+      above_area: { label: "地上建面", unit: "m²", type: "number", aliases: ["地上建筑面积", "计容面积"] }
+      floors:     { label: "层数",     unit: "层", type: "int",    aliases: ["地上层数"] }
+  cost_items:
+    label: "建设投资工程费用明细表"
+    primary_key: "item_code"
+    columns:
+      item_code:  { label: "费用编码", type: "string", aliases: ["序号", "编码"] }
+      name:       { label: "工程项目或费用名称", type: "string", aliases: ["项目名称", "费用名称"] }
+      amount:     { label: "投资金额", unit: "万元", type: "number", aliases: ["估算价值", "合价", "金额(万元)"] }
+
+formulas:                              # 基于语义键的确定性公式（自动拓扑排序，禁止循环）
+  above_ground_area:
+    expr: "sum(col('buildings', 'above_area'))"
+    unit: "m²"
+    std_refs: ["GB50099"]
+  total_area:
+    expr: "above_ground_area + underground_area"
+    unit: "m²"
+    std_refs: ["GB50099"]
+  far:
+    expr: "round(above_ground_area / site_area, 2)"
+    unit: ""
+    std_refs: ["GB50099"]
+  total_students:
+    expr: "class_count * students_per_class"
+    unit: "人"
+    std_refs: ["GB50099"]
+  air_defense_area:
+    expr: "round(above_ground_area * 0.09, 0)"
+    unit: "m²"
+    std_refs: ["RF-106"]
+  eng_cost:
+    expr: "round(sum(col('cost_items', 'amount')), 2)"
+    unit: "万元"
+    std_refs: ["304-2023"]
+  reserve_cost:
+    expr: "round((eng_cost + other_cost) * reserve_rate, 2)"
+    unit: "万元"
+    std_refs: ["304-2023"]
+  total_inv:
+    expr: "round(eng_cost + other_cost + reserve_cost, 2)"
+    unit: "万元"
+    std_refs: ["304-2023", "BJ-1309"]
+
+assertions:                            # 硬红线断言（由 True 翻转为 False 时触发定性结论失效）
+  assert_far_limit:
+    expr: "far <= 0.80"
+    severity: "error"
+    std_ref: "GB50099"
+    message: "容积率 {far} 超出规划条件上限 0.80"
+  assert_renewable_60:
+    expr: "renewable_ratio >= 0.60"
+    severity: "error"
+    std_ref: "BJ-1309"
+    message: "可再生能源供热占比低于 60% 门槛，将丧失 30% 市政府固定资产投资补助资格"
+  assert_inv_drift:
+    expr: "abs(delta_pct('total_inv')) <= 0.05"
+    severity: "warn"
+    std_ref: "304-2023"
+    message: "总投资较上一确认基线变动超过 5%，需复核资金筹措与财务评价结论"
+```
+
+#### 12.2.2 `state.json`（唯一真值、溯源、情景与快照契约）
+
+```json
+{
+  "schema_version": "2.0",
+  "project_id": "bj-chaoyang-liangmaj-school",
+  "pack_id": "edu-school-feasibility-beijing",
+  "active_scenario": "base",
+  "base": {
+    "scalars": {
+      "site_area": {
+        "val": 24000,
+        "locked": true,
+        "provenance": {
+          "type": "client_file",
+          "file_id": "f_plan",
+          "file_name": "2018规(朝)测字0024号_测量成果.pdf",
+          "locator": "P1",
+          "quote": "将台乡1016-031地块，A331基础教育用地，面积2.4公顷(24000m²)。",
+          "target_scope": ["ALL"],
+          "updated_by": "杨帆",
+          "updated_at": "2026-12-17T09:10:00+08:00"
+        },
+        "history": []
+      }
+    },
+    "tables": {
+      "buildings": [
+        { "bldg_id": "1#", "name": "实验楼", "above_area": 8982, "floors": 4, "_src": "方案设计总说明 P59" },
+        { "bldg_id": "2#", "name": "教学楼", "above_area": 10042, "floors": 4, "_src": "方案设计总说明 P59" }
+      ],
+      "cost_items": [
+        { "item_code": "1.1", "name": "建筑工程费", "amount": 13250.40, "_src": "投资估算表_v2.xlsx!估算表#R4", "_excel_formula": "=D4*E4" },
+        { "item_code": "1.2", "name": "安装工程费", "amount": 7241.24, "_src": "投资估算表_v2.xlsx!估算表#R5", "_excel_formula": "=D5*E5" }
+      ]
+    }
+  },
+  "scenarios": {
+    "plan_b_cost_down": {
+      "label": "方案B：压降地下室投资方案",
+      "description": "地下建面由 8228m² 压缩至 5200m²，取消非必需设备夹层",
+      "overrides": {
+        "scalars": { "underground_area": 5200 },
+        "tables": { "cost_items": { "1.1": { "amount": 11400.00 } } }
+      },
+      "created_at": "2026-12-17T10:00:00+08:00"
+    }
+  },
+  "snapshots": [
+    {
+      "snapshot_id": "snap_20261217_001",
+      "parent_id": null,
+      "actor": "杨帆",
+      "reason": "采纳《专家评审修订纪要-202511.pdf》3项差异",
+      "created_at": "2026-12-17T09:30:00+08:00",
+      "state_hash": "sha256:9f84c2..."
+    }
+  ]
+}
+```
+
+#### 12.2.3 `bindings.json`（文档锚点、论断依赖与锁定段契约）
+
+```json
+{
+  "table_anchors": {
+    "tbl_ch01_summary": { "chapter": "ch01", "source": "computed_summary", "columns": ["metric", "value", "unit"] },
+    "tbl_ch05_buildings": { "chapter": "ch05", "source": "table:buildings" },
+    "tbl_ch07_investment": { "chapter": "ch07", "source": "table:cost_items", "append_totals": ["eng_cost", "other_cost", "reserve_cost", "total_inv"] }
+  },
+  "inline_chips": {
+    "ch01_11": ["site_area", "class_count", "total_students", "total_area", "total_inv"],
+    "ch05_521": ["class_count", "total_students", "total_area", "far"]
+  },
+  "claim_bindings": {
+    "ch04_414": {
+      "assertions": ["assert_far_limit"],
+      "watched_keys": ["far", "site_area"],
+      "status": "clean"
+    },
+    "ch05_525": {
+      "assertions": ["assert_renewable_60"],
+      "watched_keys": ["renewable_ratio", "total_inv"],
+      "status": "clean"
+    }
+  },
+  "locked_blocks": {
+    "ch05_522": { "locked": true, "locked_by": "杨帆", "locked_at": "2026-12-17T09:20:00+08:00" }
+  }
+}
+```
+
+> **段落状态枚举（`claim_bindings.*.status`）**：
+> - `clean`：所有依赖指标与断言均有效；
+> - `stale_numeric`：依赖数值已变但未锁定，前端/导出时自动刷新芯片即可；
+> - `pending_suggestion`：位于 `locked_blocks` 的人工定稿段，数值变化不覆盖原文，生成红绿 `SuggestionPatch` 待人工接受；
+> - `claim_invalidated`：所依赖的断言由 `True` 翻转为 `False`（或核心值超阈值漂移），**强制标橙阻断导出**，直到总工/AI 重写定性论证并解除告警。
+
+---
+
+### 12.3 四大核心模块工程规范（接口与实现要点）
+
+#### 模块 1：`core/dag_engine.py`（确定性计算图 + 断言 + 影响半径引擎）
+
+- **对外接口签名**：
+  ```python
+  def evaluate(pack: Pack, state: State, scenario_id: str | None = None) -> EvalResult:
+      """合并 base + scenario overrides，按 Kahn 拓扑序执行全部公式与断言。"""
+
+  def simulate_change(pack: Pack, state: State, bindings: Bindings, patch: StatePatch) -> BlastRadiusReport:
+      """纯内存试算（不写盘）：对比变更前后 EvalResult，输出完整影响半径报告。"""
+
+  def commit_change(state: State, bindings: Bindings, patch: StatePatch, actor: str, reason: str) -> CommitResult:
+      """原子落盘 state.json，追加 snapshot，更新 bindings 中受影响段落状态与 SuggestionPatch。"""
+
+  def compare_scenarios(pack: Pack, state: State, left_id: str, right_id: str) -> ScenarioDiffTable:
+      """并行评估两个情景分支，返回所有指标与断言的并排差异表（可直接插入 Word）。"""
+  ```
+- **安全与精度硬规范**：
+  1. **AST 安全求值**：使用 Python `ast.parse(..., mode='eval')`，仅允许白名单节点（`BinOp`, `UnaryOp`, `Compare`, `BoolOp`, `IfExp`, `Name`, `Constant`, `Call`）与白名单函数（`sum`, `min`, `max`, `round`, `abs`, `len`, `col`, `delta_pct`），彻底杜绝任意代码执行。
+  2. **循环依赖拦截**：加载 `pack.yaml` 时执行 Kahn 拓扑排序；若检测到环（Cycle），启动阶段直接抛出 `CyclicFormulaError` 并指出成环节点路径。
+  3. **零浮点漂移**：所有金额、面积、比率计算在内部统一使用 `decimal.Decimal` 与 `ROUND_HALF_UP`，避免 `0.1 + 0.2 = 0.30000000000000004` 导致审校误报。
+- **`BlastRadiusReport` 标准输出结构**：
+  ```json
+  {
+    "changed_scalars": [
+      { "key": "total_inv", "old": 22652.79, "new": 23209.03, "delta": 556.24, "delta_pct": 0.0246 }
+    ],
+    "changed_tables": ["tbl_ch07_investment", "tbl_ch01_summary"],
+    "flipped_assertions": [
+      { "id": "assert_renewable_60", "old": true, "new": false, "severity": "error", "message": "..." }
+    ],
+    "invalidated_claims": ["ch05_525"],
+    "locked_block_suggestions": [
+      { "block_id": "ch05_522", "reason": "上游 total_area 变更，因本段已锁定，已生成红绿修订建议" }
+    ],
+    "eval_time_ms": 8.4
+  }
+  ```
+
+#### 模块 2：`core/excel_ingest.py`（任意客户 Excel 摄入与语义主键 Diff）
+
+- **标准处理流水线（5 步）**：
+  1. **双读解析**：使用 `openpyxl.load_workbook(..., data_only=False)` 与 `data_only=True` 同时读取同一 `.xlsx` 文件，每个单元格保留 `{raw_value, formula, sheet, coord}`；自动展开合并单元格（向下/向右填充主格值）并剔除纯空行。
+  2. **表头定位与小计行识别**：扫描前 10 行定位主表头行；识别含 `合计 / 小计 / 总计 / Total` 的行标记为 `_subtotal`（仅作校验对账，不作为叶子数据重复累加！）。
+  3. **两级表头语义映射（Schema Mapping）**：
+     - **Tier 1（0ms 确定性）**：匹配 `pack.yaml` 中的 `label` + `aliases` 词典 + 本项目已缓存的 `header_map_cache.json`；
+     - **Tier 2（DeepSeek Flash 兜底）**：仅当存在未命中列时，只将**表头行 + 3 行样例数据**（绝不传整表！）发给 Flash 输出标准映射 JSON，前端展示给用户确认一次后永久缓存。
+  4. **按 `primary_key` 做语义 Diff（集成 `target_scope` 过滤）**：
+     - 若用户上传时指定了 `target_scope`（如仅勾选 `7.1 投资估算`），只对作用域关联的语义表/标量执行比对，跳过无关 Sheet；
+     - 按主键匹配现有 `state.json`，输出 4 类确定性差异：`ADDED`（新增行）、`MODIFIED`（数值变更）、`REMOVED`（删除行）、`FORMULA_CHANGED`（客户修改了原计算逻辑）。
+  5. **串联试算**：将用户拟采纳的 Diff 构造为 `StatePatch`，自动调用 `dag_engine.simulate_change()`，把**单元格 Diff + 影响半径预览**一次性返回前端差异确认台。
+
+#### 模块 3：`core/excel_export.py`（导出带原生公式的双向 `.xlsx` 底稿）
+
+- **为什么必须带原生公式 + 隐藏语义列**：外部造价师/评审专家习惯用 Excel 检查合计是否作假。
+- **实现规范**：
+  1. 按 `pack.yaml` 为每张语义表生成独立 Sheet，另附首页 `00_核心参数总表`；
+  2. 汇总行写入真实 Excel 原生公式（如 `=SUM(C2:C15)`、`='02_投资估算明细'!C16`），使底稿在 WPS / Excel 中可自由查账；
+  3. 在每个 Sheet 末尾写入 1 列隐藏元数据列（`_semantic_key`），当外部人员改完底稿导回系统时，`excel_ingest.py` 命中隐藏列实现 **100% 确定性零损耗回流**。
+
+#### 模块 4：`core/docx_sync.py`（Word 精准回填与历史旧稿一次性迁移）
+
+- **报批导出态（工作簿 → `.docx`）**：
+  - 导出前执行前置门禁：若 `bindings.json` 中存在未处理的 `claim_invalidated` 段落或未决 `pending_suggestion`，弹出阻断清单（支持总工显式勾选“已知风险，强制导出草稿”）。
+  - 使用 `python-docx` / `docxtpl` 渲染：正文中的 `{{ scalar.total_inv }}` 直接注入 `EvalResult` 数值；表格按 `table_anchors` 原位填充行数据并继承模板表头字体、边框与列宽。
+- **历史 Word 旧稿冷启动迁移（`legacy_docx_import.py`，仅运行 1 次）**：
+  - 仅在接手客户已有 Word 初稿时触发：抽取 Word 中所有表格转为临时 CSV → 复用 `excel_ingest.py` 的表头映射与主键对齐写入 `state.json` → 完成后立即切换为「工作簿单向驱动 Word」模式，不再反向从 Word 抽数。
+
+---
+
+### 12.4 核心 REST API 契约（前后端对接清单）
+
+| 接口 | 方法 | 请求关键参数 | 返回核心载荷 | 性能目标 |
+| :--- | :---: | :--- | :--- | :---: |
+| `/api/projects/{id}/excel/preview-diff` | `POST` | `file` (`.xlsx`), `target_scope` (`["ALL"]` 或子节数组) | `header_mapping`, `semantic_diffs[]`, `blast_radius` | `< 1.5s`（含首次表头映射） |
+| `/api/projects/{id}/state/simulate` | `POST` | `scenario_id`, `patch` (标量/表行改动) | `eval_result`, `blast_radius`（纯内存，不落盘） | `< 50ms` |
+| `/api/projects/{id}/state/commit` | `POST` | `scenario_id`, `patch`, `actor`, `reason` | `snapshot_id`, `updated_bindings`, `suggestions[]` | `< 100ms` |
+| `/api/projects/{id}/state/rollback` | `POST` | `snapshot_id` | 回滚后的 `state` + `eval_result` | `< 100ms` |
+| `/api/projects/{id}/scenarios` | `POST` | `scenario_id`, `label`, `overrides` | 新建情景分支元数据与评估结果 | `< 50ms` |
+| `/api/projects/{id}/scenarios/compare` | `GET` | `left=base&right=plan_b` | 并排差异表（指标 + 断言对比 + 差额） | `< 50ms` |
+| `/api/projects/{id}/export/xlsx` | `GET` | `scenario_id` | 带原生公式与隐藏语义键的 `.xlsx` 文件流 | `< 500ms` |
+| `/api/projects/{id}/export/docx` | `POST` | `scenario_id`, `allow_draft_warnings` | 报批级 `.docx` 文件流（或阻断清单 JSON） | `< 2.0s` |
+
+---
+
+### 12.5 工业级边界条件与 QA 验收测试用例
+
+上线前必须全部通过以下 **8 项自动化验收测试（`pytest`）**：
+
+| 用例编号 | 验收场景 | 输入操作 | 预期通过标准 |
+| :---: | :--- | :--- | :--- |
+| **T1** | 循环公式拦截 | 在 `pack.yaml` 中构造 `A = B + 1; B = A + 1` | 加载即抛 `CyclicFormulaError` 并给出成环路径，绝不死循环 |
+| **T2** | Excel 插行与改列名免疫 | 在原估算表第 3 行插入 2 行新子项，并将“投资金额”改名为“合价(万元)”后上传 | 按主键准确识别出 2 条 `ADDED` 与原有行变更，下游 `total_inv` 公式不断链 |
+| **T3** | 小计行防重复累加 | 上传含“建筑工程小计”“总计”行的 Excel | 小计行被标记为 `_subtotal` 仅用于对账，绝不计入 `SUM(cost_items.amount)` |
+| **T4** | 断言翻红 → 定性结论失效 | 修改暖通设备表使 `renewable_ratio` 从 `1.00` 降至 `0.55` | `assert_renewable_60` 翻转为 `False`，`ch05_525` 状态自动变为 `claim_invalidated` 并标橙阻断报批导出 |
+| **T5** | 人工锁定段保护 | `ch05_522` 已加锁，修改上游 `above_ground_area` 并提交 | `ch05_522` 原文**字节级未改动**，同时生成 1 条 `pending_suggestion` 红绿建议卡 |
+| **T6** | 情景沙盘隔离性 | 创建 `plan_b` 修改 `underground_area=5200` 并对比 `base` | `base` 分支所有数值零污染；切换回 `base` 后 `state_hash` 与创建前完全一致 |
+| **T7** | 精度零浮点漂移 | 连续输入 100 项两位小数金额并计算 5% 预备费 | `Decimal` 结果与手工算盘/原生 Excel `ROUND` 误差严格为 `0.00` |
+| **T8** | 性能与快照回滚 | 导入 2,000 行明细 Excel，提交后执行 `rollback` | `simulate_change` `< 80ms`，`rollback` 后全图指标与段落状态 100% 还原 |
+
+---
+
+### 12.6 两周 MVP 实施排期（按 ROI 排序）
+
+| 阶段 | 时间 | 核心交付物 | 里程碑验收口径 |
+| :--- | :---: | :--- | :--- |
+| **Sprint 1：计算图内核闭环** | 第 1 周（Day 1–5） | `pack.yaml`（学校可研包）+ `state.json` + `bindings.json` + `core/dag_engine.py` + `pytest` T1/T4/T5/T6/T7 | 改任意输入 50ms 内输出影响半径、断言翻红标橙、支持方案 A/B 切换与回滚 |
+| **Sprint 2A：Excel 双向打通** | 第 2 周（Day 6–8） | `core/excel_ingest.py` + `core/excel_export.py` + `pytest` T2/T3/T8 | 任意客户 `.xlsx` 上传后产出语义 Diff；导出带原生公式底稿改完可无损导回 |
+| **Sprint 2B：Word 回填与联调** | 第 2 周（Day 9–10） | `core/docx_sync.py` + 前端多 Sheet 工作簿与影响半径弹窗联调 | 一键导出报批 `.docx`，全篇 1–10 章表格与正文数字 0 误差闭合 |
