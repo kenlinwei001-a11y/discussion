@@ -820,3 +820,9 @@ assertions:                            # 硬红线断言（由 True 翻转为 Fa
 | <span style="color:#D83B2D">**1. 状态/枚举/开关事实**</span> | <span style="color:#D83B2D">`绿建三星`、`抗震8度`、`供热选型`、`场区古树`</span> | <span style="color:#D83B2D">直接作为 `enum / boolean` 存入 `state.json.scalars`，复用 `dag_engine.py` 跑 `IF...THEN` 规则断言（如 `heating_type != '独立燃气锅炉'`）并输出 `BlastRadiusReport`</span> | <span style="color:#D83B2D">不单独建规则引擎，与数值标量共用一套快照与情景沙盘</span> |
 | <span style="color:#D83B2D">**2. 定性要求/评审意见**</span> | <span style="color:#D83B2D">纪要要求“补充屋面声学隔振”、退线/错峰施工承诺</span> | <span style="color:#D83B2D">统一抽象为系统保留表 `requirements`（`req_id` + 来源 + 落位章节 + 落实状态），走主键 Diff 与覆盖率断言，直接对接第 10 章「审校清单」</span> | <span style="color:#D83B2D">不做字符串硬拼接改写正文，由 LLM 按要求生成红绿建议态</span> |
 | <span style="color:#D83B2D">**3. 纯叙事与修辞段落**</span> | <span style="color:#D83B2D">宏观政策背景、区域发展概况、总工润色措辞</span> | <span style="color:#D83B2D">复用第 10 章「段落级文本红绿 Diff + `locked_blocks` 防覆盖保护」</span> | <span style="color:#D83B2D">**严禁强行拆成三元组塞进 DAG 演算**，避免系统过度工程化</span> |
+
+> [!CAUTION]
+> **<span style="color:#D83B2D">🔴 【2026-12-17 补充红线：非结构化文本迭代演进规范（Bind-First, Overflow-Safe）】</span>**
+> 1. <span style="color:#D83B2D">**严禁运行期动态新建图谱或自由发明新本体类型**：用户迭代输入的非结构化文本（纪要/补充说明/聊天记录）一律以不可变 **Graph Patch（增量补丁）** 合入同一张项目图，不得修改当前项目的冻结 `pack.yaml` Schema，确保计算图确定性与快照一键回滚。</span>
+> 2. <span style="color:#D83B2D">**80/20 对齐与溢出兜底（`unmapped_notes`）**：优先绑定 `pack.yaml` 已有槽位/表/枚举（80%）；对确属超纲的突发背景事实（如“地块东南角发现文物勘探点”“周末操场拟向社区开放”），除定性要求写入 `requirements` 外，其余统一封装为受控溢出节点 `unmapped_notes`（含 `note_id`、原文出处、挂接章节 ID），既不丢信息，也不污染主干计算图。</span>
+> 3. <span style="color:#D83B2D">**跨项目人工晋升（Promote）**：单个项目内溢出节点仅作挂接引用；当同类溢出节点在多个项目高频出现时，在项目复盘阶段由架构师人工审核后晋升至下一版 `pack.yaml` 主干本体（而非运行期由 LLM 自动改表）。</span>
