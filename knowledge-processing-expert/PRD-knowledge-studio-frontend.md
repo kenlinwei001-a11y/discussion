@@ -1,6 +1,6 @@
 # 「知识处理专家」前端产品需求文档（PRD）
 
-> **文档版本**：`v2.1（边界定稿版 · 已对接 v2.4 全闭环脚本）` ｜ **编制日期：2026-12-17**  
+> **文档版本**：`v2.2（边界定稿版 · 集成 PageIndex DSH/MCP 插件契约）` ｜ **编制日期：2026-12-17**  
 > **所属目录**：`knowledge-processing-expert/`（与 [工程架构方案](./plan-c-shape-pack-expert.md) 及 [v2.4 专家 ZIP](./知识处理专家-方案C重构版-v2.4.zip) 同目录交付）  
 > **视觉基线**：100% 继承 [推演写作工作台](../docs/writing-harness-workspace.html) 的 **曜石黑 + 板岩钢蓝 + 赤陶橙三色系统、Apple 液态磨砂玻璃材质、极简二态与灵动岛交互范式**。
 
@@ -17,7 +17,8 @@
   1. `shape-extraction.yaml`（冻结抽取形包）→ 喂给上游 **客户信息输入抽取专家**；
   2. `pack.yaml`（AST 可执行算式 + 逻辑校验断言）→ 喂给 **写作底座 `dag_engine`**；
   3. `gold_snippets/ch01–ch10`（10 章 300 字 `[SLOT]` 脱敏标杆切片）→ 喂给 **写作专家团** 做风格迁移且物理杜绝老项目串台；
-  4. `rejections.yaml`（从历史过会批注沉淀的高发退审/避坑经验）→ 喂给写作台核心节点防退审。
+  4. `rejections.yaml`（从历史过会批注沉淀的高发退审/避坑经验）→ 喂给写作台核心节点防退审；
+  5. **`ref_tree.json`（PageIndex 脱敏历史参考树）**→ 随垂类插件自动挂载，未来由 **WorkDSH 独立 PageIndex 插件通过 MCP** 统一对外提供只读检索（供写作专家团查子节覆盖要点与历史引用政策，物理隔离老项目数值）。
 
 ---
 
@@ -97,6 +98,15 @@
 #### 子 Tab 2.4：历史退审/避坑经验（`rejections.yaml`）
 - 卡片化管理从历史过会批注与评审纪要中沉淀的高频质疑（含 `触发章节 / 高危质疑 / 推荐封堵口径`），支持增删改启停，直接供给推演写作台 20% 核心节点的红蓝微循环。
 
+#### 子 Tab 2.5：PageIndex 脱敏参考树（`ref_tree.json` · DSH MCP 插件数据源）
+- **中央画布**：按 304 大纲层级展开 `cross_doc_aligner.py --out-tree` 生成的脱敏目录树（第 1–10 章 → 子节），点击任意节点可视化审校与微调：
+  - `coverage_topics[]`（本节覆盖的要点与子题清单，数字已自动脱敏为 `[SLOT]`）；
+  - `cited_policies[]`（历史标杆报告在本节引用过的政策/国标文号清单）；
+- **右侧校验抽屉（DSH PageIndex MCP 试查沙盒）**：
+  - 模拟未来 **WorkDSH PageIndex 插件** 的 2 个极简 MCP 工具，供专家发布前现场验真：
+    1. `pageindex_get_node(plugin_id, section_id)`（90% 场景 0ms 按章节号直取覆盖要点与引用政策）；
+    2. `pageindex_search_tree(plugin_id, query, top_k=3)`（10% 跨章树导航，返回脱敏节点，零老项目数值泄露）。
+
 ---
 
 ### 视图 ③：样板试跑与不可变版本发布（下游验真 + 绝不炸在途项目）
@@ -123,7 +133,8 @@
 | 形包槽位保存与一致性校验 | `PUT /api/studio/plugins/{id}/shape-extraction` | `shape_to_pack.py --validate-shape` |
 | 算式编辑与 AST 实时试算 | `POST /api/studio/plugins/{id}/pack/simulate` & `PUT .../pack` | `shape_to_pack.py` + `dag_engine` |
 | 脱敏扫描 / 漏脱敏修复 / 误脱敏还原 | `POST /api/studio/plugins/{id}/snippets/{ch}/sanitize` | `snippet_desensitizer.py` |
-| 样板试跑与 10 项 E2E 门禁 | `POST /api/studio/plugins/{id}/eval` | `eval_plugin_e2e.py` + `gate_cli.py` |
+| PageIndex 参考树编辑与 MCP 试查 | `PUT /api/studio/plugins/{id}/ref-tree` & `POST .../ref-tree/query` | `cross_doc_aligner.py` / DSH PageIndex MCP（`pageindex_get_node` / `pageindex_search_tree`） |
+| 样板试跑与 14 项 E2E 门禁 | `POST /api/studio/plugins/{id}/eval` | `eval_plugin_e2e.py` + `gate_cli.py` |
 | 不可变版本发布与回滚 | `POST /api/studio/plugins/{id}/publish` & `/rollback` | 原子写入 `plugins/<id>/releases/vX.Y/` |
 
 ---
