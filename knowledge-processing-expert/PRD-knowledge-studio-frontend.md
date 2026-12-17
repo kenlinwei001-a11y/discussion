@@ -1,7 +1,7 @@
 # 「知识处理专家」前端产品需求文档（PRD）
 
-> **文档版本**：`v2.0（边界定稿版 · 红蓝对抗审校通过）` ｜ **编制日期：2026-12-17**  
-> **所属目录**：`knowledge-processing-expert/`（与 [工程架构方案](./plan-c-shape-pack-expert.md) 及 [v2.3 专家 ZIP](./知识处理专家-方案C重构版-v2.3.zip) 同目录交付）  
+> **文档版本**：`v2.1（边界定稿版 · 已对接 v2.4 全闭环脚本）` ｜ **编制日期：2026-12-17**  
+> **所属目录**：`knowledge-processing-expert/`（与 [工程架构方案](./plan-c-shape-pack-expert.md) 及 [v2.4 专家 ZIP](./知识处理专家-方案C重构版-v2.4.zip) 同目录交付）  
 > **视觉基线**：100% 继承 [推演写作工作台](../docs/writing-harness-workspace.html) 的 **曜石黑 + 板岩钢蓝 + 赤陶橙三色系统、Apple 液态磨砂玻璃材质、极简二态与灵动岛交互范式**。
 
 ---
@@ -59,9 +59,9 @@
 ### 视图 ①：语料建图与形值提炼（3 份历史报告 + 304 大纲 → 共性“形”）
 **核心心智**：让专家亲眼看见系统如何把 3 份不同项目的历史过会报告横向对齐，**提炼出跨项目共性结构（形）**，并**剥离各自的项目专属数据（值）**。
 
-1. **两格极简投料区（严守边界，无国标投料）**
-   - **格 1（3 份历史过会标杆报告）**：支持拖拽上传 `.docx` / `.pdf`，展示页数、解析状态与脱敏指纹；
-   - **格 2（304 法定大纲）**：默认挂载 `core/outline-gov-2023.yaml`（第 1–10 章法定骨架），支持查看章节映射树。
+1. **极简投料区 + 预置 304 大纲选择器（严守边界，无国标投料，零重复上传 304）**
+   - **顶部基准大纲选择器**：默认自动挂载平台预置只读基线 **`🔵 已内置 · 发改投资规〔2023〕304号大纲 (core/outlines/gov-304-2023.json)`**（点开可预览法定目录树；仅当未来国家换新版大纲时才点 `＋ 导入自定义大纲 JSON`）；
+   - **主投料区（3 份历史过会标杆报告）**：支持拖拽上传 `.docx` / `.pdf`（含会上标注/修订版），展示页数、解析状态与脱敏指纹。
 2. **形值分离横向对齐面板（中央主区）**
    - 点击主按钮 **`⚡ 启动七道工序形值提炼`**（后端直连 `pipeline_runner.py` + `kp_tools.py`），流式展示：
      - **横向共性提炼表**：左侧为提炼出的共性槽位/骨架（形，如 `总建筑面积`、`容积率`、`人均科研面积`），右侧并列展示 3 份历史报告中被剥离的样本值（值，以浅灰删除线样式表明“已剥离，绝不入库”），并标注共性命中率（如 `3/3 报告共有 → 建议设为必填槽位`）。
@@ -119,7 +119,7 @@
 
 | 前端动作 | REST / SSE 接口 | 后端直接调用的 `v2.3` 脚本 |
 | :--- | :--- | :--- |
-| 七道工序形值提炼与质量审计 | `POST /api/studio/plugins/{id}/extract-shape` + `GET .../stream` | `pipeline_runner.py` + `kp_tools.py` |
+| 七道工序形值提炼与质量审计 | `POST /api/studio/plugins/{id}/extract-shape` + `GET .../stream` | `cross_doc_aligner.py` + `table_formula_miner.py` + `extract_docx_comments.py` + `pipeline_runner.py` |
 | 形包槽位保存与一致性校验 | `PUT /api/studio/plugins/{id}/shape-extraction` | `shape_to_pack.py --validate-shape` |
 | 算式编辑与 AST 实时试算 | `POST /api/studio/plugins/{id}/pack/simulate` & `PUT .../pack` | `shape_to_pack.py` + `dag_engine` |
 | 脱敏扫描 / 漏脱敏修复 / 误脱敏还原 | `POST /api/studio/plugins/{id}/snippets/{ch}/sanitize` | `snippet_desensitizer.py` |
