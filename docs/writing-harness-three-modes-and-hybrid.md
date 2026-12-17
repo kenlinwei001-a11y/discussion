@@ -6,7 +6,7 @@
 > - **第 0 章（必读）**：用大白话讲清 **Writing Harness 是什么、整体 4 层结构长什么样**，以及对团队现有 **2 份专家 ZIP 包** 的客观评价（为什么不推倒重来、只需补哪几块）。
 > - **第 1–9 章（架构与工程细节）**：三种架构模式对比、方案 C 目录结构、确定性计算与硬门禁设计。
 > - **第 10–11 章（前端对齐与落地路线）**：类 Word 富媒体工作台、极简二态、12 个 `/` 命令、4 类全链路溯源与双专家融合路径。
-> - **第 12 章（2026-12-17 新增 · 工业级开发说明书）**：**通用语义计算图内核（Semantic DAG）+ Excel / Word 双向投影 + 断言驱动定性失效预警 + 情景沙盘** 完整数据契约、模块接口、API 与验收测试。
+> - **第 12 章（<span style="color:#D83B2D">🔴 2026-12-17 新增 · 工业级开发说明书</span>）**：**通用语义计算图内核（Semantic DAG）+ Excel / Word 双向投影 + 断言驱动定性失效预警 + 情景沙盘 + 非表格数据边界** 完整数据契约、模块接口、API 与验收测试。
 >
 > **业务约束基线**：主力模型 **DeepSeek Flash（90%）+ Reasoner（10% 盲审）**｜当前 **单垂类 MVP（学校可研）**｜未来 **多行业工程咨询平台**。
 >
@@ -445,9 +445,12 @@ routing:
 
 ---
 
-## 12. 通用语义计算图底座与 Excel / Word 双向投影开发说明书（2026-12-17 新增）
+## <span style="color:#D83B2D">🔴 12. 通用语义计算图底座与 Excel / Word 双向投影开发说明书（2026-12-17 新增）</span>
 
-> **编制日期**：2026-12-17  
+> [!CAUTION]
+> **<span style="color:#D83B2D">【2026-12-17 新增修订说明】</span>**：本章（`12.1–12.7`）为 `2026-12-17` 新增的工业级底座开发说明书，包含通用语义计算图内核（Semantic DAG）、Excel / Word 双向投影、断言驱动定性失效预警、情景沙盘及非表格数据复用边界。
+
+> **编制日期**：<span style="color:#D83B2D">2026-12-17</span>  
 > **文档定位**：工业级工程研发说明书（可直接用于前后端研发拆解、接口联调与 QA 验收）  
 > **适用范围**：单垂类学校可研 MVP → 跨行业通用长文档与数据协同平台（医院、数据中心、产业园区、环评、财务尽调、招股书等）
 
@@ -520,7 +523,7 @@ scalars:                               # 标量输入定义（含类型、单位
   other_cost:         { label: "工程建设其他费", unit: "万元", type: "number", min: 0 }
   reserve_rate:       { label: "基本预备费率",   unit: "%",    type: "number", default: 0.05 }
   renewable_ratio:    { label: "可再生能源占比", unit: "%",    type: "number", min: 0, max: 1 }
-  # 非表格强条件（enum / boolean），复用同一套 Semantic Diff 与规则断言引擎：
+  # 🔴 [2026-12-17 补充] 非表格强条件（enum / boolean），复用同一套 Semantic Diff 与规则断言引擎：
   green_star:         { label: "绿建等级",       type: "enum",    options: ["一星", "二星", "三星"], default: "三星" }
   heating_type:       { label: "供热方式",       type: "enum",    options: ["地源热泵+空气源", "市政热力", "独立燃气锅炉"] }
   has_ancient_trees:  { label: "场区存在古树",   type: "boolean", default: true }
@@ -807,12 +810,13 @@ assertions:                            # 硬红线断言（由 True 翻转为 Fa
 
 ---
 
-### 12.7 非表格数据的复用边界（不造第二套引擎，防过度设计）
+### <span style="color:#D83B2D">🔴 12.7 非表格数据的复用边界（2026-12-17 补充：不造第二套引擎，防过度设计）</span>
 
-非表格数据按“是否会引发跨章连锁反应”分为 3 层，**全部复用现有底座，不新增平行系统**：
+> [!CAUTION]
+> <span style="color:#D83B2D">非表格数据按“是否会引发跨章连锁反应”分为 3 层，**全部复用现有底座，不新增平行系统**（本节及 §12.2.1 中的 `enum / boolean` 扩展为 2026-12-17 增量补充）：</span>
 
 | 非表格层级 | 典型示例 | 复用机制（零重复建设） | 明确边界（不做什么） |
 | :--- | :--- | :--- | :--- |
-| **1. 状态/枚举/开关事实** | `绿建三星`、`抗震8度`、`供热选型`、`场区古树` | 直接作为 `enum / boolean` 存入 `state.json.scalars`，复用 `dag_engine.py` 跑 `IF...THEN` 规则断言（如 `heating_type != '独立燃气锅炉'`）并输出 `BlastRadiusReport` | 不单独建规则引擎，与数值标量共用一套快照与情景沙盘 |
-| **2. 定性要求/评审意见** | 纪要要求“补充屋面声学隔振”、退线/错峰施工承诺 | 统一抽象为系统保留表 `requirements`（`req_id` + 来源 + 落位章节 + 落实状态），走主键 Diff 与覆盖率断言，直接对接第 10 章「审校清单」 | 不做字符串硬拼接改写正文，由 LLM 按要求生成红绿建议态 |
-| **3. 纯叙事与修辞段落** | 宏观政策背景、区域发展概况、总工润色措辞 | 复用第 10 章「段落级文本红绿 Diff + `locked_blocks` 防覆盖保护」 | **严禁强行拆成三元组塞进 DAG 演算**，避免系统过度工程化 |
+| <span style="color:#D83B2D">**1. 状态/枚举/开关事实**</span> | <span style="color:#D83B2D">`绿建三星`、`抗震8度`、`供热选型`、`场区古树`</span> | <span style="color:#D83B2D">直接作为 `enum / boolean` 存入 `state.json.scalars`，复用 `dag_engine.py` 跑 `IF...THEN` 规则断言（如 `heating_type != '独立燃气锅炉'`）并输出 `BlastRadiusReport`</span> | <span style="color:#D83B2D">不单独建规则引擎，与数值标量共用一套快照与情景沙盘</span> |
+| <span style="color:#D83B2D">**2. 定性要求/评审意见**</span> | <span style="color:#D83B2D">纪要要求“补充屋面声学隔振”、退线/错峰施工承诺</span> | <span style="color:#D83B2D">统一抽象为系统保留表 `requirements`（`req_id` + 来源 + 落位章节 + 落实状态），走主键 Diff 与覆盖率断言，直接对接第 10 章「审校清单」</span> | <span style="color:#D83B2D">不做字符串硬拼接改写正文，由 LLM 按要求生成红绿建议态</span> |
+| <span style="color:#D83B2D">**3. 纯叙事与修辞段落**</span> | <span style="color:#D83B2D">宏观政策背景、区域发展概况、总工润色措辞</span> | <span style="color:#D83B2D">复用第 10 章「段落级文本红绿 Diff + `locked_blocks` 防覆盖保护」</span> | <span style="color:#D83B2D">**严禁强行拆成三元组塞进 DAG 演算**，避免系统过度工程化</span> |
