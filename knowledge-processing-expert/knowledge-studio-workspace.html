@@ -517,8 +517,9 @@
               <div class="card-head">
                 <div class="card-title">公式与标准约束</div>
                 <div style="display:flex;gap:6px;">
+                  <button class="btn btn-glass btn-sm" id="stdScopeBtn" onclick="openStdModal()">关联标准库（3）</button>
                   <button class="btn btn-glass btn-sm" onclick="addLogicRow()">新增约束</button>
-                  <button class="btn btn-glass btn-sm" onclick="showToast('已完成公式与约束的标准条款匹配')">匹配标准条款</button>
+                  <button class="btn btn-glass btn-sm" onclick="rebindStandards()">匹配标准条款</button>
                   <button class="btn btn-terra btn-sm" onclick="simulateBreach()">超标试算</button>
                 </div>
               </div>
@@ -627,6 +628,10 @@
               <div id="metaProjList" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
             </div>
             <div class="meta-field" style="margin-top:10px;">
+              <label style="display:flex;justify-content:space-between;align-items:center;"><span>关联标准库</span><button class="act-link" onclick="openStdModal()">配置</button></label>
+              <div id="metaStdList" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+            </div>
+            <div class="meta-field" style="margin-top:10px;">
               <label>适用范围与描述</label>
               <textarea id="metaDesc" rows="2" oninput="onMetaChange()">适用于政府投资高校科研及实验用房可研编制，涵盖规模核定、投资估算、绿建指标及高频评审要点。</textarea>
             </div>
@@ -683,6 +688,25 @@
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="btn btn-glass" onclick="closeUploadModal()">取消</button>
       <button class="btn btn-obsidian" onclick="confirmUploadReport()">确认上传并融合</button>
+    </div>
+  </div>
+</div>
+
+<!-- STANDARD LIBRARY SCOPE MODAL -->
+<div class="modal-mask" id="stdModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong style="font-size:15px;">关联标准库</strong>
+      <button class="r-del" style="font-size:20px;" onclick="closeStdModal()">×</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:10px;background:rgba(100,134,149,0.10);margin-bottom:10px;">
+      <span style="font-size:12px;font-weight:600;color:var(--tone-slate-deep);">仅限现行有效版本</span>
+      <button class="ios-toggle on" id="stdActiveOnly" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <div id="stdSetList" style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-glass" onclick="closeStdModal()">取消</button>
+      <button class="btn btn-obsidian" onclick="confirmStdScope()">确认并匹配</button>
     </div>
   </div>
 </div>
@@ -791,6 +815,41 @@
   ];
 
   const metaTags = ['建筑工程-实验室', '建筑工程-教学楼', '建筑工程-食堂'];
+  const standardSets = [
+    { id: 'gb-common', name: '国家现行建筑通用标准', desc: 'GB 50015 / GB 50189 / GB 55015 等 18 项', tag: '正文命中', on: true },
+    { id: 'edu-res', name: '高校科研用房专项标准', desc: '建标 191-2018 等 6 项', tag: '正文命中', on: true },
+    { id: 'bj-green', name: '北京市绿色建筑与补助政策', desc: '京发改〔2023〕1309号 等 9 项', tag: '区域匹配', on: true },
+    { id: 'edu-k12', name: '中小学建设标准集', desc: 'GB 50099 / 京教建〔2022〕2号 等 7 项', tag: '可选', on: false },
+    { id: 'med-hosp', name: '医疗卫生建筑标准集', desc: '建标 110 等 8 项', tag: '可选', on: false }
+  ];
+
+  function openStdModal() { renderStdSetList(); document.getElementById('stdModal').classList.add('open'); }
+  function closeStdModal() { document.getElementById('stdModal').classList.remove('open'); }
+  function renderStdSetList() {
+    document.getElementById('stdSetList').innerHTML = standardSets.map((s,i)=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,0.82);border:1px solid var(--glass-border);">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;"><strong style="font-size:12.5px;">${s.name}</strong><span class="pill ${s.tag==='可选'?'pill-ink':'pill-slate'}">${s.tag}</span></div>
+          <div style="font-size:11px;color:var(--ink-3);margin-top:2px;">${s.desc}</div>
+        </div>
+        <button class="ios-toggle ${s.on?'on':''}" onclick="standardSets[${i}].on=!standardSets[${i}].on;renderStdSetList()"></button>
+      </div>`).join('');
+  }
+  function confirmStdScope() {
+    closeStdModal(); updateStdScopeUI(); rebindStandards();
+  }
+  function updateStdScopeUI() {
+    const active = standardSets.filter(s=>s.on);
+    const btn = document.getElementById('stdScopeBtn');
+    if (btn) btn.textContent = `关联标准库（${active.length}）`;
+    const ml = document.getElementById('metaStdList');
+    if (ml) ml.innerHTML = active.length ? active.map(s=>`<span class="pill pill-slate">${s.name}</span>`).join('') : '<span class="pill pill-ink">未限定</span>';
+  }
+  function rebindStandards() {
+    const n = standardSets.filter(s=>s.on).length;
+    const activeOnly = document.getElementById('stdActiveOnly')?.classList.contains('on');
+    markSynced(`已在 ${n} 组${activeOnly?'现行有效':''}标准库中完成逆向条款匹配`);
+  }
 
   function markSynced(msg) {
     const now = new Date();
@@ -805,6 +864,7 @@
     const tl = document.getElementById('metaTagList'), pl = document.getElementById('metaProjList');
     if (tl) tl.innerHTML = metaTags.map((t,i)=>`<span class="pill pill-slate">${t} <span style="cursor:pointer" onclick="metaTags.splice(${i},1);renderMetadata();markSynced('已同步分类标签')">×</span></span>`).join('');
     if (pl) pl.innerHTML = reports.map(r=>`<span class="pill pill-ink">${r.name.replace(/\.(docx|pdf)$/i,'')}</span>`).join('');
+    updateStdScopeUI();
   }
   function onMetaChange() {
     const nm = (document.getElementById('metaName')?.value || '').trim();
@@ -910,9 +970,15 @@
       const cap = parseFloat(document.getElementById('jbCapInput')?.value || 45.0);
       const totalArea = sbState.above + sbState.under, apr = totalArea / sbState.res;
       const jbOk = apr <= cap;
+      const curRule = stdLinksData[selectedStdIdx] || stdLinksData[0];
       extraHtml = `
         <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.78);font-size:12px;">
-          <div style="font-weight:700;margin-bottom:6px;">实时公式与红线试算</div>
+          <div style="font-weight:700;margin-bottom:5px;">逆向推导链</div>
+          <div style="font-size:11.5px;color:var(--ink-2);line-height:1.65;margin-bottom:8px;padding:7px 9px;border-radius:8px;background:rgba(20,21,21,0.03);">
+            <div><strong>依据条款：</strong>${curRule ? curRule.clause : '-'}</div>
+            <div><strong>推导表达：</strong><code>${curRule ? curRule.content : '-'}</code></div>
+          </div>
+          <div style="font-weight:700;margin-bottom:6px;">阈值试算</div>
           <div class="input-mini-grid" style="margin-bottom:8px;">
             <div class="mini-field"><label>地上+地下总建面</label><input type="number" value="${totalArea}" oninput="sbState.above=+this.value||0;sbState.under=0;openSourcePreview('${srcKey}',${activeDocTab})"/></div>
             <div class="mini-field"><label>服务人数 (人)</label><input type="number" value="${sbState.res}" oninput="sbState.res=+this.value||1;openSourcePreview('${srcKey}',${activeDocTab})"/></div>

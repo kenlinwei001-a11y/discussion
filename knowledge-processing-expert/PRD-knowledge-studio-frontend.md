@@ -39,5 +39,7 @@
 | `region_scope` | 适用区域 | `VARCHAR(32)` | `全国通用` / `北京` / `上海` / `广东` 等 |
 | `category_tags` | 分类标签 | `JSONB (string[])` | 建筑单体与专题标签，如 `["建筑工程-实验室", "建筑工程-食堂"]`，支持自由增删 |
 | `source_projects` | 来源项目名称 | `JSONB (string[])` | 自动关联已导入的历史过会报告项目名称，用于溯源审计 |
+| `linked_standard_sets` | 关联标准库 | `JSONB (string[])` | 参与逆向思维链推导的外部标准集（默认按正文命中与行业区域自动预选，支持人工勾选微调，写作端复用同一范围） |
+| `active_standards_only` | 仅限现行有效版本 | `BOOLEAN`（默认 `true`） | 防止已废止旧版标准污染逆向推导链 |
 | `description` | 适用范围与描述 | `TEXT` | 面向检索与团队复用的适用边界与说明 |
 | `sync_status` / `updated_at` / `owner` | 同步状态 / 最近同步 / 维护人 | 系统审计字段 | 任意编辑自动落库并刷新时间戳，同时挂载 14 项完整性校验结果 |
