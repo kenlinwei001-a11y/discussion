@@ -446,6 +446,8 @@ routing:
 
 ---
 
+<div style="color:#D83B2D">
+
 ## <span style="color:#D83B2D">🔴 12. 通用语义计算图底座与 Excel / Word 双向投影开发说明书（2026-12-17 新增）</span>
 
 > [!CAUTION]
@@ -892,9 +894,14 @@ assertions:                            # 硬红线断言（由 True 翻转为 Fa
      }
      ```
    - 所有章节 Writer 启动时注入 `core_theses` + 本章 `chapter_contracts`，**事前定调比事后盲审返工便宜 10 倍**，根除车轱辘话重复。
-2. **板斧 2：每章 Skill 挂载「1 段 300 字脱敏过会标杆切片」（Few-Shot Style Transfer）**
-   - 在 `ch01`–`ch10` 每个 Skill 的参考段中，精选 **1 段 300 字已过会真实标杆报告正文**（具体数字替换为 `[SLOT]` 占位符，只留老总工的因果转折与论证密度）。
-   - Flash 对抽象风格指令敏感度低，但对 1 段标杆切片的句式迁移能力极强，零代码即大幅消除“AI 填空腔”。
+2. **板斧 2：每章挂载「1 段 300 字脱敏过会标杆切片」（Few-Shot Style Transfer · 与现有 `writing-core` 无缝复用）**
+   - **现状复用，绝不重造轮子**：现有 `writing-core` 已具备两个成熟组件——① `references/think-tank-style.md`（单句「定调 / 定形 / 定策」提法与禁用绝对化词）；② `references/reference-handoff.yaml` + `shape/reference_pack.py` + `shape/reference_guard.py`（客户指定历史参考报告的按节读取与防串数守卫）。本方案直接在其上建立**三级路由**：
+     1. **客户已选定历史参考报告（触发 `reference.selected`）**：优先走现有 `reference-handoff.yaml`（`mode: structure+wording`）+ `reference_guard.py` 防串数；
+     2. **未选定参考报告 / 默认冷启动**：自动加载对应行业包内置的 **`packs/<行业>/gold_snippets/chXX.md`**（每章仅 1 段 ~300 字脱敏过会标杆正文，所有数值/专名已替换为 `[SLOT]` 占位符，零串数风险、上下文 ≤400 Token）；
+     3. **文体与禁词统一收敛**：无论走路由 1 还是路由 2，均叠加现有 `think-tank-style.md` 的单句提法规范，且 `verify.py` 的 `V11` 黑名单直接合并 `think-tank-style.md` 第 4 节语域禁词（“真正、完美、领先、颠覆、一流”等），一处维护、全篇生效。
+   - **标杆切片生产与注入步骤（具体怎么做）**：
+     - **离线制作（每行业只需做 1 次，约 1 小时）**：从 1 份已过会标杆报告第 1–10 章各截 1 段论证最密的核心段 → 跑脱敏脚本将数字、项目名、地名替换为 `[SLOT]` → 存为 `packs/<行业>/gold_snippets/ch01.md`～`ch10.md`；
+     - **运行期注入**：`chapter-writer` 启动时按 `chapter` 编号自动读取对应 `chXX.md`，拼入系统 Prompt 的 `## 风格示范（仅学因果转折与论证密度，严禁照抄内容）` 块，Flash 即可直接迁移老总工行文质感。
 3. **板斧 3：三波次「3 句接力棒（`chapter_takeaways.json`）」+ `V11` AI 套话黑名单**
    - Wave 1 每章定稿后自动提炼 **3 句核心结论（≤150 字/章）** 传给 Wave 2/3（全篇上下文增量仅 ~600 Token），使第 7 章造价、第 9 章风险、第 10 章结论自然引用上游具体技术方案，形成“通篇一体感”；
    - 在 `verify.py` 新增 **`V11` 确定性正则黑名单**：自动拦截/提示替换“综上所述、值得注意的是、具有深远意义、赋能、抓手、显而易见”等典型 AI 套话。
@@ -937,3 +944,5 @@ assertions:                            # 硬红线断言（由 True 翻转为 Fa
 | **T11** | 拷问 3 | 全篇生成后检查 `argument_spine` 执行与 `V11` 套话扫描 | 各章零重复抄写项目概况，Wave 2/3 显式引用 Wave 1 具体方案，`V11` AI 套话命中率为 0 |
 | **T12** | 拷问 6 | 模拟 2 名工程师基于同一 `base_version=5` 并发修改 `eng_cost` | 第 1 人成功（版本升至 6），第 2 人收到 `HTTP 409` 及双方差异，无静默覆盖 |
 | **T13** | 拷问 6 | 向 Web 检索注入含项目名、地块号 `1016-031` 与投资额的 Query；随后切至 `air_gapped` 模式 | 脱敏网关 100% 剔除敏感实体并记审计日志；`air_gapped` 模式下全流程 0 次外网请求 |
+
+</div>
