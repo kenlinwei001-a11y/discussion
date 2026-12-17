@@ -350,6 +350,13 @@
   }
   .meta-field input:focus, .meta-field select:focus, .meta-field textarea:focus { border-color: var(--tone-slate); background: #FFF; }
   .meta-field input[readonly] { background: rgba(20,21,21,0.035); color: var(--ink-3); font-family: var(--font-mono); font-size: 12px; }
+  .inline-inp { width: 100%; padding: 4px 7px; border-radius: 7px; border: 1px solid var(--tone-slate-bd); background: #FFF; font-family: inherit; font-size: 12px; color: var(--ink); outline: none; }
+  .act-link { border: none; background: transparent; cursor: pointer; font-size: 11.5px; font-weight: 600; color: var(--tone-slate-deep); padding: 2px 5px; border-radius: 6px; }
+  .act-link:hover { background: var(--tone-slate-bg); }
+  .act-link.del { color: var(--tone-terra-deep); }
+  .act-link.del:hover { background: var(--tone-terra-bg); }
+  #snipClean[contenteditable="true"] { outline: none; min-height: 84px; padding: 4px; border-radius: 8px; transition: background 0.15s; }
+  #snipClean[contenteditable="true"]:focus { background: rgba(100,134,149,0.06); }
   .sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; background: var(--glass-card); border: 1px solid var(--glass-border-strong); font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px); z-index: 99; padding: 9px 16px; border-radius: 99px; background: rgba(20,21,21,0.90); color: #FFF; font-size: 12.5px; font-weight: 550; backdrop-filter: blur(20px); opacity: 0; pointer-events: none; transition: all 0.24s var(--spring); }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -495,9 +502,10 @@
             <div class="card">
               <div class="card-head">
                 <div class="card-title">核心指标与同义词</div>
+                <button class="btn btn-glass btn-sm" onclick="addFieldRow()">新增指标</button>
               </div>
               <table class="clean-tbl">
-                <thead><tr><th>指标名称</th><th>覆盖度</th><th>同义词</th><th>排除词</th><th>启用</th></tr></thead>
+                <thead><tr><th>指标名称</th><th>覆盖度</th><th>同义词</th><th>排除词</th><th>启用</th><th>操作</th></tr></thead>
                 <tbody id="shapeTbody"></tbody>
               </table>
             </div>
@@ -509,7 +517,8 @@
               <div class="card-head">
                 <div class="card-title">公式与标准约束</div>
                 <div style="display:flex;gap:6px;">
-                  <button class="btn btn-glass btn-sm" onclick="showToast('已完成 5 项公式与约束的标准条款匹配')">匹配标准条款</button>
+                  <button class="btn btn-glass btn-sm" onclick="addLogicRow()">新增约束</button>
+                  <button class="btn btn-glass btn-sm" onclick="showToast('已完成公式与约束的标准条款匹配')">匹配标准条款</button>
                   <button class="btn btn-terra btn-sm" onclick="simulateBreach()">超标试算</button>
                 </div>
               </div>
@@ -520,7 +529,7 @@
                 <span>m²/人 · 建标191-2018 表12</span>
               </div>
               <table class="clean-tbl">
-                <thead><tr><th>类型</th><th>表达式 / 约束条件</th><th>依据标准条款</th><th>校验状态</th><th>启用</th></tr></thead>
+                <thead><tr><th>类型</th><th>表达式 / 约束条件</th><th>依据标准条款</th><th>校验状态</th><th>启用</th><th>操作</th></tr></thead>
                 <tbody id="stdLinkTbody"></tbody>
               </table>
             </div>
@@ -531,16 +540,19 @@
             <div class="card">
               <div class="card-head">
                 <div class="card-title">脱敏范例</div>
-                <button class="btn btn-terra btn-sm" id="fixLeakBtn" onclick="fixSnippetLeak()">清理 2 处残留</button>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-terra btn-sm" id="fixLeakBtn" onclick="fixSnippetLeak()">清理 2 处残留</button>
+                  <button class="btn btn-glass btn-sm" onclick="deleteCurrentSnippet()">删除本节</button>
+                </div>
               </div>
-              <div class="ch-pills">
-                <button class="ch-pill" onclick="selectSnippet('ch01',this)">第1章 概述</button>
-                <button class="ch-pill active leak" id="ch05Btn" onclick="selectSnippet('ch05',this)">第5章 建设方案</button>
-                <button class="ch-pill" onclick="selectSnippet('ch07',this)">第7章 投融资</button>
+              <div class="ch-pills" id="snipChPills">
+                <button class="ch-pill" data-ch="ch01" onclick="selectSnippet('ch01',this)">第1章 概述</button>
+                <button class="ch-pill active leak" data-ch="ch05" id="ch05Btn" onclick="selectSnippet('ch05',this)">第5章 建设方案</button>
+                <button class="ch-pill" data-ch="ch07" onclick="selectSnippet('ch07',this)">第7章 投融资</button>
               </div>
               <div class="compare-grid">
                 <div class="paper-box"><div class="paper-head"><span>原稿</span><span class="pill pill-ink">只读</span></div><div id="snipOrig"></div></div>
-                <div class="paper-box" id="cleanPaperBox"><div class="paper-head"><span>脱敏范例</span><span class="pill pill-terra" id="snipStatusPill">2 处残留</span></div><div id="snipClean"></div></div>
+                <div class="paper-box" id="cleanPaperBox"><div class="paper-head"><span>脱敏范例</span><span class="pill pill-terra" id="snipStatusPill">2 处残留</span></div><div id="snipClean" contenteditable="true" onblur="saveEditedSnippet()"></div></div>
               </div>
             </div>
           </div>
@@ -916,10 +928,6 @@
       </div>` : '';
 
     body.innerHTML = `
-      <div class="manual-tip">
-        <span>发现遗漏？用鼠标划选下方原文，即可手动补录</span>
-        <span class="pill pill-slate" style="flex-shrink:0;">划词补录</span>
-      </div>
       <div class="doc-tabs">
         ${docs.map((d, di) => `<button class="doc-tab ${di===activeDocTab?'active':''}" onclick="openSourcePreview('${srcKey}',${di})">${d.doc}</button>`).join('')}
       </div>
@@ -1039,7 +1047,7 @@
       </div>
       <div style="font-size:12px;color:var(--ink-2);background:rgba(20,21,21,0.03);padding:8px 10px;border-radius:9px;"><strong>章节覆盖摘要：</strong>${n.summary}</div>
       <div>
-        <div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">覆盖要点（已默认生效，点击 × 可删或下方补充）</div>
+        <div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">覆盖要点</div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">${n.topics.map((tp,ti)=>`<span class="pill pill-slate">${tp} <span style="cursor:pointer" onclick="piNodes[${selectedPiIdx}].topics.splice(${ti},1);renderPiExplorer()">×</span></span>`).join('')}</div>
         <div style="display:flex;gap:6px;"><input id="addTopicIn" placeholder="补充本节应涵盖的要点..." style="flex:1;padding:5px 8px;border-radius:8px;border:1px solid var(--glass-border-strong);font-size:11.5px;outline:none;background:#fff;"/><button class="btn btn-glass btn-sm" onclick="const v=document.getElementById('addTopicIn').value.trim();if(v){piNodes[${selectedPiIdx}].topics.push(v);renderPiExplorer();}">新增</button></div>
       </div>
@@ -1049,38 +1057,125 @@
       </div>`;
   }
 
-  // View 2 Tables (Every row click -> Right Source Preview!)
+  // View 2 Tables & Cards — Full Manual Edit + Delete + Add (Auto-Synced to KB)
+  let editFieldIdx = -1, editLogicIdx = -1, editRejIdx = -1, currentSnipCh = 'ch05';
+
   function renderShapeTable() {
-    document.getElementById('shapeTbody').innerHTML = shapeSlots.map((s,i)=>`
-      <tr class="clickable ${i===selectedSlotIdx?'selected':''}" onclick="selectedSlotIdx=${i};renderShapeTable();openSourcePreview('${s.key}');">
+    document.getElementById('shapeTbody').innerHTML = shapeSlots.map((s,i)=>{
+      if (i === editFieldIdx) {
+        return `<tr onclick="event.stopPropagation()">
+          <td><div style="display:flex;gap:4px;"><input id="ef_name" class="inline-inp" value="${s.name}"/><input id="ef_unit" class="inline-inp" style="width:68px;" value="${s.unit}"/></div></td>
+          <td>${s.hits}/3</td>
+          <td><input id="ef_alias" class="inline-inp" value="${s.aliases.join('、')}"/></td>
+          <td><input id="ef_anti" class="inline-inp" value="${s.anti.join(' / ')}"/></td>
+          <td><button class="ios-toggle ${s.req?'on':''}" onclick="shapeSlots[${i}].req=!shapeSlots[${i}].req;renderShapeTable()"></button></td>
+          <td style="white-space:nowrap;"><button class="act-link" onclick="saveFieldEdit(${i})">保存</button><button class="act-link" onclick="editFieldIdx=-1;renderShapeTable()">取消</button></td>
+        </tr>`;
+      }
+      return `<tr class="clickable ${i===selectedSlotIdx?'selected':''}" onclick="selectedSlotIdx=${i};renderShapeTable();openSourcePreview('${s.key}');">
         <td><strong>${s.name}</strong> <span style="font-size:11px;color:var(--ink-3)">(${s.unit})</span>${s.manual?' <span class="pill pill-slate">人工补录</span>':''}</td>
         <td><span class="meter"><i class="m-bar ${s.hits>=1?(s.hits===1?'on-terra':'on-slate'):''}"></i><i class="m-bar ${s.hits>=2?'on-slate':''}"></i><i class="m-bar ${s.hits>=3?'on-slate':''}"></i></span><span style="font-size:11px;">${s.hits}/3</span></td>
         <td>${s.aliases.join('、')}</td>
-        <td><span class="pill pill-terra">禁混：${s.anti.join(' / ')}</span></td>
-        <td onclick="event.stopPropagation()"><button class="ios-toggle ${s.req?'on':''}" onclick="shapeSlots[${i}].req=!shapeSlots[${i}].req;renderShapeTable()"></button></td>
-      </tr>`).join('');
+        <td><span class="pill pill-terra">排除：${s.anti.join(' / ')}</span></td>
+        <td onclick="event.stopPropagation()"><button class="ios-toggle ${s.req?'on':''}" onclick="shapeSlots[${i}].req=!shapeSlots[${i}].req;renderShapeTable();markSynced()"></button></td>
+        <td onclick="event.stopPropagation()" style="white-space:nowrap;"><button class="act-link" onclick="editFieldIdx=${i};renderShapeTable()">编辑</button><button class="act-link del" onclick="deleteFieldRow(${i})">删除</button></td>
+      </tr>`;
+    }).join('');
   }
+  function saveFieldEdit(i) {
+    shapeSlots[i].name = document.getElementById('ef_name').value.trim() || shapeSlots[i].name;
+    shapeSlots[i].unit = document.getElementById('ef_unit').value.trim() || '-';
+    shapeSlots[i].aliases = document.getElementById('ef_alias').value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
+    shapeSlots[i].anti = document.getElementById('ef_anti').value.split(/[/、,，]/).map(x=>x.trim()).filter(Boolean);
+    editFieldIdx = -1; renderShapeTable(); markSynced('已保存指标修改');
+  }
+  function deleteFieldRow(i) {
+    shapeSlots.splice(i, 1);
+    if (selectedSlotIdx >= shapeSlots.length) selectedSlotIdx = Math.max(0, shapeSlots.length - 1);
+    editFieldIdx = -1; renderShapeTable(); markSynced('已删除指标');
+  }
+  function addFieldRow() {
+    shapeSlots.unshift({ key: activeSrcKey, name: '新指标', unit: 'm²', hits: 1, req: true, aliases: ['新指标'], anti: ['无'], manual: true });
+    editFieldIdx = 0; selectedSlotIdx = 0; renderShapeTable();
+  }
+
   function renderStdLinks() {
-    document.getElementById('stdLinkTbody').innerHTML = stdLinksData.map((s,i)=>`
-      <tr class="clickable ${i===selectedStdIdx?'selected':''}" onclick="selectedStdIdx=${i};renderStdLinks();openSourcePreview('${s.srcKey}');">
+    document.getElementById('stdLinkTbody').innerHTML = stdLinksData.map((s,i)=>{
+      if (i === editLogicIdx) {
+        return `<tr onclick="event.stopPropagation()">
+          <td><input id="el_kind" class="inline-inp" style="width:76px;" value="${s.kind}"/></td>
+          <td><input id="el_content" class="inline-inp" value="${s.content}"/></td>
+          <td><input id="el_clause" class="inline-inp" value="${s.clause}"/></td>
+          <td style="font-size:11.5px;color:var(--ink-2);">${s.check}</td>
+          <td><button class="ios-toggle ${s.on?'on':''}" onclick="stdLinksData[${i}].on=!stdLinksData[${i}].on;renderStdLinks()"></button></td>
+          <td style="white-space:nowrap;"><button class="act-link" onclick="saveLogicEdit(${i})">保存</button><button class="act-link" onclick="editLogicIdx=-1;renderStdLinks()">取消</button></td>
+        </tr>`;
+      }
+      return `<tr class="clickable ${i===selectedStdIdx?'selected':''}" onclick="selectedStdIdx=${i};renderStdLinks();openSourcePreview('${s.srcKey}');">
         <td><span class="pill pill-ink">${s.kind}</span></td>
         <td><code>${s.content}</code></td>
         <td><strong>${s.clause}</strong></td>
         <td style="font-size:11.5px;color:var(--ink-2);">${s.check}</td>
-        <td onclick="event.stopPropagation()"><button class="ios-toggle ${s.on?'on':''}" onclick="stdLinksData[${i}].on=!stdLinksData[${i}].on;renderStdLinks()"></button></td>
-      </tr>`).join('');
+        <td onclick="event.stopPropagation()"><button class="ios-toggle ${s.on?'on':''}" onclick="stdLinksData[${i}].on=!stdLinksData[${i}].on;renderStdLinks();markSynced()"></button></td>
+        <td onclick="event.stopPropagation()" style="white-space:nowrap;"><button class="act-link" onclick="editLogicIdx=${i};renderStdLinks()">编辑</button><button class="act-link del" onclick="deleteLogicRow(${i})">删除</button></td>
+      </tr>`;
+    }).join('');
   }
+  function saveLogicEdit(i) {
+    stdLinksData[i].kind = document.getElementById('el_kind').value.trim() || '约束';
+    stdLinksData[i].content = document.getElementById('el_content').value.trim() || stdLinksData[i].content;
+    stdLinksData[i].clause = document.getElementById('el_clause').value.trim() || '人工维护';
+    editLogicIdx = -1; renderStdLinks(); markSynced('已保存公式与约束');
+  }
+  function deleteLogicRow(i) {
+    stdLinksData.splice(i, 1);
+    if (selectedStdIdx >= stdLinksData.length) selectedStdIdx = Math.max(0, stdLinksData.length - 1);
+    editLogicIdx = -1; renderStdLinks(); markSynced('已删除约束');
+  }
+  function addLogicRow() {
+    stdLinksData.unshift({ srcKey: activeSrcKey, kind: '硬性约束', content: '绿地率 ≥ 30%', clause: '规划条件函', check: '人工新增', on: true });
+    editLogicIdx = 0; selectedStdIdx = 0; renderStdLinks();
+  }
+
   function renderRejList() {
-    document.getElementById('rejList').innerHTML = rejItems.map((r,i)=>`
-      <div class="logic-card ${i===selectedRejIdx?'selected':''}" onclick="selectedRejIdx=${i};renderRejList();openSourcePreview('${r.srcKey}');">
-        <div style="display:flex;justify-content:space-between;"><strong>${r.id} · ${r.title}</strong><span class="pill pill-ink">${r.ch}</span></div>
+    document.getElementById('rejList').innerHTML = rejItems.map((r,i)=>{
+      if (i === editRejIdx) {
+        return `<div class="logic-card selected" onclick="event.stopPropagation()">
+          <div style="display:flex;gap:6px;"><input id="er_title" class="inline-inp" value="${r.title}"/><input id="er_ch" class="inline-inp" style="width:82px;" value="${r.ch}"/></div>
+          <input id="er_q" class="inline-inp" value="${r.q}" placeholder="评审常问"/>
+          <input id="er_a" class="inline-inp" value="${r.a}" placeholder="应对要点"/>
+          <div style="display:flex;justify-content:flex-end;gap:6px;"><button class="btn btn-glass btn-sm" onclick="editRejIdx=-1;renderRejList()">取消</button><button class="btn btn-obsidian btn-sm" onclick="saveRejEdit(${i})">保存</button></div>
+        </div>`;
+      }
+      return `<div class="logic-card ${i===selectedRejIdx?'selected':''}" onclick="selectedRejIdx=${i};renderRejList();openSourcePreview('${r.srcKey}');">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong>${r.id} · ${r.title}</strong>
+          <div style="display:flex;align-items:center;gap:4px;" onclick="event.stopPropagation()">
+            <span class="pill pill-ink">${r.ch}</span>
+            <button class="act-link" onclick="editRejIdx=${i};renderRejList()">编辑</button>
+            <button class="act-link del" onclick="deleteRej(${i})">删除</button>
+          </div>
+        </div>
         <div style="font-size:12px;color:var(--tone-terra-deep);">评审常问：${r.q}</div>
         <div style="font-size:12px;color:var(--ink-2);">应对要点：${r.a}</div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
+  }
+  function saveRejEdit(i) {
+    rejItems[i].title = document.getElementById('er_title').value.trim() || rejItems[i].title;
+    rejItems[i].ch = document.getElementById('er_ch').value.trim() || rejItems[i].ch;
+    rejItems[i].q = document.getElementById('er_q').value.trim();
+    rejItems[i].a = document.getElementById('er_a').value.trim();
+    editRejIdx = -1; renderRejList(); markSynced('已保存审查要点');
+  }
+  function deleteRej(i) {
+    rejItems.splice(i, 1);
+    if (selectedRejIdx >= rejItems.length) selectedRejIdx = Math.max(0, rejItems.length - 1);
+    editRejIdx = -1; renderRejList(); markSynced('已删除审查要点');
   }
   function addRej() {
-    rejItems.push({ srcKey: 'rej_01', id: '退审点 0'+(rejItems.length+1), ch: '第4章', title: '缺地勘擅定地基参数', q: '无初勘依据如何取值？', a: '严禁编数，显式留白并写明下阶段复核。' });
-    renderRejList(); showToast('已新增退审提醒');
+    rejItems.unshift({ srcKey: 'rej_01', id: '要点 0'+(rejItems.length+1), ch: '第4章', title: '缺地勘擅定地基参数', q: '无初勘依据如何取值？', a: '严禁编数，显式留白并写明下阶段复核。' });
+    editRejIdx = 0; selectedRejIdx = 0; renderRejList();
   }
 
   function simulateBreach() { sbState.res = 400; openSourcePreview(activeSrcKey); pulseIsland(); showToast('红线试算已触发超标预警：68.57 m² > 上限'); }
@@ -1096,17 +1191,36 @@
     ch07: { orig: '工程费用 18,200 万元，其他费用及预备费 5,315.56 万元。', clean: '工程费用 <span class="slot-chip">[工程费用]</span> 万元，其他费用及预备费 <span class="slot-chip">[其他及预备费]</span> 万元。' }
   };
   function selectSnippet(ch, btn) {
+    currentSnipCh = ch;
     document.querySelectorAll('.ch-pill').forEach(p=>p.classList.remove('active')); if(btn) btn.classList.add('active');
+    if (!snipData[ch]) { document.getElementById('snipOrig').textContent = '已删除'; document.getElementById('snipClean').innerHTML = ''; return; }
     document.getElementById('snipOrig').textContent = snipData[ch].orig;
     const isLeaky = ch==='ch05' && !leakFixed;
     if (ch==='ch05') {
       document.getElementById('snipClean').innerHTML = leakFixed ? snipData.ch05.safe : snipData.ch05.leaky;
-      if (leakFixed) document.getElementById('constSlotHolder').innerHTML = constRestored ? '<strong>60%</strong>' : '<span class="slot-chip" onclick="restoreConst()">[占比:60%]</span>';
+      if (leakFixed && document.getElementById('constSlotHolder')) document.getElementById('constSlotHolder').innerHTML = constRestored ? '<strong>60%</strong>' : '<span class="slot-chip" onclick="restoreConst()">[占比:60%]</span>';
       else if (constRestored) { const el=document.getElementById('constSlot'); if(el) el.outerHTML='<strong>60%</strong>'; }
     } else document.getElementById('snipClean').innerHTML = snipData[ch].clean;
     const pill=document.getElementById('snipStatusPill'), fbtn=document.getElementById('fixLeakBtn');
-    if(isLeaky){ pill.className='pill pill-terra'; pill.textContent='2 处旧项目残留'; fbtn.style.display='inline-flex'; }
-    else { pill.className='pill pill-slate'; pill.textContent='无旧项目残留'; fbtn.style.display='none'; }
+    if(isLeaky){ pill.className='pill pill-terra'; pill.textContent='2 处残留'; fbtn.style.display='inline-flex'; }
+    else { pill.className='pill pill-slate'; pill.textContent='已脱敏'; fbtn.style.display='none'; }
+  }
+  function saveEditedSnippet() {
+    if (!snipData[currentSnipCh]) return;
+    const html = document.getElementById('snipClean').innerHTML;
+    if (currentSnipCh === 'ch05') { if (leakFixed) snipData.ch05.safe = html; else snipData.ch05.leaky = html; }
+    else snipData[currentSnipCh].clean = html;
+    markSynced();
+  }
+  function deleteCurrentSnippet() {
+    if (!snipData[currentSnipCh]) return;
+    delete snipData[currentSnipCh];
+    const btn = document.querySelector(`.ch-pill[data-ch="${currentSnipCh}"]`);
+    if (btn) btn.remove();
+    const nextBtn = document.querySelector('#snipChPills .ch-pill');
+    if (nextBtn) selectSnippet(nextBtn.dataset.ch, nextBtn);
+    else { document.getElementById('snipOrig').textContent = '暂无范例'; document.getElementById('snipClean').innerHTML = ''; }
+    markSynced('已删除该章节范例');
   }
   document.getElementById('cleanPaperBox').addEventListener('mouseup', () => {
     const sel = window.getSelection();
