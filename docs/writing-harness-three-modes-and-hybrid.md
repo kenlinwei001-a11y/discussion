@@ -1,21 +1,57 @@
 # 可研 Writing Harness 总体设计、双专家包评估与「方案 C：外重内轻」工程方案
 
-> **文档版本与更新日期**：`v2.1` ｜ **最近更新：2026-12-17**
+> **文档版本与更新日期**：`v2.2（MVP 封板版）` ｜ **最近更新：2026-12-17**
 >
 > **阅读导航（先看全貌，再看细节）**：
+> - **<span style="color:#D83B2D"><u>🔴 置顶：MVP 封板执行纲领与前端影响评估（2026-12-17 必读）</u></span>**：拍板唯一存储 `project.db`、MVP/V2 裁剪红线、Bitter Lesson 分层，以及**对已开发前端的零破坏兼容性与极小增量清单**。
 > - **第 0 章（必读）**：用大白话讲清 **Writing Harness 是什么、整体 4 层结构长什么样**，以及对团队现有 **2 份专家 ZIP 包** 的客观评价（为什么不推倒重来、只需补哪几块）。
 > - **第 1–9 章（架构与工程细节）**：三种架构模式对比、方案 C 目录结构、确定性计算与硬门禁设计。
 > - **第 10–11 章（前端对齐与落地路线）**：类 Word 富媒体工作台、极简二态、12 个 `/` 命令、4 类全链路溯源与双专家融合路径。
 > - **第 12 章（<span style="color:#D83B2D">🔴 2026-12-17 新增 · 工业级开发说明书</span>）**：**通用语义计算图内核（Semantic DAG）+ Excel / Word 双向投影 + 断言驱动定性失效预警 + 情景沙盘 + 非表格数据边界** 完整数据契约、模块接口、API 与验收测试。
-- **第 13 章（<span style="color:#D83B2D">🔴 2026-12-17 新增 · 红队攻坚方案</span>）**：聚焦解决 **外部 Word 修改回流闭环（拷问 2）**、**写前论证脊梁与 Flash 90 分三板斧（拷问 3）**、**多专业并发乐观锁与政府数据脱敏安全（拷问 6）**。
+> - **第 13 章（<span style="color:#D83B2D">🔴 2026-12-17 新增 · 红队攻坚方案</span>）**：聚焦解决 **外部 Word 修改回流闭环（拷问 2）**、**写前论证脊梁与 Flash 90 分三板斧（拷问 3）**、**多专业并发乐观锁与政府数据脱敏安全（拷问 6）**。
 >
 > **业务约束基线**：主力模型 **DeepSeek Flash（90%）+ Reasoner（10% 盲审）**｜当前 **单垂类 MVP（学校可研）**｜未来 **多行业工程咨询平台**。
 >
 > **关联交付物**：
 > - 可交互工作台原型：[writing-harness-workspace.html](./writing-harness-workspace.html)
-> - **方案 C · 形包抽取专家与垂类插件工程方案**：[plan-c-shape-pack-expert.md](./plan-c-shape-pack-expert.md)（2026-12-17 新增）
+> - **方案 C · 形包抽取专家与垂类插件工程方案**：[plan-c-shape-pack-expert.md](./plan-c-shape-pack-expert.md)（2026-12-17 新增，含 `v2.3` 重构版 ZIP）
 > - 方案 A（强编排）：[writing-harness-architecture.md](./writing-harness-architecture.md) ｜ 方案 B（极简原生）：[writing-harness-minimalist-claude-code.md](./writing-harness-minimalist-claude-code.md)
-> - 现有两份专家包：[抽取专家 ZIP](../experts/政府类投资可研项目客户信息输入抽取专家.expert.zip) ｜ [写作专家团 ZIP](../experts/政府投资类可研报告写作专家团.expert.zip)
+> - 现有三份专家包：[形包抽取专家 v2.3 ZIP](../experts/知识处理专家-方案C重构版-v2.3.zip) ｜ [客户抽取专家 ZIP](../experts/政府类投资可研项目客户信息输入抽取专家.expert.zip) ｜ [写作专家团 ZIP](../experts/政府投资类可研报告写作专家团.expert.zip)
+
+---
+
+<div style="color:#D83B2D">
+
+## <span style="color:#D83B2D"><u>🔴 置顶：MVP 封板执行纲领与已开发前端影响评估（2026-12-17 定稿）</u></span>
+
+> [!CAUTION]
+> **<span style="color:#D83B2D">【封板声明】</span>**：本文档自 `v2.2` 起正式封板，**停止继续扩写架构章节**。下文第 1–13 章为完整全貌蓝图；**MVP 第一阶段研发必须严格按本纲领做减法执行**，先拿「亮马J学校第 5 章」真跑通 1 条端到端垂直切片，再按实测数据放开 V2 特性。
+
+### 1. 四条不可妥协的根因拍板
+1. **终结三库分裂，唯一物理真相源 = `project.db`（SQLite WAL）**：后文出现的 `报告上下文.db`、`state.json`、`bindings.json`、`export_snapshot.json` 统一收口为 **`project.db` 这一张物理库**，JSON/YAML 仅作为它的导入/导出视图，杜绝双源同步 Bug。
+2. **遵循 *The Bitter Lesson*（钢铁 20% vs 可抛弃胶水 80%）**：
+   - **重注永不过时的 20%（`core/`）**：确定性算账与断言（`dag_engine`）、溯源与差异账本、规范保鲜巡检（`norm_watcher`）、**历史退审理由图谱（`plugins/<id>/rejections.yaml`）**；
+   - **隔离随时可删的 80%（`adapters/model_runtime/`）**：所有为迁就 DeepSeek Flash 写的波次拆解、防呆路由与重试胶水全部隔离在 `adapters/`，严禁污染 `core/`；单次写稿系统提示硬预算 **≤ 6,000 Token**。
+3. **MVP 必做 vs V2 延后裁剪清单**：
+   - **MVP 立刻落地**：`project.db` 唯一底座 + 1 个垂类插件（含 `pack.yaml` / `norms.yaml` / `rejections.yaml`）+ 外部 Excel/Word 差异比对与导出 + 双宿主门禁 `gate_cli.py` + 亮马J学校第 5 章真实 DeepSeek API 端到端垂直切片（实测 First-Pass 过关率）；
+   - **明确延后至 V2**：情景沙盘多分支 UI（`scenarios`）、免登录微信审阅页（`share-review-link`）、多人并发软占用锁提示条、私有化 VPC 部署开关。
+4. **产品北极星演进**：短期守住现有类 Word 富媒体编辑器体验；中长期把 200 页 Word 视为后台编译产物（Build Artifact），把「决策驾驶舱 + 甲方变更后果确认单 + 退审理由图谱」打造成核心商业壁垒。
+
+### 2. 对「已开发前端」的影响评估与 API 兼容性清单（核心必读）
+
+> **核心承诺：本次后端收敛与架构封板对已开发前端「零推倒、零破坏性变更」——现有页面布局、极简二态、4 类溯源、逐段锁定、12 个 `/` 命令与已有 REST API 契约全部向后兼容。**
+
+| 调整项 | 对已开发前端的影响等级 | 具体说明与前端动作 |
+| :--- | :---: | :--- |
+| **1. 物理存储统一为 `project.db`** | **🟢 零改动（0 天）** | 纯后端内部收口，所有 REST API 路径与返回 JSON 结构保持 100% 不变。 |
+| **2. `adapters/model_runtime/` 隔离 + `gate_cli.py` 双宿主门禁** | **🟢 零改动（0 天）** | 纯后端与 Agent 运行时改造，前端无感知。 |
+| **3. 垂类插件化（`plugins/<vertical-id>/`）** | **🟢 极小（<1 小时）** | 仅在「新建项目」表单增加 1 个 `vertical_id` 下拉传参（MVP 默认填 `feasibility-k12-school` 或 `feasibility-edu-research` 即可）。 |
+| **4. V2 延后项（情景沙盘 / 免登录审阅页 / 软占用锁）** | **🟡 仅隐藏入口（<1 小时）** | 若前端已画了相关占位按钮，用 Feature Flag（`ENABLE_V2_FEATURES=false`）默认隐藏；后端 `/state/commit` 仍默认走 `active_scenario="base"`，并发冲突直接返回 `HTTP 409` 由前端弹窗提示刷新即可。 |
+| **5. 新增「📤 生成甲方变更后果确认单」** | **🟡 增量增强（0.5 天，非阻塞）** | **不改现有页面骨架，无需新后端接口**：在现有「差异确认台」与「改数预览弹窗」里加 1 个按钮，直接消费现有 `/state/simulate` 返回的 `blast_radius` 渲染 1 页 Markdown/长图供发微信给甲方确认。 |
+| **6. 新增 `rejections.yaml` 退审雷区预警 & 2 轮止损状态** | **🟡 增量增强（0.5 天，非阻塞）** | **零新增状态色**：① 退审预警直接复用右侧「审校清单」列表，仅加 1 个 `🎯 历史高发退审` 徽章；② `post_submit_gate` 触发 2 轮止损或断言翻红的段落，直接映射到现有极简二态的 **🟠 待处理**（橙色边栏 + 展示报错原因）。 |
+| **7. 决策驾驶舱默认首页（长期演进）** | **⚪ V2 可选（MVP 不动现有首页）** | MVP 继续保持现有「类 Word 编辑器」为主工作面，不打乱已开发前端进度；待 V2 再在顶部 Tab 最左侧平滑增加 1 个「决策总览」视图。 |
+
+</div>
 
 ---
 
