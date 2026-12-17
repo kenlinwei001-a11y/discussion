@@ -50,6 +50,8 @@
 | **5. 新增「📤 生成甲方变更后果确认单」** | **🟡 增量增强（0.5 天，非阻塞）** | **不改现有页面骨架，无需新后端接口**：在现有「差异确认台」与「改数预览弹窗」里加 1 个按钮，直接消费现有 `/state/simulate` 返回的 `blast_radius` 渲染 1 页 Markdown/长图供发微信给甲方确认。 |
 | **6. 新增 `rejections.yaml` 退审雷区预警 & 2 轮止损状态** | **🟡 增量增强（0.5 天，非阻塞）** | **零新增状态色**：① 退审预警直接复用右侧「审校清单」列表，仅加 1 个 `🎯 历史高发退审` 徽章；② `post_submit_gate` 触发 2 轮止损或断言翻红的段落，直接映射到现有极简二态的 **🟠 待处理**（橙色边栏 + 展示报错原因）。 |
 | **7. 决策驾驶舱默认首页（长期演进）** | **⚪ V2 可选（MVP 不动现有首页）** | MVP 继续保持现有「类 Word 编辑器」为主工作面，不打乱已开发前端进度；待 V2 再在顶部 Tab 最左侧平滑增加 1 个「决策总览」视图。 |
+| **8. 透明思考步骤条（Visible Steps）** | **🟢 极小增量（0.5 天，非阻塞）** | **零新页面、复用现有生成状态区**：订阅后端 SSE `GET /jobs/{job_id}/stream`，将后台真实执行阶段（读参 → 校验强条 → MCP 检索 → 写稿 → 验账）实时渲染为可展开步骤条，替代干等转圈（详见 §13.6.1）。 |
+| **9. 企业级零留存/脱敏安全盾牌（Security Shield）** | **🟢 极小增量（0.5 天，非阻塞）** | **零主区改动**：顶部工具栏右侧加 1 枚状态盾牌徽章，调用 `GET /security/status` 与 `/security/audit-logs`，点击滑出只读抽屉查看脱敏拦截记录与导出审计表（详见 §13.6.2）。 |
 
 </div>
 
@@ -1119,6 +1121,8 @@ def propagate_alerts_only(conn, changed_keys: list[str]) -> list[str]:
 | **T18** | 并发/权限 | 助理账号尝试解锁/覆盖杨总工已锁定的 `ch05_522`；同时 2 人对 `5.2.5` 并发点 AI 生成 | 越权解锁返 `403 LOCKED_BY_OTHER`；第 2 个 AI 请求返 `423 SECTION_JOB_BUSY` 提示首位操作人 |
 | **T19** | 标准检索 | 输入口语 Query `“地源热泵政府补贴比例”`（chapter=`ch05`）及废止标 `GBJ50015-2003` | 口语 Query 经同义词+混合重排 Top-1 命中 `京发改〔2023〕1309号` 原文+条文说明；废止标被过滤并返回现行替代提示 |
 | **T20** | 防硬背标准 | 构造正文手写 `依据 GB 55037-2022 第4.1.2条` 但本节从未调用 MCP 检索该条款 | `post_submit_gate` 拦截并报 `UNVERIFIED_STD_CITE`，禁止模型凭记忆硬背标准号 |
+| **T21** | 透明步骤条 | 触发第 5 章单节生成并抓包 `GET /jobs/{job_id}/stream` SSE 事件流 | 全程按真实后端执行顺序推送 `read_params → check_norms → std_search → draft_write → verify_gate`，无假进度，单步失败时实时显红并透出原因 |
+| **T22** | 安全盾牌 | 触发含项目名与地块号的外网/模型请求后，调用 `GET /security/status` 与 `/security/audit-logs` | 盾牌徽章实时显示 `cloud_sanitized` 与累计脱敏拦截次数，抽屉可见脱敏前后摘要且支持一键导出审计 CSV；切 `air_gapped` 后徽章秒变「完全离线」 |
 
 ---
 
@@ -1207,5 +1211,99 @@ LIMIT 5;
 1. **写节前（80% 确定性预拉取）**：`section_pack_builder.py` 读取本节 `section_id` 与专业标签（如 `5.2.7` + `["地源热泵", "供热补助"]`），自动调用 `std_search(query, chapter=section_id, top_k=3)`，把 Top-3 完整原文直接塞进本节输入包，**同时把 `clause_id` 记入本节白名单 `retrieved_clause_ids`**；
 2. **写节中（15% Agent 主动补充）**：遇到非常规参数或用户敲 `/查依据` 时，Agent 主动调用 MCP `std_search` / `std_get_clause`，MCP 服务自动把返回的 `clause_id` 追加进当前会话的 `retrieved_clause_ids`；
 3. **交稿时（5% `post_submit_gate` 门禁反逼）**：`core/hooks/post_submit_gate.py` 用正则扫描正文出现的所有标准号（`GB/T? \d+|DB11|JGJ|建标|京发改|国务院令`），若某标准号既不在 L1 预装清单、也不在 `retrieved_clause_ids` 中，直接报错 **`UNVERIFIED_STD_CITE`** 打回，强制 Agent 先调用 MCP 查证原文再交稿。
+
+---
+
+### <span style="color:#D83B2D"><u>🔴 13.6 专家信任感增强包：透明思考步骤条（Visible Steps）与企业级零留存/脱敏安全盾牌（直接开工级）</u></span>
+
+> **设计来源与目标**：借鉴 Harvey AI 在高风险专业场景建立“第一眼信任”的两项低成本高杠杆设计，**不新增复杂业务流、不破坏已开发前端骨架**，直接把方案 C 后台已经存在的确定性流水线与脱敏安全网关显性化给总工和设计院院长看。
+
+#### 13.6.1 透明思考步骤条（Visible Steps）
+
+**核心原则**：**严禁前端伪造假进度条**。步骤条展示的每一行，必须 100% 对应后端真实脚本/Hook 发出的状态事件，让总工在 10–25 秒等待期内亲眼看到 AI 正在按工程规范办事。
+
+##### 1. 后端统一 SSE 事件流契约
+- **接口**：`GET /api/projects/{project_id}/jobs/{job_id}/stream`（`Content-Type: text/event-stream`）
+- **单条事件 JSON 结构**：
+
+```json
+{
+  "event_id": "evt_003",
+  "job_id": "job_ch05_527_9f2a",
+  "step_no": 3,
+  "step_total": 5,
+  "stage": "std_search",
+  "label": "按需检索外部规范条款",
+  "status": "done",
+  "detail": "命中 3 条现行条款：京发改〔2023〕1309号 §3.2、GB 55015-2021 §4.1.2、DB11/687-2024 §5.3",
+  "elapsed_ms": 28,
+  "timestamp": "2026-12-17T16:10:03+08:00"
+}
+```
+- `status` 枚举：`running`（脉冲蓝点）｜ `done`（绿勾）｜ `warn`（橙叹号，如缺料按留白处理或触发止损）｜ `blocked`（红叉，如硬门禁拦截）。
+
+##### 2. 四类高频任务的确定性步骤清单（直接由后端各阶段 Emitter 触发）
+
+| 任务类型 | 真实后端步骤序列（Visible Steps） | 对应后端埋点位置 |
+| :--- | :--- | :--- |
+| **单节 AI 写稿** | ① 读取已锁定参数（N 项）→ ② 装配 304/建标强条（L1）→ ③ MCP 检索专业条款（L2）→ ④ 生成正文与证据账本 → ⑤ 机检硬门禁（V1–V11 + 防硬背标准） | `section_pack_builder.py` → `std_search` → `adapters/model_runtime` → `post_submit_gate.py` |
+| **客户文件上传抽取** | ① 解析文本/表格页码 → ② 按目标章节匹配形包槽位 → ③ 比对历史真相源生成 Diff → ④ 计算影响半径（Blast Radius） | `excel_ingest.py` / 抽取专家 → `dag_engine.py` |
+| **全域联动推演** | ① 冻结参数快照 → ② DAG 确定性重算派生指标 → ③ 扫描定性断言翻红项 → ④ 按拓扑波次生成局部修订补丁 | `dag_engine.py` → `reconciler.py` |
+| **统一审校 `/审校`** | ① 确定性机检（脏词/XXXX/跨章打架/废止标）→ ② 历史高发退审雷区比对 → ③ Reasoner 独立盲审 | `verify.py` → `rejections.yaml` → `audit-reviewer` |
+
+##### 3. 前端最小增量渲染规范（0.5 天落地）
+- **默认折叠态**：在当前段落上方或右侧 AI 副驾顶部渲染 1 条半透明磨砂玻璃药丸进度条（展示当前 `stage` 文案 + 实时耗时，如 `③ 检索外部规范（命中 3 条）· 0.03s`）；
+- **点击展开态**：纵向展开完整 5 步清单，显示每步命中条数与耗时；若某步 `warn`/`blocked`，自动展开并高亮原因；
+- **完成后**：自动折叠为 `✓ 已按 5 步工程校核生成（耗时 14.2s）`，点击可回看本段生成时的完整步骤快照。
+
+---
+
+#### 13.6.2 企业级零留存 / 脱敏安全盾牌（Enterprise ZDR & Sanitization Shield）
+
+**核心目标**：把方案 C 在 §13.3 已建好的 **三档隔离模式 + 出网脱敏网关 + 审计日志** 产品化为前端可见、院长可验的合规信任组件，直接打消政府投资项目“涉密/敏感数据外泄”的采购顾虑。
+
+##### 1. 三档安全模式与前端盾牌徽章映射
+
+| 后端 `SECURITY_MODE` | 顶部工具栏盾牌徽章 | 真实技术保障（不可绕过） |
+| :--- | :--- | :--- |
+| `cloud_sanitized`（默认） | 🛡️ **脱敏保护已开启 · ZDR**（浅绿磨砂） | 经 `pre_outbound_sanitize.py` 强制剥离项目全称、甲方单位、地块号、四至坐标、精确投资额后再调用模型/搜索；商业 API 签署零训练留存（Zero Data Retention）协议。 |
+| `vpc_private`（私有云） | 🛡️ **院内专有云 · 零出网**（深蓝磨砂） | 模型与标准库全部部署在设计院内网/专有 VPC，物理禁用公网搜索，数据不出院墙。 |
+| `air_gapped`（涉密离线） | 🔒 **完全离线模式**（深灰金锁） | 断网运行本地模型 + 本地 `standards.db`，外网请求熔断为 `0`。 |
+
+##### 2. 审计账本表（统一落盘 `project.db`，零新增数据库）
+
+```sql
+CREATE TABLE IF NOT EXISTS outbound_audit_logs (
+  log_id           TEXT PRIMARY KEY,
+  project_id       TEXT NOT NULL,
+  channel          TEXT NOT NULL,     -- llm_api | web_search
+  security_mode    TEXT NOT NULL,     -- cloud_sanitized | vpc_private | air_gapped
+  action           TEXT NOT NULL,     -- sanitized | passed | blocked_air_gapped
+  redacted_count   INTEGER DEFAULT 0, -- 本次自动脱敏替换的敏感实体个数
+  redacted_types   TEXT DEFAULT '[]', -- JSON: ["project_name","parcel_id","amount"]
+  sanitized_digest TEXT NOT NULL,     -- 脱敏后发出的摘要（绝不反向泄露原敏感词给日志外发）
+  created_at       TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_proj_time ON outbound_audit_logs(project_id, created_at DESC);
+```
+
+##### 3. 前端只读 API 契约（2 个极简接口）
+- `GET /api/projects/{project_id}/security/status`：
+  ```json
+  {
+    "security_mode": "cloud_sanitized",
+    "zdr_enabled": true,
+    "protected_entities_count": 14,
+    "total_outbound_calls": 63,
+    "total_redacted_hits": 27,
+    "blocked_calls": 0,
+    "last_audit_at": "2026-12-17T16:10:05+08:00"
+  }
+  ```
+- `GET /api/projects/{project_id}/security/audit-logs?limit=50&format=json|csv`：返回最近 50 条外发脱敏记录，支持 `format=csv` 一键导出给设计院信息安全部归档审查。
+
+##### 4. 前端交互规范（0.5 天落地，零主区改动）
+- **常驻入口**：顶部导航栏右侧放 1 枚轻量化盾牌药丸（如 `🛡️ 脱敏保护中 · 已拦截 27 处敏感词`），视觉克制不抢编辑器注意力；
+- **点击滑出只读抽屉**：展示 ① 当前安全模式与 ZDR 零训练声明；② 本项目自动受保护敏感实体类别计数（项目名/地块号/甲方/坐标/投资额）；③ 最近外发脱敏审计流水；④ **「导出安全审计日志（CSV）」** 按钮。
 
 </div>
