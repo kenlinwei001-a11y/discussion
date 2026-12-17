@@ -13,6 +13,7 @@
 >
 > **关联交付物**：
 > - 可交互工作台原型：[writing-harness-workspace.html](./writing-harness-workspace.html)
+> - **方案 C · 形包抽取专家与垂类插件工程方案**：[plan-c-shape-pack-expert.md](./plan-c-shape-pack-expert.md)（2026-12-17 新增）
 > - 方案 A（强编排）：[writing-harness-architecture.md](./writing-harness-architecture.md) ｜ 方案 B（极简原生）：[writing-harness-minimalist-claude-code.md](./writing-harness-minimalist-claude-code.md)
 > - 现有两份专家包：[抽取专家 ZIP](../experts/政府类投资可研项目客户信息输入抽取专家.expert.zip) ｜ [写作专家团 ZIP](../experts/政府投资类可研报告写作专家团.expert.zip)
 
