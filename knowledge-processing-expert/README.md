@@ -5,7 +5,7 @@
 
 | 文件名 | 类型 | 说明 |
 | :--- | :---: | :--- |
-| [PRD-knowledge-studio-frontend.md](./PRD-knowledge-studio-frontend.md) | 前端 PRD（`v3.0` 定稿） | **100% 基于 `v2.4.zip` 真实 20 Skill + 27 脚本反向推导**的 4 工作面规范（语料与 PageIndex 树 / 8类图谱与五级证据+五类冲突审计 / 知识泛化与5大插件资产 / 14项E2E不可变发布） |
-| [knowledge-studio-workspace.html](./knowledge-studio-workspace.html) | HTML 交互原型 | 100% 视觉同源于 [推演写作工作台](../docs/writing-harness-workspace.html)（曜石黑 + 板岩钢蓝 + 赤陶橙 + Apple 液态磨砂玻璃 + SF 线性 SVG + 灵动岛），完整覆盖全部 4 大工作面 |
+| [PRD-knowledge-studio-frontend.md](./PRD-knowledge-studio-frontend.md) | 前端 PRD（`v3.1` 定稿） | **个人极简 3-Tab 操作台规范**（`① 历史资料与目录` / `② 模板规则与范例` / `③ 检查与发布`）：砍掉 40% 后台图谱调试噪音、严禁暴露内部黑话、新增右侧原文对照高亮联动、个人四态冲突裁决（含自定义修正与个案忽略）、样板试跑验货与增量融合 |
+| [knowledge-studio-workspace.html](./knowledge-studio-workspace.html) | HTML 交互原型 | 100% 视觉同源于 [推演写作工作台](../docs/writing-harness-workspace.html)（曜石黑 + 板岩钢蓝 + 赤陶橙 + Apple 液态磨砂玻璃 + SF 线性 SVG + 灵动岛），完整落地 `v3.1` 极简 3-Tab 与原文联动预览 |
 | [plan-c-shape-pack-expert.md](./plan-c-shape-pack-expert.md) | 工程架构文档 | 胖底座（`core/`）+ 瘦垂类插件（`plugins/<id>/`）架构方案、`v2.0 → v2.4` 重构与实测记录 |
 | [知识处理专家-方案C重构版-v2.4.zip](./知识处理专家-方案C重构版-v2.4.zip) | 专家包 ZIP（最新） | `v2.4` 交付级定稿包（已清理旧写作文字残留；含 `cross_doc_aligner.py` / `table_formula_miner.py` / `extract_docx_comments.py` + `ref_tree.json`；19 个底层 MCP Skill 100% 字节级未改；实测 **`14/14` E2E 100 分**） |
