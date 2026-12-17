@@ -120,7 +120,7 @@ flowchart TB
 | **核心假设** | 中小模型，靠固定多 Agent 流水线 + DAG 扶稳 | 顶级旗舰模型，靠单主循环 + `Bash/rg` 自主规划 | **DeepSeek Flash（90%）+ 强模型兜底（10%）+ 确定性外框 + 极简内核** |
 | **跨章调度** | 显式多阶段固定流水线 | 自由推进 | **双契约冻结（`facts.yaml` + `section_contract.yaml`）+ 3 波次（Wave 1→2→3）调度** |
 | **单章执行** | 4 个固定 Subagent 传 `brief.json` | 1 个开放主循环 + 临时 `Explore` | **确定性上下文装配器（≤32K）+ 单章 Flash 循环 + 强条预注入 + 临时 `Explore`** |
-| **标准库访问** | SQLite FTS5 + 向量 + 5 个 MCP Tools | 标准编译成文件树 + `rg` / `cat` | **标准文件树 + `rg/cat`**（零检索服务，零工具选型负担） |
+| **标准库访问** | SQLite FTS5 + 向量 + 5 个 MCP Tools | 标准编译成文件树 + `rg` / `cat` | **L1 高频强条预装（≤1.5KB/章）+ L2 2-Tool MCP 按需检索 JSONL**（见 §13.5） |
 | **数值与联动** | 手写 4 层语义 DAG + 变更分类器 | `facts.yaml` + `calc.py` + `xref_index.json` | **`facts.yaml` + `calc.py` + `xref_index.json`**（0.1s 确定性重算，绝不让 Flash 心算） |
 | **防幻觉与质检** | 事前 3 层漏斗 + 独立盲审 | Hook 强制 `verify`（V1–V7）+ 盲重推 + 蜕变测试 | **Hook 强制 `verify`（V1–V7）+ 自愈第 3 轮自动升级强模型 + 强条盲重推** |
 | **人机交互** | Gate 1/2/3 审批流 + 钉钉/飞书 | `git diff` + `@agent` 批注 | **内核 Git + 外衣企业化**（Word 只收批注、风险分级审校简报、客户提资单） |
@@ -1117,5 +1117,95 @@ def propagate_alerts_only(conn, changed_keys: list[str]) -> list[str]:
 | **T16** | 并发/MVCC | 电气 AI 基于 `hvac_power_kw=414` 生成 5.2.8 期间，暖通提交 `hvac_power_kw=502` | 电气 AI 补丁提交时 `reconciler` 检出 `read_set` 过期，返 `409 READ_SET_STALE` 并提示局部刷新 |
 | **T17** | 并发/防振荡 | 暖通 AI 提交参数变更影响第 7 章造价，监控后端任务队列 | 仅向 `inbox_alerts` 写入造价工程师待办告警，**自动触发下游 AI 写稿 Job 数严格为 0** |
 | **T18** | 并发/权限 | 助理账号尝试解锁/覆盖杨总工已锁定的 `ch05_522`；同时 2 人对 `5.2.5` 并发点 AI 生成 | 越权解锁返 `403 LOCKED_BY_OTHER`；第 2 个 AI 请求返 `423 SECTION_JOB_BUSY` 提示首位操作人 |
+| **T19** | 标准检索 | 输入口语 Query `“地源热泵政府补贴比例”`（chapter=`ch05`）及废止标 `GBJ50015-2003` | 口语 Query 经同义词+混合重排 Top-1 命中 `京发改〔2023〕1309号` 原文+条文说明；废止标被过滤并返回现行替代提示 |
+| **T20** | 防硬背标准 | 构造正文手写 `依据 GB 55037-2022 第4.1.2条` 但本节从未调用 MCP 检索该条款 | `post_submit_gate` 拦截并报 `UNVERIFIED_STD_CITE`，禁止模型凭记忆硬背标准号 |
+
+---
+
+### <span style="color:#D83B2D"><u>🔴 13.5 外部技术标准 JSONL 双层检索工程规范（直接开工级）</u></span>
+
+针对 50+ 份国标/地标/政策 JSONL，采用 **「L1 极薄高频强条预装（10%，≤1.5KB/章）+ L2 2-Tool MCP 按需检索（90%）」**，无需 Elasticsearch 或独立向量库，单机 SQLite FTS5 + 轻量本地向量即可支撑毫秒级检索（`<30ms`）。
+
+#### 1. 标准 JSONL 单行契约（入库前离线增强 1 次，永久复用）
+
+每行严格对应 1 条完整标准条款（**整表不切碎、条文说明与正文绑定在同一条记录**）：
+
+```json
+{
+  "clause_id": "BJ-1309::3.2",
+  "std_code": "京发改〔2023〕1309号",
+  "std_title": "全面推进新能源供热高质量发展实施意见",
+  "clause_no": "3.2",
+  "effective_status": "verified_current",
+  "superseded_by": null,
+  "mandatory": true,
+  "applicable_chapters": ["ch05.5.2.5", "ch05.5.2.7", "ch07.7.2"],
+  "aliases": ["补贴", "补助", "资金支持", "地源热泵", "空气源热泵", "燃气锅炉禁令"],
+  "text": "禁止新建独立燃气锅炉；耦合常规能源供热方案中新能源和可再生能源装机占比不低于60%，达60%及以上给予新能源建设投资30%的市政府固定资产投资支持。",
+  "commentary": "新能源系统需同步接入北京市新能源供热监管平台，方可纳入30%补助验收范围。",
+  "tables": [],
+  "updated_at": "2026-12-17"
+}
+```
+
+#### 2. 离线建库脚本 `core/scripts/std_index_build.py`（SQLite FTS5 + 轻量向量）
+
+```sql
+-- 主条款表（存于 standards.db，只读挂载供 MCP 与写稿脚本共享）
+CREATE TABLE IF NOT EXISTS std_clauses (
+  clause_id           TEXT PRIMARY KEY,
+  std_code            TEXT NOT NULL,
+  std_title           TEXT NOT NULL,
+  clause_no           TEXT NOT NULL,
+  effective_status    TEXT NOT NULL,     -- verified_current | superseded | repealed
+  superseded_by       TEXT,
+  mandatory           INTEGER NOT NULL,  -- 1=强条 / 0=一般条文
+  applicable_chapters TEXT NOT NULL,     -- JSON 数组，用于章节预过滤
+  aliases_text        TEXT NOT NULL,     -- 空格拼接同义词，专治口语 vs 书面语错位
+  text                TEXT NOT NULL,
+  commentary          TEXT DEFAULT '',
+  tables_json         TEXT DEFAULT '[]',
+  embedding_blob      BLOB               -- 可选：BGE-small-zh float16 (512维 ≈ 1KB/条，1万条仅 10MB)
+);
+CREATE INDEX IF NOT EXISTS idx_std_code_no ON std_clauses(std_code, clause_no);
+
+-- SQLite FTS5 全文倒排索引（入库前用 jieba 分词写入 tokenized 字段）
+CREATE VIRTUAL TABLE IF NOT EXISTS std_fts USING fts5(
+  clause_id UNINDEXED,
+  std_code,
+  aliases_text,
+  text_tok,
+  commentary_tok
+);
+```
+
+- **离线增强步骤**（每份新标准入库跑 1 次）：① 解析 PDF/Markdown 为 JSONL；② 用规则词典 + 1 次 Flash 批处理补齐 `applicable_chapters` 与 `aliases`；③ 运行 `python3 core/scripts/std_index_build.py --jsonl standards/*.jsonl --out standards.db`。
+
+#### 3. L1 预装层：确定性生成 `≤ 1.5KB / 章` 高频强条防忘清单
+
+每次装配某章 `section_pack` 时，后端自动跑一条确定性 SQL，将命中的 Top-5 强条压缩为 1 段短表塞进上下文（防 Flash 忘搜踩红线）：
+
+```sql
+SELECT clause_id, std_code, clause_no, substr(text, 1, 90) AS brief
+FROM std_clauses
+WHERE mandatory = 1
+  AND effective_status = 'verified_current'
+  AND applicable_chapters LIKE '%"ch05%'
+ORDER BY clause_id
+LIMIT 5;
+```
+
+#### 4. L2 MCP 服务契约（仅暴露 2 个极简工具，绝不稀释 Flash 工具选择）
+
+| MCP 工具名 | 精确参数签名 | 内部确定性执行流水线（耗时 `< 30ms`） |
+| :--- | :--- | :--- |
+| **`std_get_clause`** | `(std_code: str, clause_no: str)` | 走 `idx_std_code_no` 主键精确直达（`0ms`）；若命中的条款 `effective_status != 'verified_current'`，自动附带 `warning` 并顺带返回 `superseded_by` 新版条款。 |
+| **`std_search`** | `(query: str, chapter: str \| None = None, mandatory_only: bool = False, top_k: int = 3)` | **Step 1（标准号直达）**：正则命中 `GB\s*\d+\|DB11\|建标\|京发改` → 直接过滤 `std_code`；<br>**Step 2（同义词展开 + 章节缩圈）**：查 `synonyms.yaml` 展开口语词（如 `补贴 → 补贴 OR 补助 OR 投资支持`），按 `chapter` 将候选集从 10,000 条缩至 `≤80` 条，默认排除 `superseded/repealed`；<br>**Step 3（混合 RRF 重排）**：FTS5 BM25 与 `embedding_blob` 余弦相似度做 RRF 融合（`mandatory=1` 权重 `×1.3`），返回 Top-3 完整 `{clause_id, std_code, clause_no, text, commentary, tables}`。 |
+
+#### 5. 三段触发代码落位（80% 预拉 + 15% 主动查 + 5% 门禁反逼）
+
+1. **写节前（80% 确定性预拉取）**：`section_pack_builder.py` 读取本节 `section_id` 与专业标签（如 `5.2.7` + `["地源热泵", "供热补助"]`），自动调用 `std_search(query, chapter=section_id, top_k=3)`，把 Top-3 完整原文直接塞进本节输入包，**同时把 `clause_id` 记入本节白名单 `retrieved_clause_ids`**；
+2. **写节中（15% Agent 主动补充）**：遇到非常规参数或用户敲 `/查依据` 时，Agent 主动调用 MCP `std_search` / `std_get_clause`，MCP 服务自动把返回的 `clause_id` 追加进当前会话的 `retrieved_clause_ids`；
+3. **交稿时（5% `post_submit_gate` 门禁反逼）**：`core/hooks/post_submit_gate.py` 用正则扫描正文出现的所有标准号（`GB/T? \d+|DB11|JGJ|建标|京发改|国务院令`），若某标准号既不在 L1 预装清单、也不在 `retrieved_clause_ids` 中，直接报错 **`UNVERIFIED_STD_CITE`** 打回，强制 Agent 先调用 MCP 查证原文再交稿。
 
 </div>
