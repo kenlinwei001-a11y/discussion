@@ -214,7 +214,8 @@
     padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.74); border: 1px solid rgba(255,255,255,0.88);
     display: flex; flex-direction: column; gap: 2px; cursor: pointer; transition: all 0.18s var(--spring);
   }
-  .kpi-tile:hover { background: var(--glass-elev); transform: translateY(-1px); }
+  .kpi-tile.active-tile { background: var(--glass-elev); border-color: var(--tone-obsidian); box-shadow: 0 6px 18px rgba(20,21,21,0.10); }
+  .kpi-tile.warn.active-tile { border-color: var(--tone-terra); box-shadow: 0 6px 18px rgba(216,104,67,0.18); }
   .kpi-tile .k-lbl { font-size: 11px; color: var(--ink-3); font-weight: 600; }
   .kpi-tile .k-val { font-family: var(--font-mono); font-size: 18px; font-weight: 750; color: var(--ink); }
   .kpi-tile.warn { border-color: var(--tone-terra-bd); background: var(--tone-terra-bg); }
@@ -373,8 +374,8 @@
           <div class="p-tags"><span class="pill pill-ink">教学楼</span><span class="pill pill-ink">食堂</span></div>
         </div>
 
-        <button class="btn btn-glass" style="width:100%;justify-content:center;" onclick="openUploadModal()">
-          <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>上传历史报告
+        <button class="btn btn-glass" style="width:100%;justify-content:center;" onclick="showToast('新建行业模板：请先在右侧「历史标杆报告库」上传 3 份该行业历史报告'); switchView('corpus')">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建行业模板
         </button>
 
         <div class="sec-kicker" style="margin-top:4px;">快捷直达</div>
@@ -449,86 +450,20 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 2: EVIDENCE & CONFLICT AUDIT ==================== -->
+        <!-- ==================== VIEW 2: EVIDENCE & CONFLICT AUDIT (8 CARDS = 8 LIVE LISTS!) ==================== -->
         <section class="view" id="view-graph">
-          <!-- Clickable KPI Tiles (Zero dead tiles!) -->
-          <div class="kpi-8">
-            <div class="kpi-tile" onclick="switchGraphSub(null,'g-chain')"><span class="k-lbl">识别专业实体</span><span class="k-val">186</span></div>
-            <div class="kpi-tile" onclick="switchGraphSub(null,'g-chain')"><span class="k-lbl">提取指标事实</span><span class="k-val">412</span></div>
-            <div class="kpi-tile" onclick="switchGraphSub(null,'g-rels')"><span class="k-lbl">跨章逻辑关联</span><span class="k-val">94</span></div>
-            <div class="kpi-tile" onclick="switchGraphSub(null,'g-chain')"><span class="k-lbl">推导计算链</span><span class="k-val">38</span></div>
-            <div class="kpi-tile" onclick="switchGraphSub(null,'g-claims')"><span class="k-lbl">核心论证结论</span><span class="k-val">64</span></div>
-            <div class="kpi-tile" onclick="switchGraphSub(null,'g-claims')"><span class="k-lbl">绑定原文依据</span><span class="k-val">218</span></div>
-            <div class="kpi-tile warn" id="kpiConfTile" onclick="switchGraphSub(null,'g-conflicts')"><span class="k-lbl">待审冲突（点击处理）</span><span class="k-val" id="kpiConfVal">2</span></div>
-            <div class="kpi-tile" onclick="switchGraphSub(null,'g-chain')"><span class="k-lbl">证据覆盖率</span><span class="k-val">98.4%</span></div>
+          <div class="kpi-8" id="kpiGrid">
+            <div class="kpi-tile" data-ktab="k-entities" onclick="selectKpi('k-entities')"><span class="k-lbl">专业实体</span><span class="k-val">186</span></div>
+            <div class="kpi-tile" data-ktab="k-facts" onclick="selectKpi('k-facts')"><span class="k-lbl">指标事实</span><span class="k-val">412</span></div>
+            <div class="kpi-tile" data-ktab="k-rels" onclick="selectKpi('k-rels')"><span class="k-lbl">跨章关联</span><span class="k-val">94</span></div>
+            <div class="kpi-tile" data-ktab="k-reasoning" onclick="selectKpi('k-reasoning')"><span class="k-lbl">推导计算链</span><span class="k-val">38</span></div>
+            <div class="kpi-tile" data-ktab="k-claims" onclick="selectKpi('k-claims')"><span class="k-lbl">论证结论</span><span class="k-val">64</span></div>
+            <div class="kpi-tile" data-ktab="k-evidence" onclick="selectKpi('k-evidence')"><span class="k-lbl">原文依据</span><span class="k-val">218</span></div>
+            <div class="kpi-tile warn active-tile" id="kpiConfTile" data-ktab="k-conflicts" onclick="selectKpi('k-conflicts')"><span class="k-lbl">待审冲突</span><span class="k-val" id="kpiConfVal">2</span></div>
+            <div class="kpi-tile" data-ktab="k-valid" onclick="selectKpi('k-valid')"><span class="k-lbl">质检覆盖率</span><span class="k-val">98.4%</span></div>
           </div>
 
-          <div class="sub-tabs">
-            <button class="sub-tab active" data-gsub="g-chain" onclick="switchGraphSub(this,'g-chain')">溯源完整性</button>
-            <button class="sub-tab" data-gsub="g-claims" onclick="switchGraphSub(this,'g-claims')">结论与依据充分度</button>
-            <button class="sub-tab" data-gsub="g-rels" onclick="switchGraphSub(this,'g-rels')">跨章逻辑关联</button>
-            <button class="sub-tab" data-gsub="g-conflicts" onclick="switchGraphSub(this,'g-conflicts')">待审冲突裁决 <span class="dot-terra" id="subConfDot"></span></button>
-          </div>
-
-          <div class="sub-pane active" id="g-chain">
-            <div class="card">
-              <div class="card-head">
-                <div><div class="card-title">结论 → 推导 → 数据 → 原文 全链路校验</div><div class="card-desc">确保每一条核心结论都有据可查、无悬空引用</div></div>
-                <span class="pill pill-slate">0 处断链</span>
-              </div>
-              <table class="clean-tbl">
-                <thead><tr><th>核查项</th><th>核心结论</th><th>推导与数据依据</th><th>来源位置</th><th>状态</th></tr></thead>
-                <tbody>
-                  <tr><td>01</td><td>人均科研面积 34.28m² 满足建标上限</td><td>总建面 ÷ 科研人数 ≤ 45.0</td><td>前沿科研楼 · 第3章</td><td><span class="pill pill-slate">完整闭合</span></td></tr>
-                  <tr><td>02</td><td>新能源耦合占比 ≥60% 可申请 30% 补助</td><td>装机占比核算 + 市级补助条件</td><td>将台中学 · 第5章</td><td><span class="pill pill-slate">完整闭合</span></td></tr>
-                  <tr><td>03</td><td>估算总投资 23,515.56 万元分项闭合</td><td>工程费 + 其他费 + 预备费</td><td>前沿科研楼 · 表7-1</td><td><span class="pill pill-slate">完整闭合</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="sub-pane" id="g-claims">
-            <div class="card">
-              <div class="card-head">
-                <div><div class="card-title">核心结论与依据充分度核查</div><div class="card-desc">点击任意一行，在右侧查看完整推导过程与原文摘录</div></div>
-              </div>
-              <table class="clean-tbl">
-                <thead><tr><th>编号</th><th>论证结论</th><th>依据充分度</th><th>人工确认</th></tr></thead>
-                <tbody id="claimTbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="sub-pane" id="g-rels">
-            <div class="card">
-              <div class="card-head">
-                <div><div class="card-title">跨章节逻辑关联（七类业务关系）</div><div class="card-desc">按关系类型筛选核查跨章节联动规则，确认后用于新项目自动联动</div></div>
-              </div>
-              <div class="fam-bar" id="famBar">
-                <button class="fam-btn active" onclick="filterFam(this,'ALL')">全部关联 (7)</button>
-                <button class="fam-btn" onclick="filterFam(this,'B')">构成汇总</button>
-                <button class="fam-btn" onclick="filterFam(this,'F')">公式计算</button>
-                <button class="fam-btn" onclick="filterFam(this,'G')">规范红线</button>
-                <button class="fam-btn" onclick="filterFam(this,'C')">政策引用</button>
-                <button class="fam-btn" onclick="filterFam(this,'A')">因果呼应</button>
-                <button class="fam-btn" onclick="filterFam(this,'D')">同义合并</button>
-                <button class="fam-btn" onclick="filterFam(this,'E')">版本依赖</button>
-              </div>
-              <table class="clean-tbl">
-                <thead><tr><th>关联类型</th><th>跨章节关系（源 → 目标）</th><th>校验条件</th><th>确认</th></tr></thead>
-                <tbody id="relTbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="sub-pane" id="g-conflicts">
-            <div class="card">
-              <div class="card-head">
-                <div><div class="card-title">待审冲突裁决台</div><div class="card-desc">发现数值、口径或实体冲突时绝不擅自覆盖，由专家在此确认最终采纳项</div></div>
-              </div>
-              <div id="conflictList" style="display:flex;flex-direction:column;gap:10px;"></div>
-            </div>
-          </div>
+          <div class="card" id="kpiDetailCard"></div>
         </section>
 
         <!-- ==================== VIEW 3: INDUSTRY TEMPLATE CONFIG ==================== -->
@@ -567,18 +502,25 @@
           <div class="sub-pane" id="p-logic">
             <div class="card">
               <div class="card-head">
-                <div><div class="card-title">自动计算公式、合规红线与条款溯源</div><div class="card-desc">所有公式均经 3 份历史报告反算验证；修改红线阈值可在右侧实时试算</div></div>
+                <div><div class="card-title">公式、合规红线与外部标准条款关联</div><div class="card-desc">自动将历史报告中的公式、约束与业务规则，逆向匹配至外部标准库的精确条款并做数值区间验真</div></div>
                 <div style="display:flex;gap:6px;">
+                  <button class="btn btn-glass btn-sm" onclick="showToast('已检索外部标准库，完成 4 项公式/约束/规则的条款匹配与数值反验')">重新匹配标准库</button>
                   <button class="btn btn-terra btn-sm" onclick="simulateBreach()">模拟超标试算</button>
-                  <button class="btn btn-obsidian btn-sm" onclick="showToast('已通过公式闭环校验并保存')">保存配置</button>
+                  <button class="btn btn-obsidian btn-sm" onclick="showToast('已通过闭环校验并保存全部公式与标准关联')">保存配置</button>
                 </div>
               </div>
-              <div class="logic-grid">
+              <div class="logic-grid" style="margin-bottom:14px;">
                 <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>① 自动汇总公式</strong><span class="pill pill-slate">3/3 验算通过</span></div><code>总建筑面积 = 地上建面 + 地下建面</code><code>估算总投资 = 工程费 + 其他费 + 预备费</code></div>
-                <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>② 条件补助规则</strong><span class="pill pill-slate">自动匹配</span></div><code>新能源占比 ≥ 60% → 补助 30%，否则 0%</code><span style="font-size:11.5px;color:var(--ink-2);">条款依据：京发改〔2023〕1309号 第3.2条</span></div>
+                <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>② 条件补助规则</strong><span class="pill pill-slate">标准已关联</span></div><code>新能源占比 ≥ 60% → 补助 30%，否则 0%</code><span style="font-size:11.5px;color:var(--ink-2);">关联标准：京发改〔2023〕1309号 第3.2条</span></div>
                 <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>③ 量化合规红线</strong><span class="pill pill-slate">可直接修改</span></div><div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span>人均科研面积 ≤</span><input type="number" id="jbCapInput" value="45.0" step="0.5" style="width:60px;padding:2px 6px;border-radius:6px;border:1px solid var(--glass-border-strong);font-family:var(--font-mono);font-weight:700;" oninput="recalcDAG()"/><span>m²/人</span></div></div>
-                <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>④ 自动补全引用条款</strong><span class="pill pill-terra">待确认</span></div><code>给水定额 40 L/(人·d) · 污水系数 0.85</code><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:11px;color:var(--ink-2);">匹配：GB 50015-2019 第3.2.2条</span><button class="btn btn-slate btn-sm" onclick="this.textContent='已确认';this.disabled=true;showToast('已确认绑定 GB 50015-2019 第3.2.2条')">确认绑定</button></div></div>
+                <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>④ 跨章业务规则</strong><span class="pill pill-slate">标准已关联</span></div><code>选地源热泵 → 须具地勘参数，否则显式留白</code><span style="font-size:11.5px;color:var(--ink-2);">关联标准：GB 50366-2009 第3.1.1条</span></div>
               </div>
+
+              <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">历史报告 ↔ 外部标准条款关联明细（公式 / 约束 / 规则）</div>
+              <table class="clean-tbl">
+                <thead><tr><th>类型</th><th>抽取出的公式 / 约束 / 规则</th><th>逆向匹配的标准条款</th><th>数值反验</th><th>人工确认</th></tr></thead>
+                <tbody id="stdLinkTbody"></tbody>
+              </table>
             </div>
           </div>
 
@@ -687,9 +629,39 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  let leakFixed = false, constRestored = false, currentView = 'corpus', currentGraphSub = 'g-chain', currentPluginSub = 'p-inter';
+  let leakFixed = false, constRestored = false, currentView = 'corpus', currentKpi = 'k-conflicts', currentPluginSub = 'p-inter';
   let selectedPiIdx = 2, selectedClaimIdx = 0, selectedSlotIdx = 0, currentFam = 'ALL', pubMinor = 5, savedRange = null;
   const sbState = { site: 25000, above: 20000, under: 7428, res: 800, eng: 18200, other: 5315.56 };
+
+  const entitiesData = [
+    { name: '前沿交叉科研楼', kind: '建筑单体', chapter: '第1章 / 第5章', aliases: '主科研楼、实验综合楼' },
+    { name: '地源+空气源耦合供热系统', kind: '暖通机电系统', chapter: '第5章 / 第8章', aliases: '复合新能源供热' },
+    { name: '地下人防车库', kind: '地下工程单体', chapter: '第3章 / 第5章 / 第7章', aliases: '平战结合人防地下室' },
+    { name: '学生与教工食堂', kind: '配套建筑单体', chapter: '第3章 / 第5章', aliases: '餐饮中心、厨房排油烟区' }
+  ];
+  const factsData = [
+    { key: '总建筑面积', val: '27,428 m²', qual: '新建（地上+地下）', src: '前沿科研楼 · 表1-1' },
+    { key: '规划建设用地面积', val: '42,800 m²', qual: '净建设用地（不含代征）', src: '将台中学 · 规划条件函' },
+    { key: '估算总投资', val: '23,515.56 万元', qual: '静态估算总投资', src: '前沿科研楼 · 表7-1' },
+    { key: '新能源装机占比', val: '64.0%', qual: '耦合供热系统装机比', src: '将台中学 · 第5章' }
+  ];
+  const reasoningData = [
+    { id: '推导 01', rule: '人均科研面积 = 总建面 ÷ 服务人数', calc: '27,428 ÷ 800 = 34.28 m²/人 ≤ 45.0', result: '合规通过' },
+    { id: '推导 02', rule: '新能源补助判断：占比 ≥ 60% → 30% 补助', calc: '64.0% ≥ 60% → 触发 30% 市级补助', result: '条件满足' },
+    { id: '推导 03', rule: '总投资闭合：工程费 + 其他费 + 预备费', calc: '18,200 + 3,500 + 1,815.56 = 23,515.56 万元', result: '误差 0.0%' }
+  ];
+  const evidenceData = [
+    { id: '依据 01', excerpt: '“拟建总建筑面积 27,428 平方米，服务科研人员 800 人。”', loc: '前沿科研楼 · 第3章 第42页', status: '原文核验通过' },
+    { id: '依据 02', excerpt: '“采用地源+空气源耦合供热，新能源装机占比达 64%，符合 30% 补助条件。”', loc: '将台中学 · 第5章 第98页', status: '原文核验通过' },
+    { id: '依据 03', excerpt: '“生活给水定额取 40 L/(人·d)，污水排放系数按 0.85 计。”', loc: '重点实验室 · 第5章 第105页', status: '已关联国标条款' }
+  ];
+  const stdLinksData = [
+    { kind: '公式取值', content: '生活给水定额 = 40 L/(人·d)，污水系数 = 0.85', clause: 'GB 50015-2019 第3.2.2条', check: '40 ∈ [30, 50] 通过', ok: false },
+    { kind: '硬性约束', content: '人均科研用房面积 ≤ 45.0 m²/人', clause: '建标 191-2018 表12', check: '3 份历史报告均 ≤ 45', ok: true },
+    { kind: '条件规则', content: '新能源装机占比 ≥ 60% → 补助 30%', clause: '京发改〔2023〕1309号 第3.2条', check: '64% 命中补助条件', ok: true },
+    { kind: '跨章规则', content: '选地源热泵 → 必须具备地勘换热参数', clause: 'GB 50366-2009 第3.1.1条', check: '缺料触发显式留白', ok: true },
+    { kind: '防火约束', content: '教学楼/实验楼疏散距离与耐火等级', clause: 'GB 55037-2022 第7.1条', check: '强条关联待复核', ok: false }
+  ];
 
   const reports = [
     { name: '前沿交叉科研楼(过会终稿).docx', pages: 218, sector: '教育 · 高校科研楼', subtypes: ['建筑工程-实验室'], region: '北京-海淀', annotated: false },
@@ -771,10 +743,10 @@
   }
   document.querySelectorAll('.vtab').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
   function selectPlugin(el, name) { document.querySelectorAll('.plugin-card').forEach(c=>c.classList.remove('active')); el.classList.add('active'); document.getElementById('topPluginName').textContent=name; showToast('已切换模板：'+name); }
-  function switchGraphSub(btn, id) {
-    currentGraphSub=id;
-    document.querySelectorAll('#view-graph .sub-tab').forEach(b=>b.classList.toggle('active', b.dataset.gsub===id));
-    document.querySelectorAll('#view-graph .sub-pane').forEach(p=>p.classList.toggle('active', p.id===id));
+  function selectKpi(ktab) {
+    currentKpi = ktab;
+    document.querySelectorAll('#kpiGrid .kpi-tile').forEach(t => t.classList.toggle('active-tile', t.dataset.ktab === ktab));
+    renderKpiDetail();
     renderRightDrawer();
   }
   function switchPluginSub(btn, id) {
@@ -783,15 +755,20 @@
     document.querySelectorAll('#view-plugin .sub-pane').forEach(p=>p.classList.toggle('active', p.id===id));
     renderRightDrawer();
   }
-  function jumpGraph(id) { switchView('graph'); switchGraphSub(null, id); }
+  function jumpGraph(id) {
+    const map = {'g-conflicts':'k-conflicts','g-claims':'k-claims','g-rels':'k-rels','g-chain':'k-valid'};
+    switchView('graph');
+    selectKpi(map[id] || id);
+  }
   function jumpPlugin(id) { switchView('plugin'); switchPluginSub(null, id); }
 
   function updateGlobalVitals() {
     const openConf = conflicts.filter(c=>!c.resolved).length;
     const leaks = leakFixed ? 0 : 2;
     document.getElementById('kpiConfVal').textContent = openConf;
-    document.getElementById('kpiConfTile').className = 'kpi-tile' + (openConf > 0 ? ' warn' : '');
-    ['conflictNavDot','treeConfDot','subConfDot'].forEach(id=>document.getElementById(id).className = openConf>0 ? 'dot-terra' : 'dot-slate');
+    const confTile = document.getElementById('kpiConfTile');
+    confTile.className = 'kpi-tile' + (openConf > 0 ? ' warn' : '') + (currentKpi === 'k-conflicts' ? ' active-tile' : '');
+    ['conflictNavDot','treeConfDot'].forEach(id=>document.getElementById(id).className = openConf>0 ? 'dot-terra' : 'dot-slate');
     ['leakNavDot','treeLeakDot','subLeakDot'].forEach(id=>document.getElementById(id).className = leaks>0 ? 'dot-terra' : 'dot-slate');
 
     const isl = document.getElementById('islandStatus');
@@ -859,40 +836,79 @@
       </div>`;
   }
 
-  function renderClaims() {
-    document.getElementById('claimTbody').innerHTML = claims.map((c,i)=>{
-      const pillCls = (c.level==='依据充分') ? 'pill-slate' : (c.level==='部分支持') ? 'pill-slate-outline' : 'pill-terra';
-      return `<tr class="clickable ${i===selectedClaimIdx?'selected':''}" onclick="selectedClaimIdx=${i};renderClaims();renderRightDrawer();">
-        <td><strong>${c.id}</strong></td><td>${c.text}</td><td><span class="pill ${pillCls}">${c.level}</span></td>
-        <td onclick="event.stopPropagation()"><button class="btn ${c.ok?'btn-slate':'btn-obsidian'} btn-sm" onclick="claims[${i}].ok=!claims[${i}].ok;renderClaims()">${c.ok?'已确认':'确认'}</button></td>
-      </tr>`;
-    }).join('');
+  // Unified 8-Card Master-Detail Renderer for View 2
+  function renderKpiDetail() {
+    const box = document.getElementById('kpiDetailCard');
+    if (currentKpi === 'k-entities') {
+      box.innerHTML = `<div class="card-head"><div><div class="card-title">专业实体清单（186 项 · 展示代表条目）</div><div class="card-desc">自动识别的建筑单体、机电系统与设施实体，已做同名归并</div></div><span class="pill pill-slate">已归一化</span></div>
+        <table class="clean-tbl"><thead><tr><th>实体名称</th><th>实体分类</th><th>出现章节</th><th>合并同义别名</th></tr></thead><tbody>
+        ${entitiesData.map(e=>`<tr><td><strong>${e.name}</strong></td><td><span class="pill pill-ink">${e.kind}</span></td><td>${e.chapter}</td><td style="color:var(--ink-2)">${e.aliases}</td></tr>`).join('')}
+        </tbody></table>`;
+    } else if (currentKpi === 'k-facts') {
+      box.innerHTML = `<div class="card-head"><div><div class="card-title">指标事实清单（412 项 · 已统一量纲）</div><div class="card-desc">完整携带口径限定、来源位置与确定性等级，杜绝现状与拟建混淆</div></div><span class="pill pill-slate">量纲已统一</span></div>
+        <table class="clean-tbl"><thead><tr><th>指标名称</th><th>标准取值</th><th>口径限定</th><th>来源位置</th></tr></thead><tbody>
+        ${factsData.map(f=>`<tr><td><strong>${f.key}</strong></td><td><code>${f.val}</code></td><td><span class="pill pill-slate-outline">${f.qual}</span></td><td style="color:var(--ink-2)">${f.src}</td></tr>`).join('')}
+        </tbody></table>`;
+    } else if (currentKpi === 'k-rels') {
+      const list = currentFam==='ALL' ? sevenRelations : sevenRelations.filter(r=>r.fam===currentFam);
+      box.innerHTML = `<div class="card-head"><div><div class="card-title">跨章节逻辑关联（94 条 · 七类业务关系）</div><div class="card-desc">按关系类型筛选核查跨章节联动规则，确认后用于新项目自动联动</div></div></div>
+        <div class="fam-bar" id="famBar">
+          ${[['ALL','全部关联'],['B','构成汇总'],['F','公式计算'],['G','规范红线'],['C','政策引用'],['A','因果呼应'],['D','同义合并'],['E','版本依赖']].map(x=>`<button class="fam-btn ${currentFam===x[0]?'active':''}" onclick="currentFam='${x[0]}';renderKpiDetail()">${x[1]}</button>`).join('')}
+        </div>
+        <table class="clean-tbl"><thead><tr><th>关联类型</th><th>跨章节关系（源 → 目标）</th><th>校验条件</th><th>确认</th></tr></thead><tbody>
+        ${list.map(r=>{const idx=sevenRelations.indexOf(r); return `<tr><td><span class="pill ${r.ok?'pill-slate':'pill-terra'}">${r.type}</span></td><td>${r.edge}</td><td style="font-size:11.5px;color:var(--ink-2);">${r.payload}</td><td><button class="btn ${r.ok?'btn-slate':'btn-obsidian'} btn-sm" onclick="sevenRelations[${idx}].ok=!sevenRelations[${idx}].ok;renderKpiDetail()">${r.ok?'已确认':'确认'}</button></td></tr>`;}).join('')}
+        </tbody></table>`;
+    } else if (currentKpi === 'k-reasoning') {
+      box.innerHTML = `<div class="card-head"><div><div class="card-title">推导计算链（38 条）</div><div class="card-desc">从多份历史报告中还原的数值计算与条件判断过程</div></div><span class="pill pill-slate">全部验算闭合</span></div>
+        <table class="clean-tbl"><thead><tr><th>编号</th><th>推导逻辑</th><th>历史样本验算</th><th>结果</th></tr></thead><tbody>
+        ${reasoningData.map(r=>`<tr><td><strong>${r.id}</strong></td><td>${r.rule}</td><td><code>${r.calc}</code></td><td><span class="pill pill-slate">${r.result}</span></td></tr>`).join('')}
+        </tbody></table>`;
+    } else if (currentKpi === 'k-claims') {
+      box.innerHTML = `<div class="card-head"><div><div class="card-title">核心论证结论（64 条 · 点击行在右侧查原文依据）</div><div class="card-desc">按依据充分 / 部分支持 / 依据不足 / 存在矛盾精准分级</div></div></div>
+        <table class="clean-tbl"><thead><tr><th>编号</th><th>论证结论</th><th>依据充分度</th><th>人工确认</th></tr></thead><tbody>
+        ${claims.map((c,i)=>{const pc=(c.level==='依据充分')?'pill-slate':(c.level==='部分支持')?'pill-slate-outline':'pill-terra'; return `<tr class="clickable ${i===selectedClaimIdx?'selected':''}" onclick="selectedClaimIdx=${i};renderKpiDetail();renderRightDrawer();"><td><strong>${c.id}</strong></td><td>${c.text}</td><td><span class="pill ${pc}">${c.level}</span></td><td onclick="event.stopPropagation()"><button class="btn ${c.ok?'btn-slate':'btn-obsidian'} btn-sm" onclick="claims[${i}].ok=!claims[${i}].ok;renderKpiDetail()">${c.ok?'已确认':'确认'}</button></td></tr>`;}).join('')}
+        </tbody></table>`;
+    } else if (currentKpi === 'k-evidence') {
+      box.innerHTML = `<div class="card-head"><div><div class="card-title">绑定原文依据（218 条）</div><div class="card-desc">每条指标与结论均已绑定原文逐字出处，支持一键定位</div></div><span class="pill pill-slate">原文 100% 核验</span></div>
+        <table class="clean-tbl"><thead><tr><th>编号</th><th>原文逐字摘录</th><th>出处页码</th><th>校验</th></tr></thead><tbody>
+        ${evidenceData.map(e=>`<tr><td><strong>${e.id}</strong></td><td style="font-family:var(--font-serif)">${e.excerpt}</td><td style="color:var(--ink-2)">${e.loc}</td><td><span class="pill pill-slate">${e.status}</span></td></tr>`).join('')}
+        </tbody></table>`;
+    } else if (currentKpi === 'k-conflicts') {
+      box.innerHTML = `<div class="card-head"><div><div class="card-title">待审冲突裁决台</div><div class="card-desc">发现数值或口径冲突时绝不擅自覆盖，由专家在此确认最终采纳项</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+        ${conflicts.map((c,i)=>`<div class="assert-card ${c.resolved?'':'fail'}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div><span class="pill ${c.resolved?'pill-slate':'pill-terra'}">${c.kind}</span> <strong style="margin-left:5px;">${c.id} · ${c.desc}</strong></div>
+            <span class="pill ${c.resolved?'pill-slate':'pill-terra'}">${c.resolved?'已裁决：'+c.resolved:'待专家裁决'}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:8px;">
+            <div style="padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.85);"><strong>来源 A：</strong>${c.srcA}</div>
+            <div style="padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.85);"><strong>来源 B：</strong>${c.srcB}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn ${c.resolved==='采纳A'?'btn-slate':'btn-glass'} btn-sm" onclick="conflicts[${i}].resolved='采纳A';renderKpiDetail();updateGlobalVitals();pulseIsland();showToast('${c.id} 已裁决采纳来源 A')">采纳 A</button>
+            <button class="btn ${c.resolved==='采纳B'?'btn-slate':'btn-glass'} btn-sm" onclick="conflicts[${i}].resolved='采纳B';renderKpiDetail();updateGlobalVitals();pulseIsland();showToast('${c.id} 已裁决采纳来源 B')">采纳 B</button>
+            <button class="btn btn-glass btn-sm" onclick="conflicts[${i}].resolved=null;renderKpiDetail();updateGlobalVitals()">退回待审</button>
+          </div></div>`).join('')}</div>`;
+    } else {
+      box.innerHTML = `<div class="card-head"><div><div class="card-title">质检覆盖与溯源完整性（98.4%）</div><div class="card-desc">结论 → 推导 → 数据 → 原文 全链路校验，确保零断链、零孤立节点</div></div><span class="pill pill-slate">0 处断链</span></div>
+        <table class="clean-tbl"><thead><tr><th>核查项</th><th>核心结论</th><th>推导与数据依据</th><th>来源位置</th><th>状态</th></tr></thead><tbody>
+        <tr><td>01</td><td>人均科研面积 34.28m² 满足建标上限</td><td>总建面 ÷ 科研人数 ≤ 45.0</td><td>前沿科研楼 · 第3章</td><td><span class="pill pill-slate">完整闭合</span></td></tr>
+        <tr><td>02</td><td>新能源耦合占比 ≥60% 可申请 30% 补助</td><td>装机占比核算 + 补助条件</td><td>将台中学 · 第5章</td><td><span class="pill pill-slate">完整闭合</span></td></tr>
+        <tr><td>03</td><td>估算总投资 23,515.56 万元分项闭合</td><td>工程费 + 其他费 + 预备费</td><td>前沿科研楼 · 表7-1</td><td><span class="pill pill-slate">完整闭合</span></td></tr>
+        </tbody></table>`;
+    }
   }
-  function filterFam(btn, f) { currentFam=f; document.querySelectorAll('#famBar .fam-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderRelations(); }
-  function renderRelations() {
-    const list = currentFam==='ALL' ? sevenRelations : sevenRelations.filter(r=>r.fam===currentFam);
-    document.getElementById('relTbody').innerHTML = list.map(r=>{
-      const idx = sevenRelations.indexOf(r);
-      return `<tr><td><span class="pill ${r.ok?'pill-slate':'pill-terra'}">${r.type}</span></td><td>${r.edge}</td><td style="font-size:11.5px;color:var(--ink-2);">${r.payload}</td><td><button class="btn ${r.ok?'btn-slate':'btn-obsidian'} btn-sm" onclick="sevenRelations[${idx}].ok=!sevenRelations[${idx}].ok;renderRelations()">${r.ok?'已确认':'确认'}</button></td></tr>`;
-    }).join('');
-  }
-  function renderConflicts() {
-    document.getElementById('conflictList').innerHTML = conflicts.map((c,i)=>`
-      <div class="assert-card ${c.resolved?'':'fail'}">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <div><span class="pill ${c.resolved?'pill-slate':'pill-terra'}">${c.kind}</span> <strong style="margin-left:5px;">${c.id} · ${c.desc}</strong></div>
-          <span class="pill ${c.resolved?'pill-slate':'pill-terra'}">${c.resolved ? '已裁决：'+c.resolved : '待专家裁决'}</span>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:8px;">
-          <div style="padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.85);"><strong>来源 A：</strong>${c.srcA}</div>
-          <div style="padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.85);"><strong>来源 B：</strong>${c.srcB}</div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn ${c.resolved==='采纳A'?'btn-slate':'btn-glass'} btn-sm" onclick="conflicts[${i}].resolved='采纳A';renderConflicts();updateGlobalVitals();pulseIsland();showToast('${c.id} 已裁决采纳来源 A')">采纳 A</button>
-          <button class="btn ${c.resolved==='采纳B'?'btn-slate':'btn-glass'} btn-sm" onclick="conflicts[${i}].resolved='采纳B';renderConflicts();updateGlobalVitals();pulseIsland();showToast('${c.id} 已裁决采纳来源 B')">采纳 B</button>
-          <button class="btn btn-glass btn-sm" onclick="conflicts[${i}].resolved=null;renderConflicts();updateGlobalVitals()">退回待审</button>
-        </div>
-      </div>`).join('');
+
+  function renderStdLinks() {
+    document.getElementById('stdLinkTbody').innerHTML = stdLinksData.map((s,i)=>`
+      <tr>
+        <td><span class="pill pill-ink">${s.kind}</span></td>
+        <td><code>${s.content}</code></td>
+        <td><strong>${s.clause}</strong></td>
+        <td style="font-size:11.5px;color:var(--ink-2);">${s.check}</td>
+        <td><button class="btn ${s.ok?'btn-slate':'btn-obsidian'} btn-sm" onclick="stdLinksData[${i}].ok=!stdLinksData[${i}].ok;renderStdLinks();showToast('${s.clause} 关联状态已更新')">${s.ok?'已确认绑定':'确认绑定'}</button></td>
+      </tr>`).join('');
   }
 
   function renderIntersections() {
@@ -926,7 +942,7 @@
         ${openConf > 0 ? `<div class="assert-card fail actionable" onclick="jumpGraph('g-conflicts')"><div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;"><span>待审冲突（${openConf} 项）</span><span class="pill pill-terra">点击直达 →</span></div><div style="color:var(--ink-2);">发现总投资数值打架与用地口径混淆，点此直接前往裁决。</div></div>` : ''}
         ${leaks > 0 ? `<div class="assert-card fail actionable" onclick="jumpPlugin('p-snippets')"><div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;"><span>标杆范例脱敏残留（${leaks} 处）</span><span class="pill pill-terra">点击直达 →</span></div><div style="color:var(--ink-2);">第5章范例含旧项目名称与金额，点此直接前往一键修复。</div></div>` : ''}
         <div class="assert-card"><div style="font-weight:700;margin-bottom:4px;">历史报告智能归档完成</div><div style="color:var(--ink-2);">已按行业分类与建筑单体（如教学楼、食堂、实验室）自动打标，方便跨项目按单体复用。</div></div>`;
-    } else if (currentView === 'graph' && currentGraphSub === 'g-claims') {
+    } else if (currentView === 'graph' && currentKpi === 'k-claims') {
       const c = claims[selectedClaimIdx];
       title.textContent = '结论依据透视'; badge.textContent = c.level;
       body.innerHTML = `
@@ -936,7 +952,7 @@
     } else if (currentView === 'graph') {
       title.textContent = '核查质量总览'; badge.textContent = openConf ? `${openConf} 冲突待裁` : '全部闭合';
       body.innerHTML = `
-        ${openConf > 0 ? `<div class="assert-card fail actionable" onclick="switchGraphSub(null,'g-conflicts')"><div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;"><span>还有 ${openConf} 项冲突未裁决</span><span class="pill pill-terra">去裁决 →</span></div><div style="color:var(--ink-2);">点击立即展开双方原文出处并拍板。</div></div>` : '<div class="assert-card"><div style="font-weight:700;">冲突已全部清零</div><div style="color:var(--ink-2);">所有数据与口径冲突均已完成人工确认。</div></div>'}
+        ${openConf > 0 ? `<div class="assert-card fail actionable" onclick="selectKpi('k-conflicts')"><div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;"><span>还有 ${openConf} 项冲突未裁决</span><span class="pill pill-terra">去裁决 →</span></div><div style="color:var(--ink-2);">点击立即展开双方原文出处并拍板。</div></div>` : '<div class="assert-card"><div style="font-weight:700;">冲突已全部清零</div><div style="color:var(--ink-2);">所有数据与口径冲突均已完成人工确认。</div></div>'}
         <div class="assert-card"><div style="font-weight:700;margin-bottom:5px;">自动化质检指标</div><div style="color:var(--ink-2);line-height:1.75;">• 证据覆盖率：<strong>98.4%</strong><br/>• 悬空引用：<strong>0 处</strong><br/>• 孤立信息节点：<strong>0 个</strong><br/>• 跨项目数据串台：<strong>0 处</strong></div></div>`;
     } else if (currentView === 'plugin' && currentPluginSub === 'p-shape') {
       const s = shapeSlots[selectedSlotIdx];
@@ -1051,7 +1067,7 @@
   }
 
   // Init
-  renderReports(); renderPiExplorer(); renderClaims(); renderRelations(); renderConflicts();
+  renderReports(); renderPiExplorer(); renderKpiDetail(); renderStdLinks();
   renderIntersections(); renderShapeTable(); selectSnippet('ch05', document.getElementById('ch05Btn')); renderEval(14); updateGlobalVitals();
 </script>
 </body>
