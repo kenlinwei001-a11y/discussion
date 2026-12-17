@@ -520,6 +520,10 @@ scalars:                               # 标量输入定义（含类型、单位
   other_cost:         { label: "工程建设其他费", unit: "万元", type: "number", min: 0 }
   reserve_rate:       { label: "基本预备费率",   unit: "%",    type: "number", default: 0.05 }
   renewable_ratio:    { label: "可再生能源占比", unit: "%",    type: "number", min: 0, max: 1 }
+  # 非表格强条件（enum / boolean），复用同一套 Semantic Diff 与规则断言引擎：
+  green_star:         { label: "绿建等级",       type: "enum",    options: ["一星", "二星", "三星"], default: "三星" }
+  heating_type:       { label: "供热方式",       type: "enum",    options: ["地源热泵+空气源", "市政热力", "独立燃气锅炉"] }
+  has_ancient_trees:  { label: "场区存在古树",   type: "boolean", default: true }
 
 tables:                                # 动态语义表定义（不限行数，按 primary_key 对齐）
   buildings:
@@ -800,3 +804,15 @@ assertions:                            # 硬红线断言（由 True 翻转为 Fa
 | **Sprint 1：计算图内核闭环** | 第 1 周（Day 1–5） | `pack.yaml`（学校可研包）+ `state.json` + `bindings.json` + `core/dag_engine.py` + `pytest` T1/T4/T5/T6/T7 | 改任意输入 50ms 内输出影响半径、断言翻红标橙、支持方案 A/B 切换与回滚 |
 | **Sprint 2A：Excel 双向打通** | 第 2 周（Day 6–8） | `core/excel_ingest.py` + `core/excel_export.py` + `pytest` T2/T3/T8 | 任意客户 `.xlsx` 上传后产出语义 Diff；导出带原生公式底稿改完可无损导回 |
 | **Sprint 2B：Word 回填与联调** | 第 2 周（Day 9–10） | `core/docx_sync.py` + 前端多 Sheet 工作簿与影响半径弹窗联调 | 一键导出报批 `.docx`，全篇 1–10 章表格与正文数字 0 误差闭合 |
+
+---
+
+### 12.7 非表格数据的复用边界（不造第二套引擎，防过度设计）
+
+非表格数据按“是否会引发跨章连锁反应”分为 3 层，**全部复用现有底座，不新增平行系统**：
+
+| 非表格层级 | 典型示例 | 复用机制（零重复建设） | 明确边界（不做什么） |
+| :--- | :--- | :--- | :--- |
+| **1. 状态/枚举/开关事实** | `绿建三星`、`抗震8度`、`供热选型`、`场区古树` | 直接作为 `enum / boolean` 存入 `state.json.scalars`，复用 `dag_engine.py` 跑 `IF...THEN` 规则断言（如 `heating_type != '独立燃气锅炉'`）并输出 `BlastRadiusReport` | 不单独建规则引擎，与数值标量共用一套快照与情景沙盘 |
+| **2. 定性要求/评审意见** | 纪要要求“补充屋面声学隔振”、退线/错峰施工承诺 | 统一抽象为系统保留表 `requirements`（`req_id` + 来源 + 落位章节 + 落实状态），走主键 Diff 与覆盖率断言，直接对接第 10 章「审校清单」 | 不做字符串硬拼接改写正文，由 LLM 按要求生成红绿建议态 |
+| **3. 纯叙事与修辞段落** | 宏观政策背景、区域发展概况、总工润色措辞 | 复用第 10 章「段落级文本红绿 Diff + `locked_blocks` 防覆盖保护」 | **严禁强行拆成三元组塞进 DAG 演算**，避免系统过度工程化 |
