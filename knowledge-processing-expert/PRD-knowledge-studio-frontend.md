@@ -1,159 +1,83 @@
 # 「知识处理专家」前端产品需求文档（PRD）
 
-> **文档版本**：`v2.4（全闭环定稿版 · 含上传入口 / PageIndex结果页 / 七族关系 / 四维自动分类 / 人工签收）` ｜ **编制日期：2026-12-17**  
-> **所属目录**：`knowledge-processing-expert/`（与 [工程架构方案](./plan-c-shape-pack-expert.md) 及 [v2.4 专家 ZIP](./知识处理专家-方案C重构版-v2.4.zip) 同目录交付）  
-> **视觉基线**：100% 继承 [推演写作工作台](../docs/writing-harness-workspace.html) 的 **曜石黑 + 板岩钢蓝 + 赤陶橙三色系统、Apple 液态磨砂玻璃材质、极简二态与灵动岛交互范式**。
+> **文档版本**：`v3.0（100% 基于 v2.4 ZIP 真实 20 Skill + 27 脚本反向推导定稿版）` ｜ **编制日期：2026-12-17**  
+> **唯一设计真相源**：[知识处理专家-方案C重构版-v2.4.zip](./知识处理专家-方案C重构版-v2.4.zip)（含 20 个 Skill、27 个 `core/scripts/`、8 类图谱节点、七族关系、五级证据充分性、五类冲突待审与 14 项 E2E 门禁）  
+> **视觉基线**：100% 同源于 [推演写作工作台](../docs/writing-harness-workspace.html)（曜石黑 `#141515` + 板岩钢蓝 `#648695` + 赤陶橙 `#D86843` + Apple 液态磨砂玻璃 + SF 线性 SVG 图标 + 灵动岛）。
 
 ---
 
-## 1. 产品定位与严格边界
+## 0. 第一性原则：ZIP 真实能力 ↔ 前端 4 工作面 1:1 映射表
 
-### 1.1 唯一职责边界（严禁越界）
-- **输入边界（只吃 2 类输入）**：
-  1. **3 份某垂类历史过会标杆报告**（`.docx` / `.pdf`）
-  2. **发改投资规〔2023〕304 号法定大纲**（`outline-gov-2023.yaml`）
-- **明确不处理**：**国标、地标、行业标准、政府政策红头文件**（外部标准库由独立标准管理系统维护；本工坊仅在抽取历史报告时保留文号引用占位，**绝不提供国标入库、PDF 转条款 JSONL 或规范保鲜管理**）。
-- **核心产出（离线造“瘦垂类插件”）**：通过「形值分离」七道确定性工序，把 3 份历史过会报告 + 304 大纲炼制成 1 个标准化、可热插拔的 **瘦垂类插件（`plugins/<vertical-id>/`）**：
-  1. `shape-extraction.yaml`（冻结抽取形包）→ 喂给上游 **客户信息输入抽取专家**；
-  2. `pack.yaml`（AST 可执行算式 + 逻辑校验断言）→ 喂给 **写作底座 `dag_engine`**；
-  3. `gold_snippets/ch01–ch10`（10 章 300 字 `[SLOT]` 脱敏标杆切片）→ 喂给 **写作专家团** 做风格迁移且物理杜绝老项目串台；
-  4. `rejections.yaml`（从历史过会批注沉淀的高发退审/避坑经验）→ 喂给写作台核心节点防退审；
-  5. **`ref_tree.json`（PageIndex 脱敏历史参考树）**→ 随垂类插件自动挂载，未来由 **WorkDSH 独立 PageIndex 插件通过 MCP** 统一对外提供只读检索（供写作专家团查子节覆盖要点与历史引用政策，物理隔离老项目数值）。
+本 PRD 严禁脱离后端凭空造界面；每一个页面模块都严格对应 `v2.4.zip` 内部真实存在的 Skill、脚本与产物契约：
 
----
+| 前端工作面 | 1:1 绑定的 ZIP 内真实 Skill（共 20 个） | 1:1 绑定的 `core/scripts/`（共 27 个） | 真实数据产物 |
+| :--- | :--- | :--- | :--- |
+| **工作面 ①：语料解析与 PageIndex 树** | `document-parsing` · `semantic-chunking` · `sentence-segmentation` · `knowledge-processing-toolchain` | `corpus.py` · `cross_doc_aligner.py` · `intake_scan.py` · `pipeline_runner.py` | 带稳定 ID 的 Chunk / Sentence IR、4 维分类标签 `taxonomy_tags`、单篇/合并 PageIndex 树 |
+| **工作面 ②：语义图谱与证据冲突审计台** | `entity-extraction` · `entity-resolution` · `ontology-resolution` · `fact-extraction` · `relation-extraction`（七族）· `reasoning-extraction` · `claim-extraction` · `evidence-extraction` · `claim-evidence-binding`（五级）· `claim-validation` · `provenance-binding` · `conflict-detection`（五类）· `extraction-quality-audit` · `semantic-graph-compilation` | `audit.py` · `chain.py` · `claim_derive.py` · `reconcile.py` · `impact.py` · `validators.py` · `schema.py` | 统一语义图谱 **8 类节点**（`entities / facts / relations / reasoning / claims / evidence / conflicts / validations`）、五级证据表、七族跨章关系网、五类冲突待审台、孤立节点/污染审计表 |
+| **工作面 ③：知识泛化与瘦插件精修** | `knowledge-generalization` · `feasibility-report-edu-research`（垂类插件入口） | `table_formula_miner.py` · `shape_to_pack.py` · `snippet_desensitizer.py` · `extract_docx_comments.py` · `plugin_resolver.py` | `shape-extraction.yaml`（含 `anti_aliases`）、`pack.yaml`（4 类逻辑自验真 + 逆向条款绑定）、`gold_snippets/ch01-10`、`rejections.yaml`、`ref_tree.json` |
+| **工作面 ④：E2E 门禁与不可变发布** | 全包完整性校验（含 19 个底层 MCP Skill 字节级锁定） | `eval_plugin_e2e.py`（14 项）· `gate_cli.py` · `pre_outbound_sanitize.py` · `post_submit_gate.py` | `14/14` 回归评测报告、不可变版本包 `releases/vX.Y/`、在途项目版本保护清单 |
 
-## 2. 视觉与交互一致性规范（100% 同源于「推演写作」）
-
-前端研发必须 **直接复用** `writing-harness-workspace.html` 的同一套 CSS Token 与布局骨架，严禁另起炉灶：
-
-| 维度 | 强制复用规范（与推演写作工作台像素级一致） |
-| :--- | :--- |
-| **三色克制系统** | • **曜石黑** `#141515` / `#252728`：主文字、品牌徽标、灵动岛、主按钮<br>• **板岩钢蓝** `#648695` / `#294654`（浅底 `rgba(100,134,149,0.14)`）：**🔵 已通过 / 零泄露 / 共性骨架 / `[SLOT]` 胶囊**<br>• **赤陶橙** `#D86843` / `#9E3D1C`（浅底 `rgba(216,104,67,0.12)`）：**🟠 待处理 / 断言翻红 / 实体泄露 / 质量审计待审** |
-| **液态磨砂玻璃** | 底色 `linear-gradient(135deg, #DDE3E8 0%, #ECEEF1 46%, #E8DDD7 100%)` + 双柔和光晕球（板岩蓝 + 赤陶橙 `blur(80px)`）；`backdrop-filter: blur(36px) saturate(190%)` + 镜面高光内描边 `--glass-rim`；弹簧曲线 `cubic-bezier(0.22, 1, 0.36, 1)` |
-| **极简二态铁律** | 全界面状态标签严格收敛为 **🔵 板岩蓝（就绪）** 与 **🟠 赤陶橙（待处理）**，零彩虹乱色 |
-| **四大标志性组件** | ① `56px` 悬浮玻璃顶栏（`.global-bar`，左侧品牌图标支持与「推演写作」一键互跳）<br>② 顶部曜石黑 **灵动岛（Dynamic Island Vitals）**（实时显示 E2E 分数与待处理数，状态变动时 `islandPulse` 弹跳）<br>③ 中央顶部 **引导式下一步胶囊（`.nba-capsule`）**（永远指示最高优阻塞项，一键直达）<br>④ 复用 **划词悬浮气泡（`.sel-bubble`）** 用于脱敏切片的双向修剪 |
-
-### 全局三栏悬浮布局
-
-```text
-┌────────────────────────────────────────────────────────────────────────────┐
-│ [悬浮玻璃顶栏 .global-bar · 56px · rounded-18]                              │
-│  [K 知识工坊] / 高校科研用房可研     [①形值提炼 | ②资产精修 | ③试跑发布]    [●灵动岛] [发布] │
-├──────────────┬─────────────────────────────────────────┬───────────────────┤
-│ 左侧悬浮玻璃栏 │ 中央悬浮主画布                           │ 右侧悬浮校验抽屉   │
-│ (256px)      │                                         │ (340px)           │
-│              │ ┌─────────────────────────────────────┐ │                   │
-│ • 垂类插件库  │ │ .nba-capsule 引导式下一步行动胶囊   │ │ 随当前视图联动：   │
-│   - 高校科研  │ └─────────────────────────────────────┘ │ • 七道工序与审计卡 │
-│   - 完全中学  │                                         │ • 实时强条断言灯   │
-│   + 新建垂类  │  当前视图核心操作区                      │ • 脱敏双向扫描器   │
-│              │  （两格投料+形值对齐 / 4资产精修 / 试跑） │ • 版本锁定影响评估 │
-│ • 7件套健康树 │                                         │                   │
-│ • Core底座锁  │                                         │                   │
-└──────────────┴─────────────────────────────────────────┴───────────────────┘
-```
+> **严格输入边界**：仅处理 **3 份历史过会标杆报告（含标注版）+ 预置 `gov-304-2023.json` 法定大纲**，不越界处理国标/地标/政策 PDF（仅通过只读标准 MCP 做逆向条款绑定）。
 
 ---
 
-## 3. 核心功能视图详述（极致纯净 3 步闭环）
+## 1. 视觉与交互一致性规范（95 分 Apple HIG 标准）
 
-### 视图 ①：三段式 PageIndex 形值提炼与跨章关联（3 份历史报告 + 预置 304 JSON）
-**核心心智**：严格执行 **「Stage 1 单篇 PageIndex 建树 → Stage 2 同子章节求交集（找形） → Stage 3 跨子章节找关联（织网）」** 三段式编译器（70% 确定性 Python + 30% 精准模型），彻底解决历史报告编号错位、个案污染与跨章断链问题。
-
-1. **真实历史报告上传入口 + 4 维自动分类标签（存库可检索、支持人工增删）**
-   - **顶部基准大纲选择器**：默认自动挂载平台预置只读基线 **`🔵 已内置 · 发改投资规〔2023〕304号大纲 (core/outlines/gov-304-2023.json)`**；
-   - **`＋ 上传历史过会报告` 入口**：支持多文件拖拽/选择 `.docx` / `.pdf`，可勾选 **`标记为会上标注/修订版`**（触发 `extract_docx_comments.py`），支持单文件删除与替换；
-   - **数据库 4 维自动分类标签（`taxonomy_tags`）**：上传解析后由「规则词典 + 1 次轻量 Flash」自动打标并支持总工手动修正，实现按行业与建筑单体颗粒度复用：
-     1. `sector_path`（行业层级树）：如 `教育 / 基础教育 / 小学`、`教育 / 高等教育 / 科研楼`；
-     2. `building_subtypes[]`（建筑单体多标签）：如 `建筑工程-教学楼`、`建筑工程-食堂`、`建筑工程-风雨操场`、`建筑工程-人防车库`；
-     3. `region_tag`（地域政策口径）：如 `北京-朝阳`、`通用-全国304`；
-     4. `doc_role`（文档角色）：`过会终稿` / `会上标注版`。
-2. **三段式提炼结果面板（中央主区，全程支持人工编辑与逐项签收确认）**
-   - **Stage 1（PageIndex 树形结果浏览页）**：提供「单份报告树 / 合并树」切换器，左侧为可展开的 **10 章 PageIndex 目录树（含页码区间）**，右侧展示选中节点的 **`summary 摘要`、`page_range`、`coverage_topics`（可人工增删）、`cited_policies`、`extracted_tables` 与 304 映射锚点**，支持逐节点 **`确认签收`**；
-   - **Stage 2（同子章节求 6 类黄金交集）**：仅在同一语义节点内求 `Tree A ∩ B ∩ C`，聚焦抽取 **① 章节骨架、② 核心槽位与表头、③ 确定性算式与红线、④ 高频政策引用、⑤ 论证要点与比选维度、⑥ 评审高频质疑**，以 **3 格微指示条** 呈现 `3/3 强交集 / 2/3 准交集 / 1/3 个案差集`，每行支持 **人工编辑与 `确认 / 剔除`**；
-   - **Stage 3（七族跨子章节关联拓扑）**：完整对齐 `relation-extraction-skill` **七族关系词表**（**A 推理 / B 结构可加 / C 引用 / D 消歧 / E 治理 / F 规则超边 / G 约束**），支持按七族筛选 SVG 跨章拓扑图与三元组载荷明细表，每条关系支持 **`确认 / 驳回`**。
-3. **右侧悬浮抽屉：三段式透明步骤流 + 知识质量审计卡**
-   - 实时流式输出每步执行属性（显式标出 `🔧 确定性脚本` vs `🧠 模型语义提炼`）与耗时；
-   - **只读质量审计摘要**（承接 19 个建图与审计 Skill）：展示 `证据覆盖率`、`悬空引用数（0）`、`实体同名消歧待审项` 与 `3 份报告反代验真通过率`。
+- **三色克制体系**：曜石黑 `#141515`（主字/徽标/灵动岛/主操作）、板岩钢蓝 `#648695`（就绪/PASS/SUPPORT/强交集）、赤陶橙 `#D86843`（待审/冲突/翻红/泄露/INSUFFICIENT）；**全站零彩色系统 Emoji**，统一使用 `1.5px` SF 线性 SVG 图标与 Apple iOS 滑动开关；
+- **标志性组件**：`56px` 悬浮液态顶栏（左角含「前店推演写作 ↔ 后厂知识工坊」App Switcher）、曜石黑灵动岛（实时聚合 E2E 与待审冲突数）、顶部 `.nba-capsule` 引导胶囊、三栏悬浮玻璃布局（`254px` 左侧栏 + 中央主画布 + `348px` 右侧 **实时对象透视镜 Inspector**）。
 
 ---
 
-### 视图 ②：形包与核心资产精修台（4 个子 Tab，零代码可视化）
-总工办专家无需碰一行 YAML，直接在此精修从历史报告与 304 大纲炼出的 **4 大核心资产**：
+## 2. 四大工作面功能详述
 
-#### 子 Tab 2.1：抽取形包（`shape-extraction.yaml`）— 给「客户抽取专家」的指令单
-- 按 304 大纲第 1–10 章树状展示全部抽取槽位；
-- 支持专家可视化勾选：**是否必填（`required`）**、**缺料策略（`允许留白 GAP` / `必须人工补录`）**、**同义词（`aliases`，最长词优先）**与 **伪同义词互斥黑名单（`anti_aliases`，如地上计容互斥“地下/不计容”）**，支持新增/停用槽位；
-- 所有抽取槽位默认遵循 **8 要素事实原子契约**、**`Quote-Before-Value` 原文存在性硬校验**与**表内守恒定律 2 轮局部重抽**（详见方案 C `§13.6.5`）；改动即时校验与 `pack.yaml` 变量的引用一致性，杜绝悬空槽位。
-
-#### 子 Tab 2.2：四类逻辑资产与自验真沙盒（`pack.yaml`：公式 / 函数 / 约束 / 跨章规则）
-- **四类逻辑分型清晰呈现（严禁混为一谈）**：
-  1. **确定性公式（`formulas`）**：由 `table_formula_miner.py` 数值探测 + 表注提取（加和/比例/乘系数），严格与 `template_formulas` 分流；
-  2. **条件/分段函数（`functions`）**：采用声明式 JSON 分段表/查表（如新能源补贴 `≥60%→30%`、阶梯取费），**禁止大模型自由写任意 Python 代码**；
-  3. **量化硬约束（`assertions`）**：正则定位比较词句（`不大于/不低于/≥/≤`）→ 抽 4 元组 `{lhs, op, rhs, policy_ref}`；
-  4. **业务/跨章规则（`rules` & `cross_links`）**：Stage 3 跨章共现提炼的 `IF-THEN` 联动规则。
-- **核心防幻觉门禁：3 份历史报告真实数值反代验真（Back-Testing）**：
-  - 每条抽出的公式/函数必须能将 3 份历史报告原表数值 100% 算回来（误差 `≤ 1.5%`），每条硬约束必须被 3 份过会历史报告全部通过；
-  - 凡反代失败或存在豁免例外的条目，自动标 **🟠 赤陶橙待审** 拦截入库，交总工办行内微调阈值/系数并过 **AST 白名单 + Kahn 环检测** 后保存。
-- **逆向条款绑定（只读调用外部标准 MCP，不越界处理国标 PDF）**：
-  - 对历史报告中“写了取值或‘符合规范’但未标具体条号”的悬空公式/断言，限定在**本报告第 1 章《编制依据》标准白名单**内，只读调用外部标准库 MCP（`std_search`）检索候选条款并做**数值区间反验**；验真通过标 `🔵 reverse_verified` 写回 `basis_clause`，存疑则标 `🟠 need_human_bind` 交专家 5 秒确认。
-- **右侧校验抽屉**：提供「参数试算网格」与 **`🧪 模拟超标`** / **`↺ 恢复基准值`** 按钮，实时渲染断言红绿灯并联动顶栏灵动岛脉冲。
-
-#### 子 Tab 2.3：10 章 `[SLOT]` 脱敏标杆切片（`gold_snippets/ch01–ch10`）— 双向修剪防串台
-- 顶部 `ch01`–`ch10` 章节胶囊条（存在残留实体风险的章节亮 **🟠 赤陶橙点**）；
-- **中央双栏对照**：左栏为历史原稿只读对照，右栏为脱敏后切片（`[SLOT:xxx]` 以 **🔵 板岩蓝胶囊** 高亮，漏网实体以 **🟠 赤陶橙波浪线** 标出）；
-- **双向修剪（复用写作台 `.sel-bubble` 悬浮气泡）**：
-  1. **治漏脱敏**：点击右上角 **`一键脱敏修复`**，或在右栏划选任意漏网专名/数字 → 点 **`转为 [SLOT]`**；
-  2. **治误脱敏（防误杀法定常数）**：点击任意被误脱敏的蓝色 `[SLOT]` 胶囊 → 弹出迷你菜单 **`还原为固定表达/常数（加入白名单）`**（防止把“新能源占比 60%”“30% 补助”等通用表达误脱敏）；
-- 存在未修复的残留实体时，**硬性阻断视图 ③ 发布按钮**。
-
-#### 子 Tab 2.4：历史退审/避坑经验（`rejections.yaml`）
-- 卡片化管理从历史过会批注与评审纪要中沉淀的高频质疑（含 `触发章节 / 高危质疑 / 推荐封堵口径`），支持增删改启停，直接供给推演写作台 20% 核心节点的红蓝微循环。
-
-#### 子 Tab 2.5：PageIndex 脱敏参考树（`ref_tree.json` · DSH MCP 插件数据源）
-- **中央画布**：按 304 大纲层级展开 `cross_doc_aligner.py --out-tree` 生成的脱敏目录树（第 1–10 章 → 子节），点击任意节点可视化审校与微调：
-  - `coverage_topics[]`（本节覆盖的要点与子题清单，数字已自动脱敏为 `[SLOT]`）；
-  - `cited_policies[]`（历史标杆报告在本节引用过的政策/国标文号清单）；
-- **右侧校验抽屉（DSH PageIndex MCP 试查沙盒）**：
-  - 模拟未来 **WorkDSH PageIndex 插件** 的 2 个极简 MCP 工具，供专家发布前现场验真：
-    1. `pageindex_get_node(plugin_id, section_id)`（90% 场景 0ms 按章节号直取覆盖要点与引用政策）；
-    2. `pageindex_search_tree(plugin_id, query, top_k=3)`（10% 跨章树导航，返回脱敏节点，零老项目数值泄露）。
+### 工作面 ①：语料解析与 PageIndex 树（工具层确定性入口）
+1. **真实上传弹窗 + 4 维自动分类标签（`taxonomy_tags`）**：
+   - 上传 `.docx/.pdf`（支持标记 `会上标注版` 触发 `extract_docx_comments.py`），自动打标并支持人工修正：`sector_path`（如 `教育/基础教育/小学`）、`building_subtypes[]`（如 `建筑工程-教学楼`、`建筑工程-食堂`）、`region_tag`（如 `北京-朝阳`）、`doc_role`；
+   - 顶部默认挂载预置只读基线 `core/outlines/gov-304-2023.json`，零重复上传大纲。
+2. **PageIndex 树形结果浏览页（Master-Detail）**：
+   - 切换查看 `合并脱敏树 / 单篇报告树`，左侧展示带页码区间的 10 章可折叠目录树与稳定 `chunk_id / sentence_id` 统计；
+   - 右侧展示选中节点的 `summary`、`coverage_topics`（可人工增删）、`cited_policies`、`extracted_tables` 与 **`确认签收本节点`** 按钮。
 
 ---
 
-### 视图 ③：样板试跑与不可变版本发布（下游验真 + 绝不炸在途项目）
-**核心目标**：不仅测自己静态合规，更验证炼出的插件能真正喂给下游两个专家跑通，且上线过程对全院在途项目零破坏。
+### 工作面 ②：语义图谱与证据冲突审计台（ZIP 灵魂核心 · 8 类节点全覆盖）
+本工作面直接映射 `v2.4.zip` 最厚重的 14 个语义抽取与审计 Skill，包含 4 个子 Tab：
 
-1. **下游模拟试跑（`fixtures/` 真数据流验真）**
-   - 点击 **`▶ 运行下游试跑 + E2E 门禁`**（调用 `eval_plugin_e2e.py`），自动完成 2 件事：
-     - **下游联调模拟**：拿 1 份脱敏样板项目输入，实测 `shape-extraction.yaml` 槽位抽取覆盖率与 `pack.yaml` AST 算账闭合（如 `total_inv = 23,515.56 万元`）；
-     - **10 项出厂硬门禁（`P1–P6` + `E1–E4`）**：含 `SKILL.md ≤ 4KB` 预算、零旧项目泄露、强条断言翻红、双宿主 `gate_cli` 验证、以及 **19 个底层建图/MCP Skill 100% 字节级未改校验**。
-2. **不可变版本锁定发布（Immutable Pinning）**
-   - 必须 **10/10 全绿（100 分）且 0 实体泄露** 才解锁 **`🚀 发布插件新版本`**；
-   - **发布前影响确认（右侧抽屉）**：
-     - 展示 `Breaking Change` 检查（是否有槽位删改）；
-     - 明确提示当前正在使用旧版的**在途项目数（如 12 个）**：**存量在途项目默认锁定原版本不中断**（仅在写作台提示可手动升级），**新建项目自动加载最新版本**；
-   - **版本时间轴**：支持一键秒级回滚至任意历史稳定版本。
-
----
-
-## 4. 前后端接口契约与后端支撑度盘点（75% 已有脚本 + 25% 待封装）
-
-| 前端动作 | REST / SSE 接口 | 后端支撑现状 |
-| :--- | :--- | :--- |
-| 历史报告上传 + 4 维自动打标 | `POST /api/studio/plugins/{id}/reports/upload` | 🟡 需补 FastAPI 上传接口 + `taxonomy_tags` 规则/Flash 打标 |
-| 三段式形值提炼与质量审计 | `POST /api/studio/plugins/{id}/extract-shape` + `GET .../stream` | ✅ **已有脚本**：`cross_doc_aligner.py` + `table_formula_miner.py` + `extract_docx_comments.py` + `pipeline_runner.py`（仅需套 FastAPI SSE） |
-| 形包槽位编辑与确认 | `PUT /api/studio/plugins/{id}/shape-extraction` | ✅ **已有脚本**：`shape_to_pack.py --validate-shape` |
-| 四类逻辑编辑、AST 试算与逆向绑定 | `POST .../pack/simulate` & `POST .../pack/reverse-bind` | ✅ AST 编译已有 `shape_to_pack.py`；🟡 逆向绑定需补只读调 `std_search` 脚本 |
-| 脱敏扫描 / 漏脱敏修复 / 误脱敏还原 | `POST /api/studio/plugins/{id}/snippets/{ch}/sanitize` | ✅ **已有脚本**：`snippet_desensitizer.py` |
-| PageIndex 参考树编辑与 MCP 试查 | `PUT .../ref-tree` & `POST .../ref-tree/query` | ✅ 建树已有 `cross_doc_aligner.py`；🟡 DSH PageIndex MCP Server 需独立封装 |
-| 样板试跑与 14 项 E2E 门禁 | `POST /api/studio/plugins/{id}/eval` | ✅ **已有脚本**：`eval_plugin_e2e.py` + `gate_cli.py`（已实测 14/14） |
-| 不可变版本发布与回滚 | `POST .../publish` & `/rollback` | 🟡 需补服务端 `releases/vX.Y/` 版本锁定与在途项目查询接口 |
+1. **子 Tab 2.1：8 类图谱节点总览与溯源链检查（`semantic-graph-compilation` + `provenance-binding`）**
+   - 顶部 8 格紧凑指标卡实时展示图谱 8 类对象计数：`Entities` / `Facts` / `Relations(七族)` / `Reasoning` / `Claims` / `Evidence` / `Conflicts` / `Validations`；
+   - 下方展示可点击的 **`Decision → Claim → Reasoning → Fact → Evidence → Sentence → Document` 溯源链检查表**（由 `chain.py` 校验，标出 `0 悬空引用` 或一键定位断链）。
+2. **子 Tab 2.2：论断与五级证据充分性（`claim-extraction` + `claim-evidence-binding` + `claim-validation`）**
+   - 按 ZIP 原生 **五级证据充分性** 精准分类展示每条 Claim 的绑定状态：
+     - `SUPPORT（充分支持）` / `PARTIAL_SUPPORT（部分支持）` → **🔵 板岩蓝实心 / 描边**；
+     - `CONTEXT（背景参考）` → **浅灰胶囊**；
+     - `CONTRADICT（证据矛盾）` / `INSUFFICIENT（证据不足）` → **🟠 赤陶橙告警**；
+   - 点击任意 Claim，右侧透视镜展示其绑定的 `Reasoning` 推导步骤、逐字 `Evidence` 原文摘录与 `Quote-Before-Value` 存在性验真结果，支持总工人工签收或退回。
+3. **子 Tab 2.3：七族跨章关系网（`relation-extraction`）**
+   - 完整支持 ZIP 定义的 **七族开放词表过滤**：**A 推理 / B 结构(`sum`) / C 借用引用 / D 对齐消歧 / E 资产治理 / F 规则超边(`n→1`) / G 约束**；
+   - 上方渲染交互式 SVG 跨章拓扑图，下方展示带 **必需载荷（Payload）** 校验的三元组表，支持逐条 **`确认签收 / 驳回`**。
+4. **子 Tab 2.4：五类冲突待审台与质量审计（`conflict-detection` + `extraction-quality-audit` + `audit.py`）**
+   - 严格遵守 ZIP 铁律 **“冲突只登记「待审」而不擅自裁决”**，按 **5 类冲突**（`数字冲突` / `时间冲突` / `实体消歧冲突` / `Claim 冲突` / `版本冲突`）列出双方原文出处，交专家手动拍板（`采纳 A` / `采纳 B` / `保留待审`）；
+   - 右侧抽屉实时输出 `audit.py` 质量审计指标：`证据覆盖率`、`孤立节点数`、`跨项目污染检查（0）`、`Schema 校验通过率`。
 
 ---
 
-## 5. P0 首版 vs P1 迭代范围与验收标准
+### 工作面 ③：知识泛化与瘦插件精修（`knowledge-generalization` + 造包 5 大活资产）
+将工作面 ② 审完的图谱按 **形值分离（`3/3 强交集` / `2/3 准交集` / `1/3 个案剥离`）** 泛化沉淀为瘦插件 5 大活资产（5 个子 Tab）：
+1. **抽取形包（`shape-extraction.yaml`）**：含 `aliases`、`anti_aliases` 伪同义词互斥黑名单、8 要素事实契约与必填开关；
+2. **四类逻辑与自验真（`pack.yaml`）**：确定性公式 / 声明式分段函数 / 量化硬约束 / 跨章规则，3 份报告反代验真 + 只读标准 MCP 逆向条款绑定 + 右侧 AST 实时试算翻红；
+3. **10 章 `[SLOT]` 脱敏切片（`gold_snippets/ch01-10`）**：双栏对照 + 黑曜石划词悬浮气泡（`.sel-bubble`）实现漏脱敏修复与法定常数防误杀还原；
+4. **历史退审雷区（`rejections.yaml`）**：点击卡片在右侧溯源 `extract_docx_comments.py` 抽出的原始 Word 批注；
+5. **PageIndex 脱敏参考树（`ref_tree.json`）**：供 WorkDSH PageIndex 插件通过 2-Tool MCP（`pageindex_get_node` / `pageindex_search_tree`）对外只读检索，右侧内置 MCP 试查沙盒。
 
-- **P0 首版（立即制作同源 HTML 原型并首期开发）**：三栏液态玻璃骨架 + 视图 ①（两格投料 + 形值横向对齐 + 质量审计卡）+ 视图 ②（形包槽位编辑 + 断言阈值编辑与 AST 试算 + 脱敏双向修剪 + 退审雷区）+ 视图 ③（样板试跑 + 10/10 门禁 + 不可变版本发布）。
-- **P1 迭代**：复杂多步新公式可视化编排器、跨版本在途项目批量升级向导。
-- **硬性验收**：与 [writing-harness-workspace.html](../docs/writing-harness-workspace.html) 并排打开时视觉 100% 同源；无任何国标/政策入库越界界面；19 个底层 MCP Skill 字节级完好。
+---
+
+### 工作面 ④：14 项 E2E 门禁与不可变发布（`eval_plugin_e2e.py` + `gate_cli.py`）
+- 运行 `P1–P6` + `E1–E8` 全部 14 项真数据流 E2E 门禁（必须 `14/14 · 100分` + `0 未裁决阻断冲突` + `0 实体泄露` 才解锁发布）；
+- 实行 **不可变版本锁定发布**：存量在途项目默认锁定原版本绝不中断，新建项目自动加载最新版本，支持秒级回滚。
+
+---
+
+## 3. 后端支撑度透明清单（75% 已有脚本 + 25% 待封装）
+
+- **✅ 已有确定性脚本并实跑验真（75%）**：`corpus.py`、`cross_doc_aligner.py`、`table_formula_miner.py`、`extract_docx_comments.py`、`shape_to_pack.py`、`snippet_desensitizer.py`、`audit.py`、`chain.py`、`reconcile.py`、`validators.py`、`pipeline_runner.py`、`gate_cli.py`、`eval_plugin_e2e.py`（14/14 全绿）。
+- **🟡 待后端工程封装（25%）**：FastAPI REST/SSE 网关、4 维 `taxonomy_tags` 自动打标入库接口、逆向条款绑定脚本（只读调 `std_search`）、不可变版本发布服务、WorkDSH PageIndex MCP Server。

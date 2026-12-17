@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>知识工坊 · 知识处理专家 v2.4</title>
+<title>知识工坊 · 知识处理专家 v2.4（ZIP 1:1 驱动版）</title>
 <style>
   :root {
     --tone-obsidian: #141515;
@@ -75,7 +75,7 @@
     border: 1px solid rgba(255,255,255,0.74); box-shadow: 0 8px 28px rgba(15,23,30,0.06), var(--glass-rim);
     padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; z-index: 40; position: relative;
   }
-  .bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; position: relative; }
+  .bar-left { display: flex; align-items: center; gap: 9px; min-width: 0; position: relative; }
   .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; cursor: pointer; padding: 4px 8px 4px 4px; border-radius: 11px; transition: background 0.16s; }
   .brand:hover { background: rgba(20,21,21,0.05); }
   .brand-icon {
@@ -85,11 +85,11 @@
   }
   .brand-icon::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--tone-terra); border: 1.5px solid rgba(255,255,255,0.95); }
   .sep { color: rgba(20,21,21,0.16); }
-  .proj-name { font-weight: 600; font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 185px; }
+  .proj-name { font-weight: 600; font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
 
   .app-switcher {
     position: absolute; top: 48px; left: 0; width: 278px; z-index: 90;
-    background: rgba(252,253,254,0.92); backdrop-filter: blur(36px) saturate(200%); -webkit-backdrop-filter: blur(36px) saturate(200%);
+    background: rgba(252,253,254,0.92); backdrop-filter: blur(36px) saturate(200%);
     border: 1px solid rgba(255,255,255,0.85); border-radius: 16px; padding: 8px;
     box-shadow: 0 22px 54px rgba(15,23,30,0.16), var(--glass-rim); display: none; animation: glassPop 0.18s var(--spring);
   }
@@ -100,30 +100,29 @@
 
   .view-tabs { display: inline-flex; background: rgba(20,21,21,0.055); box-shadow: inset 0 1px 2px rgba(20,21,21,0.06); padding: 3px; border-radius: 99px; gap: 2px; }
   .vtab {
-    border: none; background: transparent; padding: 5px 13px; border-radius: 99px; font-size: 12px; color: var(--ink-2);
-    cursor: pointer; font-weight: 500; transition: all 0.24s var(--spring); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+    border: none; background: transparent; padding: 5px 12px; border-radius: 99px; font-size: 12px; color: var(--ink-2);
+    cursor: pointer; font-weight: 500; transition: all 0.22s var(--spring); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
   }
   .vtab:hover { color: var(--ink); }
   .vtab.active { background: #FFF; color: var(--ink); font-weight: 600; box-shadow: 0 2px 8px rgba(20,21,21,0.09); }
   .dot-terra { width: 6px; height: 6px; border-radius: 50%; background: var(--tone-terra); display: inline-block; }
   .dot-slate { width: 6px; height: 6px; border-radius: 50%; background: var(--tone-slate); display: inline-block; }
 
-  .bar-right { display: flex; align-items: center; gap: 9px; }
+  .bar-right { display: flex; align-items: center; gap: 8px; }
   .vitals {
-    display: inline-flex; align-items: center; gap: 10px; background: var(--tone-obsidian); color: rgba(255,255,255,0.92);
-    padding: 5px 13px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 9px; background: var(--tone-obsidian); color: rgba(255,255,255,0.92);
+    padding: 5px 12px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
     box-shadow: 0 8px 24px rgba(20,21,21,0.18), inset 0 1px 0 rgba(255,255,255,0.16); cursor: pointer;
   }
   .v-sep { width: 1px; height: 11px; background: rgba(255,255,255,0.18); }
 
   .btn {
     border: none; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 600;
-    padding: 6px 13px; border-radius: 99px; transition: all 0.2s var(--spring);
-    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    padding: 6px 12px; border-radius: 99px; transition: all 0.2s var(--spring);
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
   }
   .btn-obsidian { background: linear-gradient(180deg,#27292B,#141515); color: #FFF; box-shadow: 0 4px 14px rgba(20,21,21,0.22), inset 0 1px 0 rgba(255,255,255,0.18); }
   .btn-obsidian:hover { transform: translateY(-1px); }
-  .btn-obsidian:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
   .btn-glass { background: var(--glass-card); color: var(--ink); border: 1px solid var(--glass-border-strong); }
   .btn-glass:hover { background: #FFF; }
   .btn-terra { background: var(--tone-terra-bg); color: var(--tone-terra-deep); border: 1px solid var(--tone-terra-bd); }
@@ -131,20 +130,20 @@
   .btn-sm { font-size: 11.5px; padding: 4px 10px; }
 
   /* THREE-COLUMN WORKSPACE */
-  .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 254px 1fr 348px; gap: 12px; padding: 12px; }
+  .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 248px 1fr 346px; gap: 12px; padding: 12px; }
   .glass-col {
     background: var(--glass-col); backdrop-filter: blur(34px) saturate(180%); -webkit-backdrop-filter: blur(34px) saturate(180%);
     border: 1px solid rgba(255,255,255,0.72); border-radius: 18px; box-shadow: var(--glass-shadow), var(--glass-rim);
     display: flex; flex-direction: column; min-height: 0; overflow: hidden;
   }
-  .side-scroll { padding: 14px 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .side-scroll { padding: 14px 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 13px; }
   .sec-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); padding: 0 6px; }
   .plugin-card { padding: 10px 11px; border-radius: 13px; cursor: pointer; background: rgba(255,255,255,0.38); border: 1px solid transparent; transition: all 0.2s var(--spring); }
   .plugin-card:hover { background: rgba(255,255,255,0.72); }
   .plugin-card.active { background: var(--glass-elev); border-color: var(--tone-slate-bd); box-shadow: 0 6px 18px rgba(41,70,84,0.09); }
   .p-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 650; }
   .p-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
-  .p-tags { display: flex; gap: 4px; margin-top: 7px; flex-wrap: wrap; }
+  .p-tags { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
 
   .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
   .pill-slate { background: var(--tone-slate-bg); color: var(--tone-slate-deep); border: 1px solid var(--tone-slate-bd); }
@@ -155,11 +154,10 @@
   .asset-tree { display: flex; flex-direction: column; gap: 3px; }
   .tree-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 9px; border-radius: 9px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
   .tree-item:hover { background: var(--glass-hover); color: var(--ink); }
-  .tree-item code { font-family: var(--font-mono); font-size: 11px; }
   .core-lock-card { margin-top: auto; padding: 11px 12px; border-radius: 13px; background: rgba(20,21,21,0.04); border: 1px solid var(--glass-border); font-size: 11.5px; color: var(--ink-2); line-height: 1.55; }
 
   /* CENTER */
-  .center-scroll { padding: 16px 20px 24px; overflow-y: auto; flex: 1; }
+  .center-scroll { padding: 15px 19px 24px; overflow-y: auto; flex: 1; }
   .nba-capsule {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     margin-bottom: 14px; padding: 9px 14px; border-radius: 13px;
@@ -186,46 +184,42 @@
     background: var(--tone-slate-bg); border: 1px solid var(--tone-slate-bd); font-size: 12px; color: var(--tone-slate-deep);
   }
   .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .report-chip {
-    padding: 11px 12px; border-radius: 12px; background: rgba(255,255,255,0.74);
-    border: 1px solid rgba(255,255,255,0.88); font-size: 12px; position: relative;
-  }
-  .report-chip .r-name { font-weight: 650; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 4px; }
+  .report-chip { padding: 11px 12px; border-radius: 12px; background: rgba(255,255,255,0.74); border: 1px solid rgba(255,255,255,0.88); font-size: 12px; }
+  .report-chip .r-name { font-weight: 650; display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
   .report-chip .r-meta { font-size: 11px; color: var(--ink-3); margin-bottom: 6px; display: block; }
-  .r-del { border: none; background: transparent; color: var(--ink-3); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 3px; }
+  .r-del { border: none; background: transparent; color: var(--ink-3); cursor: pointer; font-size: 14px; }
   .r-del:hover { color: var(--tone-terra); }
 
-  .stage-bar, .sub-tabs, .fam-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-  .stage-btn, .sub-tab, .fam-btn {
+  /* 8-Node Graph KPI Grid */
+  .kpi-8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi-tile {
+    padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.76); border: 1px solid rgba(255,255,255,0.88);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .kpi-tile .k-lbl { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+  .kpi-tile .k-val { font-family: var(--font-mono); font-size: 18px; font-weight: 750; color: var(--ink); }
+  .kpi-tile.warn { border-color: var(--tone-terra-bd); background: var(--tone-terra-bg); }
+  .kpi-tile.warn .k-val { color: var(--tone-terra-deep); }
+
+  .sub-tabs, .fam-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .sub-tab, .fam-btn {
     border: 1px solid var(--glass-border-strong); background: rgba(255,255,255,0.58);
     padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
     color: var(--ink-2); cursor: pointer; transition: all 0.18s var(--spring); display: inline-flex; align-items: center; gap: 5px;
   }
   .fam-btn { font-size: 11px; padding: 4px 10px; }
-  .stage-btn.active, .sub-tab.active, .fam-btn.active { background: var(--tone-obsidian); color: #FFF; border-color: var(--tone-obsidian); }
-  .stage-pane, .sub-pane { display: none; }
-  .stage-pane.active, .sub-pane.active { display: block; }
+  .sub-tab.active, .fam-btn.active { background: var(--tone-obsidian); color: #FFF; border-color: var(--tone-obsidian); }
+  .sub-pane { display: none; }
+  .sub-pane.active { display: block; }
 
-  /* PageIndex Tree Explorer (Stage 1) */
-  .pi-explorer { display: grid; grid-template-columns: 230px 1fr; gap: 12px; }
-  .pi-tree {
-    background: rgba(255,255,255,0.58); border: 1px solid rgba(255,255,255,0.85);
-    border-radius: 13px; padding: 8px; max-height: 310px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
-  }
-  .pi-node {
-    padding: 7px 9px; border-radius: 9px; cursor: pointer; font-size: 12px;
-    display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--ink-2);
-    transition: all 0.14s;
-  }
+  .pi-explorer { display: grid; grid-template-columns: 226px 1fr; gap: 12px; }
+  .pi-tree { background: rgba(255,255,255,0.58); border: 1px solid rgba(255,255,255,0.85); border-radius: 13px; padding: 8px; max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+  .pi-node { padding: 7px 9px; border-radius: 9px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--ink-2); }
   .pi-node:hover { background: rgba(255,255,255,0.8); color: var(--ink); }
   .pi-node.active { background: #FFF; color: var(--ink); font-weight: 650; box-shadow: 0 3px 10px rgba(41,70,84,0.08); }
-  .pi-node.child { padding-left: 20px; font-size: 11.5px; }
-  .pi-detail {
-    background: rgba(255,255,255,0.78); border: 1px solid rgba(255,255,255,0.90);
-    border-radius: 13px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
-  }
+  .pi-node.child { padding-left: 19px; font-size: 11.5px; }
+  .pi-detail { background: rgba(255,255,255,0.78); border: 1px solid rgba(255,255,255,0.90); border-radius: 13px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
 
-  /* Tables & Controls */
   table.clean-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   table.clean-tbl th { text-align: left; font-size: 11px; font-weight: 700; color: var(--ink-3); padding: 8px 10px; border-bottom: 1px solid var(--glass-border); }
   table.clean-tbl td { padding: 9px 10px; border-bottom: 1px solid rgba(20,21,21,0.05); vertical-align: middle; }
@@ -239,28 +233,15 @@
   .m-bar.on-terra { background: var(--tone-terra); }
   .val-stripped { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); text-decoration: line-through; margin-right: 6px; }
 
-  .ios-toggle {
-    position: relative; width: 34px; height: 20px; border-radius: 99px; border: none;
-    background: rgba(20,21,21,0.16); cursor: pointer; transition: background 0.22s var(--spring); vertical-align: middle;
-  }
-  .ios-toggle::after {
-    content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
-    border-radius: 50%; background: #FFF; box-shadow: 0 2px 5px rgba(0,0,0,0.22); transition: transform 0.22s var(--spring);
-  }
+  .ios-toggle { position: relative; width: 34px; height: 20px; border-radius: 99px; border: none; background: rgba(20,21,21,0.16); cursor: pointer; transition: background 0.22s var(--spring); vertical-align: middle; }
+  .ios-toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #FFF; box-shadow: 0 2px 5px rgba(0,0,0,0.22); transition: transform 0.22s var(--spring); }
   .ios-toggle.on { background: var(--tone-slate); }
   .ios-toggle.on::after { transform: translateX(14px); }
 
-  .topo-wrap { border-radius: 13px; background: rgba(255,255,255,0.62); border: 1px solid rgba(255,255,255,0.85); padding: 12px; margin-bottom: 12px; }
-  .topo-node { cursor: pointer; }
-  .topo-node:hover rect { stroke: var(--tone-terra); stroke-width: 1.8; }
-
   .logic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .logic-card {
-    padding: 12px 14px; border-radius: 13px; background: rgba(255,255,255,0.74);
-    border: 1px solid rgba(255,255,255,0.88); display: flex; flex-direction: column; gap: 6px;
-  }
+  .logic-card { padding: 12px 14px; border-radius: 13px; background: rgba(255,255,255,0.74); border: 1px solid rgba(255,255,255,0.88); display: flex; flex-direction: column; gap: 6px; }
   .logic-card.selectable { cursor: pointer; }
-  .logic-card.selected { background: var(--glass-elev); border-color: var(--tone-slate-bd); box-shadow: 0 6px 18px rgba(41,70,84,0.08); }
+  .logic-card.selected { background: var(--glass-elev); border-color: var(--tone-slate-bd); }
   .logic-card code { font-family: var(--font-mono); font-size: 11.5px; color: var(--tone-slate-deep); }
 
   .ch-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -283,14 +264,9 @@
   .sel-bubble button:hover { background: rgba(255,255,255,0.16); color: #FFF; }
   .sb-sep { width: 1px; height: 13px; background: rgba(255,255,255,0.18); margin: 0 2px; }
 
-  /* RIGHT DRAWER */
   .right-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; }
   .right-title { font-size: 13.5px; font-weight: 700; }
   .right-scroll { padding: 14px 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
-  .step-item { display: grid; grid-template-columns: 22px 1fr auto; gap: 9px; align-items: start; padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,0.68); border: 1px solid rgba(255,255,255,0.85); font-size: 12px; }
-  .step-item.running { border-color: var(--tone-terra-bd); background: var(--tone-terra-bg); }
-  .step-dot { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--tone-slate-bg); color: var(--tone-slate-deep); }
-  .step-item.running .step-dot { background: var(--tone-terra); color: #FFF; }
   .assert-card { padding: 11px 12px; border-radius: 12px; background: rgba(255,255,255,0.78); border: 1px solid rgba(255,255,255,0.88); border-left: 3.5px solid var(--tone-slate); font-size: 12px; }
   .assert-card.fail { border-left-color: var(--tone-terra); background: var(--tone-terra-bg); }
   .input-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -300,35 +276,15 @@
   .eval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .eval-row { padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,0.76); border: 1px solid rgba(255,255,255,0.88); display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
 
-  /* FROSTED MODAL (Upload + Auto-Taxonomy) */
-  .modal-mask {
-    position: fixed; inset: 0; z-index: 95; background: rgba(20,21,21,0.28);
-    backdrop-filter: blur(8px); display: none; place-items: center;
-  }
+  .modal-mask { position: fixed; inset: 0; z-index: 95; background: rgba(20,21,21,0.28); backdrop-filter: blur(8px); display: none; place-items: center; }
   .modal-mask.open { display: grid; }
-  .modal-box {
-    width: 540px; max-width: 92vw; border-radius: 20px; padding: 20px 22px;
-    background: rgba(250,251,252,0.92); backdrop-filter: blur(36px) saturate(190%);
-    border: 1px solid rgba(255,255,255,0.88); box-shadow: 0 28px 70px rgba(15,23,30,0.22), var(--glass-rim);
-    animation: glassPop 0.2s var(--spring);
-  }
-  .drop-area {
-    margin: 12px 0; padding: 22px; border-radius: 14px; text-align: center; cursor: pointer;
-    border: 1.5px dashed var(--tone-slate-bd); background: rgba(100,134,149,0.06); transition: all 0.18s;
-  }
-  .drop-area:hover { background: rgba(100,134,149,0.12); border-color: var(--tone-slate); }
+  .modal-box { width: 540px; max-width: 92vw; border-radius: 20px; padding: 20px 22px; background: rgba(250,251,252,0.92); backdrop-filter: blur(36px); border: 1px solid rgba(255,255,255,0.88); box-shadow: 0 28px 70px rgba(15,23,30,0.22), var(--glass-rim); animation: glassPop 0.2s var(--spring); }
+  .drop-area { margin: 12px 0; padding: 20px; border-radius: 14px; text-align: center; cursor: pointer; border: 1.5px dashed var(--tone-slate-bd); background: rgba(100,134,149,0.06); }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
   .f-ctrl label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
-  .f-ctrl select, .f-ctrl input {
-    width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--glass-border-strong);
-    background: #FFF; font-size: 12.5px; font-family: inherit; outline: none;
-  }
+  .f-ctrl select, .f-ctrl input { width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--glass-border-strong); background: #FFF; font-size: 12.5px; outline: none; }
 
-  .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px); z-index: 99;
-    padding: 9px 16px; border-radius: 99px; background: rgba(20,21,21,0.90); color: #FFF;
-    font-size: 12.5px; font-weight: 550; backdrop-filter: blur(20px); opacity: 0; pointer-events: none; transition: all 0.24s var(--spring);
-  }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px); z-index: 99; padding: 9px 16px; border-radius: 99px; background: rgba(20,21,21,0.90); color: #FFF; font-size: 12.5px; font-weight: 550; backdrop-filter: blur(20px); opacity: 0; pointer-events: none; transition: all 0.24s var(--spring); }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
@@ -350,35 +306,28 @@
           <span class="pill pill-slate-outline">前店</span>
         </div>
         <div class="sw-item current" onclick="closeSwitcher()">
-          <div><div style="font-weight:650;font-size:13px;">知识处理工坊</div><div style="font-size:11px;color:var(--ink-3);">后厂 · 离线形包与插件炼制</div></div>
+          <div><div style="font-weight:650;font-size:13px;">知识处理工坊</div><div style="font-size:11px;color:var(--ink-3);">后厂 · 20 Skill + 27 脚本</div></div>
           <span class="pill pill-slate">当前</span>
         </div>
       </div>
       <span class="sep">/</span>
-      <span class="proj-name" id="topPluginName">高校科研用房可研（v2.4）</span>
+      <span class="proj-name" id="topPluginName">高校科研用房 (v2.4)</span>
     </div>
 
     <nav class="view-tabs" id="mainTabs">
-      <button class="vtab active" data-view="extract">
-        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.5 5.5l13 13"/></svg>形值提炼与七族关联
-      </button>
-      <button class="vtab" data-view="assets">
-        <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>形包与资产精修 <span class="dot-terra" id="leakNavDot"></span>
-      </button>
-      <button class="vtab" data-view="publish">
-        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>样板试跑与发布
-      </button>
+      <button class="vtab active" data-view="corpus">① 语料与 PageIndex 树</button>
+      <button class="vtab" data-view="graph">② 图谱与证据审计 <span class="dot-terra" id="conflictNavDot"></span></button>
+      <button class="vtab" data-view="plugin">③ 泛化与瘦插件 <span class="dot-terra" id="leakNavDot"></span></button>
+      <button class="vtab" data-view="publish">④ E2E 与发布</button>
     </nav>
 
     <div class="bar-right">
       <div class="vitals" id="dynamicIsland" onclick="switchView('publish')">
-        <span><span class="dot-slate"></span> E2E 14/14</span>
+        <span><span class="dot-slate"></span> 14/14</span>
         <span class="v-sep"></span>
-        <span id="islandPending"><span class="dot-terra"></span> 2 处脱敏待修</span>
+        <span id="islandStatus"><span class="dot-terra"></span> 2冲突 · 2泄露</span>
       </div>
-      <button class="btn btn-obsidian" onclick="switchView('publish')">
-        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>发布插件
-      </button>
+      <button class="btn btn-obsidian" onclick="switchView('publish')">发布</button>
     </div>
   </header>
 
@@ -388,15 +337,13 @@
     <!-- LEFT SIDEBAR -->
     <aside class="glass-col">
       <div class="side-scroll">
-        <div class="sec-kicker">垂类瘦插件库（按行业/单体标签归档）</div>
-
-        <div class="plugin-card active" onclick="selectPlugin(this, '高校科研用房可研（v2.4）')">
+        <div class="sec-kicker">垂类瘦插件库（4维分类归档）</div>
+        <div class="plugin-card active" onclick="selectPlugin(this, '高校科研用房 (v2.4)')">
           <div class="p-row"><span>高校科研用房</span><span class="pill pill-slate">v2.4</span></div>
           <div class="p-sub">教育/高等教育/科研楼</div>
-          <div class="p-tags"><span class="pill pill-ink">建筑工程-实验室</span><span class="pill pill-ink">PageIndex</span></div>
+          <div class="p-tags"><span class="pill pill-ink">建筑工程-实验室</span><span class="pill pill-ink">20 Skill</span></div>
         </div>
-
-        <div class="plugin-card" onclick="selectPlugin(this, '中小学完全中学可研（v1.0）')">
+        <div class="plugin-card" onclick="selectPlugin(this, '中小学完全中学 (v1.0)')">
           <div class="p-row"><span>中小学完全中学</span><span class="pill pill-slate-outline">MVP</span></div>
           <div class="p-sub">教育/基础教育/完全中学</div>
           <div class="p-tags"><span class="pill pill-ink">建筑工程-教学楼</span><span class="pill pill-ink">建筑工程-食堂</span></div>
@@ -406,20 +353,18 @@
           <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>上传历史报告
         </button>
 
-        <div class="sec-kicker" style="margin-top:4px;">当前插件 5 大核心活资产</div>
+        <div class="sec-kicker" style="margin-top:4px;">ZIP 真实产物导航（1:1 映射）</div>
         <div class="asset-tree">
-          <div class="tree-item" onclick="jumpAsset('sub-shape')"><span><code>shape-extraction.yaml</code></span><span class="dot-slate"></span></div>
-          <div class="tree-item" onclick="jumpAsset('sub-logic')"><span><code>pack.yaml</code>（4类逻辑）</span><span class="dot-slate"></span></div>
-          <div class="tree-item" onclick="jumpAsset('sub-snippets')"><span><code>gold_snippets/ch01-10</code></span><span class="dot-terra" id="treeLeakDot"></span></div>
-          <div class="tree-item" onclick="jumpAsset('sub-reject')"><span><code>rejections.yaml</code></span><span class="dot-slate"></span></div>
-          <div class="tree-item" onclick="jumpAsset('sub-tree')"><span><code>ref_tree.json</code></span><span class="dot-slate"></span></div>
+          <div class="tree-item" onclick="switchView('corpus')"><span>PageIndex 树 & Chunk IR</span><span class="dot-slate"></span></div>
+          <div class="tree-item" onclick="jumpGraph('g-claims')"><span>Claims & 五级证据充分性</span><span class="dot-slate"></span></div>
+          <div class="tree-item" onclick="jumpGraph('g-rels')"><span>七族跨章关系（A–G）</span><span class="dot-slate"></span></div>
+          <div class="tree-item" onclick="jumpGraph('g-conflicts')"><span>五类冲突待审台</span><span class="dot-terra" id="treeConfDot"></span></div>
+          <div class="tree-item" onclick="jumpPlugin('p-snippets')"><span>10章脱敏切片 & 形包</span><span class="dot-terra" id="treeLeakDot"></span></div>
         </div>
 
         <div class="core-lock-card">
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-weight:700;color:var(--ink);">
-            <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>底座边界与 MCP 锁
-          </div>
-          • 仅处理历史过会报告 + 预置 304 JSON<br/>
+          <strong>ZIP 资产锁（v2.4）</strong><br/>
+          • 20 Skill + 27 确定性脚本<br/>
           • 19 个底层 MCP Skill：<span style="color:var(--tone-slate-deep);font-weight:700;">字节级锁定</span>
         </div>
       </div>
@@ -431,85 +376,111 @@
 
         <div class="nba-capsule" id="nbaBar">
           <div style="display:flex;align-items:center;gap:9px;">
-            <span class="nba-step" id="nbaStep">下一步</span>
-            <span id="nbaText"><strong>ch05 脱敏切片</strong> 检测到 2 处旧项目残留实体（阻断发布），建议立即修复。</span>
+            <span class="nba-step" id="nbaStep">待处理</span>
+            <span id="nbaText">存在 <strong>2 项冲突待审</strong>（图谱审计台）与 <strong>2 处脱敏泄露</strong>（ch05 切片），解决后即可发布。</span>
           </div>
-          <button class="btn btn-terra btn-sm" id="nbaBtn" onclick="jumpAsset('sub-snippets')">前往修复</button>
+          <button class="btn btn-terra btn-sm" id="nbaBtn" onclick="jumpGraph('g-conflicts')">先裁决冲突</button>
         </div>
 
-        <!-- ==================== VIEW 1: UPLOAD + 3-STAGE PIPELINE ==================== -->
-        <section class="view active" id="view-extract">
+        <!-- ==================== VIEW 1: CORPUS + PAGEINDEX TREE ==================== -->
+        <section class="view active" id="view-corpus">
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">
-                  <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  历史过会报告库 · 自动 4 维分类归档
-                </div>
-                <div class="card-desc">上传历史标杆报告自动打标（行业层级 / 建筑单体如「建筑工程-食堂」/ 地域 / 标注版），存库可按标签跨项目复用</div>
+                <div class="card-title">① 历史过会报告解析与 4 维自动分类归档（document-parsing / corpus.py）</div>
+                <div class="card-desc">仅处理历史过会报告 + 预置 304 JSON，自动生成稳定 chunk_id / sentence_id 与 4 维分类标签</div>
               </div>
-              <div style="display:flex;gap:7px;">
-                <button class="btn btn-glass" onclick="openUploadModal()">
-                  <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>上传历史报告
-                </button>
-                <button class="btn btn-obsidian" id="runPipeBtn" onclick="run3StagePipeline()">
-                  <svg class="ic ic-sm" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>启动三段式提炼
-                </button>
-              </div>
+              <button class="btn btn-obsidian" onclick="openUploadModal()">上传历史报告</button>
             </div>
-
             <div class="outline-bar">
-              <div style="display:flex;align-items:center;gap:7px;">
-                <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-                <strong>预置基准大纲：</strong><code>core/outlines/gov-304-2023.json</code>（10章 · 41标准子节）
-              </div>
-              <button class="btn btn-glass btn-sm" onclick="showToast('已预置全国通用 304 JSON，如需地方特化大纲可在此替换')">切换自定义大纲</button>
+              <div><strong>预置法定大纲：</strong><code>core/outlines/gov-304-2023.json</code>（10章 · 41子节 · 0重复上传）</div>
+              <span class="pill pill-slate">1,842 Chunks · 9,640 Sentences 稳定锚定</span>
             </div>
-
             <div class="report-grid" id="reportGrid"></div>
           </div>
 
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">三段式编译工作面（PageIndex 结果树 · 6 类交集签收 · 七族跨章关系）</div>
-                <div class="card-desc">全流程支持人工编辑与逐项签收确认，确认项才写入冻结形包与发布包</div>
+                <div class="card-title">PageIndex 处理结果树（cross_doc_aligner.py --out-tree）</div>
+                <div class="card-desc">点击左侧章节树查看 PageIndex 节点摘要、页码区间、覆盖要点（可增删）与本节表格，并人工签收</div>
               </div>
+              <span class="pill pill-slate">41 节点 · 已对齐 304 坐标</span>
             </div>
-
-            <div class="stage-bar">
-              <button class="stage-btn active" onclick="switchStage(this,'st-1')">Stage 1 · PageIndex 结果树</button>
-              <button class="stage-btn" onclick="switchStage(this,'st-2')">Stage 2 · 同子节交集签收</button>
-              <button class="stage-btn" onclick="switchStage(this,'st-3')">Stage 3 · 七族跨章关系网</button>
+            <div class="pi-explorer">
+              <div class="pi-tree" id="piTreeList"></div>
+              <div class="pi-detail" id="piDetailPane"></div>
             </div>
+          </div>
+        </section>
 
-            <!-- STAGE 1: REAL PAGEINDEX TREE RESULT EXPLORER -->
-            <div class="stage-pane active" id="st-1">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-                <div style="display:flex;gap:5px;">
-                  <button class="fam-btn active" onclick="switchPiDoc(this,'merged')">合并脱敏树（3份对齐）</button>
-                  <button class="fam-btn" onclick="switchPiDoc(this,'docA')">报告 A 树</button>
-                  <button class="fam-btn" onclick="switchPiDoc(this,'docB')">报告 B 树</button>
-                  <button class="fam-btn" onclick="switchPiDoc(this,'docC')">报告 C 树</button>
+        <!-- ==================== VIEW 2: SEMANTIC GRAPH & AUDIT (ZIP CORE!) ==================== -->
+        <section class="view" id="view-graph">
+          <!-- 8 Graph Node Types KPI -->
+          <div class="kpi-8">
+            <div class="kpi-tile"><span class="k-lbl">Entities 实体</span><span class="k-val">186</span></div>
+            <div class="kpi-tile"><span class="k-lbl">Facts 事实</span><span class="k-val">412</span></div>
+            <div class="kpi-tile"><span class="k-lbl">Relations 七族</span><span class="k-val">94</span></div>
+            <div class="kpi-tile"><span class="k-lbl">Reasoning 推导</span><span class="k-val">38</span></div>
+            <div class="kpi-tile"><span class="k-lbl">Claims 论断</span><span class="k-val">64</span></div>
+            <div class="kpi-tile"><span class="k-lbl">Evidence 证据</span><span class="k-val">218</span></div>
+            <div class="kpi-tile warn" id="kpiConfTile"><span class="k-lbl">Conflicts 待审</span><span class="k-val" id="kpiConfVal">2</span></div>
+            <div class="kpi-tile"><span class="k-lbl">Validations 验真</span><span class="k-val">100%</span></div>
+          </div>
+
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-gsub="g-chain" onclick="switchGraphSub(this,'g-chain')">2.1 溯源链校验 (chain.py)</button>
+            <button class="sub-tab" data-gsub="g-claims" onclick="switchGraphSub(this,'g-claims')">2.2 论断与五级证据充分性</button>
+            <button class="sub-tab" data-gsub="g-rels" onclick="switchGraphSub(this,'g-rels')">2.3 七族跨章关系 (A–G)</button>
+            <button class="sub-tab" data-gsub="g-conflicts" onclick="switchGraphSub(this,'g-conflicts')">2.4 五类冲突待审台 <span class="dot-terra" id="subConfDot"></span></button>
+          </div>
+
+          <!-- 2.1 Provenance Chain -->
+          <div class="sub-pane active" id="g-chain">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Decision → Claim → Reasoning → Fact → Evidence → Sentence 溯源链校验</div>
+                  <div class="card-desc">由 provenance-binding-skill + chain.py 确定性验链，严禁悬空引用</div>
                 </div>
-                <span class="pill pill-slate" id="piStatsPill">41 节点 · 已对齐 304 坐标</span>
+                <span class="pill pill-slate">0 悬空引用 · 证据覆盖 98.4%</span>
               </div>
-              <div class="pi-explorer">
-                <div class="pi-tree" id="piTreeList"></div>
-                <div class="pi-detail" id="piDetailPane"></div>
-              </div>
-            </div>
-
-            <!-- STAGE 2: 6 INTERSECTIONS WITH HUMAN APPROVE / REJECT -->
-            <div class="stage-pane" id="st-2">
               <table class="clean-tbl">
-                <thead><tr><th>共性「形」槽位</th><th>交集热度</th><th>已剥离个案「值」</th><th>人工签收</th></tr></thead>
-                <tbody id="interTbody"></tbody>
+                <thead><tr><th>溯源链 ID</th><th>顶层论断 / 决策</th><th>推理与事实锚点</th><th>原文句 ID</th><th>验链状态</th></tr></thead>
+                <tbody>
+                  <tr><td><code>CH-001</code></td><td>人均科研面积 34.28m² 满足建标191上限</td><td><code>R-09 → F-102, F-105</code></td><td><code>docA::S-0418</code></td><td><span class="pill pill-slate">闭合 PASS</span></td></tr>
+                  <tr><td><code>CH-002</code></td><td>耦合新能源装机占比 ≥60% 可申请30%补助</td><td><code>R-14 → F-211, F-214</code></td><td><code>docC::S-1129</code></td><td><span class="pill pill-slate">闭合 PASS</span></td></tr>
+                  <tr><td><code>CH-003</code></td><td>估算总投资 23,515.56万元 闭合合理</td><td><code>R-21 → F-301..303</code></td><td><code>docA::T7-1</code></td><td><span class="pill pill-slate">闭合 PASS</span></td></tr>
+                </tbody>
               </table>
             </div>
+          </div>
 
-            <!-- STAGE 3: SEVEN-FAMILY CROSS-SECTION RELATIONS -->
-            <div class="stage-pane" id="st-3">
+          <!-- 2.2 Claims & 5-Level Evidence Sufficiency -->
+          <div class="sub-pane" id="g-claims">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">论断与五级证据充分性（claim-evidence-binding-skill）</div>
+                  <div class="card-desc">严格按 SUPPORT / PARTIAL_SUPPORT / CONTEXT / CONTRADICT / INSUFFICIENT 五级判定，点击行在右侧溯源原文</div>
+                </div>
+              </div>
+              <table class="clean-tbl">
+                <thead><tr><th>Claim ID</th><th>论断内容</th><th>五级证据充分性</th><th>人工签收</th></tr></thead>
+                <tbody id="claimTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 2.3 Seven-Family Relations -->
+          <div class="sub-pane" id="g-rels">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">七族跨章实体关系网（relation-extraction-skill）</div>
+                  <div class="card-desc">完整覆盖 A推理 / B结构 / C借用引用 / D对齐消歧 / E资产治理 / F规则超边 / G约束，强制校验必需载荷</div>
+                </div>
+              </div>
               <div class="fam-bar" id="famBar">
                 <button class="fam-btn active" onclick="filterFam(this,'ALL')">全部七族 (7)</button>
                 <button class="fam-btn" onclick="filterFam(this,'A')">A 推理</button>
@@ -520,49 +491,54 @@
                 <button class="fam-btn" onclick="filterFam(this,'F')">F 规则超边</button>
                 <button class="fam-btn" onclick="filterFam(this,'G')">G 约束</button>
               </div>
-              <div class="topo-wrap">
-                <svg viewBox="0 0 680 156" width="100%" height="156">
-                  <defs>
-                    <marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#648695"/></marker>
-                    <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#D86843"/></marker>
-                  </defs>
-                  <path d="M138 46 L204 46" stroke="#648695" stroke-width="1.8" fill="none" marker-end="url(#arrS)"/>
-                  <path d="M338 46 L404 46" stroke="#648695" stroke-width="1.8" fill="none" marker-end="url(#arrS)"/>
-                  <path d="M538 46 L574 46" stroke="#648695" stroke-width="1.8" fill="none" marker-end="url(#arrS)"/>
-                  <path d="M270 72 C270 116, 336 116, 370 116" stroke="#D86843" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#arrT)"/>
-                  <g class="topo-node" onclick="showToast('ch03：B结构可加 + F规则计算源头')"><rect x="12" y="20" width="124" height="52" rx="11" fill="rgba(255,255,255,0.92)" stroke="rgba(100,134,149,0.45)"/><text x="24" y="42" font-size="11" font-weight="700" fill="#294654">ch03 规模建面</text><text x="24" y="59" font-size="10" fill="#7A838A">B:composes · G:bounds</text></g>
-                  <g class="topo-node" onclick="showToast('ch05：C政策引用 + A因果呼应')"><rect x="206" y="20" width="130" height="52" rx="11" fill="rgba(255,255,255,0.92)" stroke="rgba(216,104,67,0.52)"/><text x="218" y="42" font-size="11" font-weight="700" fill="#9E3D1C">ch05 暖通机电</text><text x="218" y="59" font-size="10" fill="#7A838A">C:cites · A:causes</text></g>
-                  <g class="topo-node" onclick="showToast('ch07：F超边算总投资与30%补助')"><rect x="406" y="20" width="130" height="52" rx="11" fill="rgba(255,255,255,0.92)" stroke="rgba(100,134,149,0.45)"/><text x="418" y="42" font-size="11" font-weight="700" fill="#294654">ch07 投资补助</text><text x="418" y="59" font-size="10" fill="#7A838A">F:computes · B:sum</text></g>
-                  <g class="topo-node" onclick="showToast('ch01/ch10：E资产引用回显')"><rect x="576" y="20" width="92" height="52" rx="11" fill="#141515"/><text x="589" y="42" font-size="11" font-weight="700" fill="#FFF">ch01 / 10</text><text x="589" y="59" font-size="10" fill="rgba(255,255,255,0.68)">E:published_as</text></g>
-                  <g class="topo-node" onclick="showToast('ch08：A推理支持碳减排')"><rect x="372" y="92" width="150" height="46" rx="11" fill="rgba(216,104,67,0.10)" stroke="rgba(216,104,67,0.42)"/><text x="386" y="113" font-size="11" font-weight="700" fill="#9E3D1C">ch08 节能碳排</text><text x="386" y="129" font-size="10" fill="#7A838A">A:supports 呼应</text></g>
-                </svg>
-              </div>
               <table class="clean-tbl">
-                <thead><tr><th>关系族 / 类型</th><th>跨章边（源 → 目标）</th><th>必需载荷（Payload）</th><th>人工签收</th></tr></thead>
+                <thead><tr><th>关系族 / 类型</th><th>跨章边（源 → 目标）</th><th>必需载荷（Payload）</th><th>签收</th></tr></thead>
                 <tbody id="relTbody"></tbody>
               </table>
             </div>
           </div>
-        </section>
 
-        <!-- ==================== VIEW 2: ASSETS INSPECTOR ==================== -->
-        <section class="view" id="view-assets">
-          <div class="sub-tabs">
-            <button class="sub-tab active" data-sub="sub-shape" onclick="switchSub(this,'sub-shape')">2.1 抽取形包</button>
-            <button class="sub-tab" data-sub="sub-logic" onclick="switchSub(this,'sub-logic')">2.2 四类逻辑与验真</button>
-            <button class="sub-tab" data-sub="sub-snippets" onclick="switchSub(this,'sub-snippets')">2.3 脱敏切片 <span class="dot-terra" id="subLeakDot"></span></button>
-            <button class="sub-tab" data-sub="sub-reject" onclick="switchSub(this,'sub-reject')">2.4 退审雷区</button>
-            <button class="sub-tab" data-sub="sub-tree" onclick="switchSub(this,'sub-tree')">2.5 PageIndex 树</button>
-          </div>
-
-          <div class="sub-pane active" id="sub-shape">
+          <!-- 2.4 Five Conflict Types Pending Queue -->
+          <div class="sub-pane" id="g-conflicts">
             <div class="card">
               <div class="card-head">
                 <div>
-                  <div class="card-title">shape-extraction.yaml · 点击行在右侧编辑同义词/互斥词并锁定</div>
-                  <div class="card-desc">8 要素事实契约 + Quote-Before-Value 原文校验 + anti_aliases 伪同义词防线</div>
+                  <div class="card-title">五类冲突待审裁决台（conflict-detection-skill + reconcile.py）</div>
+                  <div class="card-desc">严禁静默覆盖或擅自裁决：数字 / 时间 / 实体 / Claim / 版本冲突全部显式并列双方出处，交总工拍板</div>
                 </div>
-                <span class="pill pill-slate">15 核心槽位</span>
+              </div>
+              <div id="conflictList" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: KNOWLEDGE GENERALIZATION & THIN PLUGIN ==================== -->
+        <section class="view" id="view-plugin">
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-psub="p-inter" onclick="switchPluginSub(this,'p-inter')">3.1 同节交集签收</button>
+            <button class="sub-tab" data-psub="p-shape" onclick="switchPluginSub(this,'p-shape')">3.2 抽取形包</button>
+            <button class="sub-tab" data-psub="p-logic" onclick="switchPluginSub(this,'p-logic')">3.3 四类逻辑与逆向绑定</button>
+            <button class="sub-tab" data-psub="p-snippets" onclick="switchPluginSub(this,'p-snippets')">3.4 脱敏切片 <span class="dot-terra" id="subLeakDot"></span></button>
+            <button class="sub-tab" data-psub="p-tree" onclick="switchPluginSub(this,'p-tree')">3.5 退审库 & MCP 树</button>
+          </div>
+
+          <div class="sub-pane active" id="p-inter">
+            <div class="card">
+              <div class="card-head">
+                <div><div class="card-title">knowledge-generalization · 同子节 6 类交集与形值分离</div><div class="card-desc">3/3 强交集自动锁定，2/3 准交集推荐纳入，1/3 个案差集默认剥离，绝不污染通用形包</div></div>
+              </div>
+              <table class="clean-tbl">
+                <thead><tr><th>共性「形」槽位</th><th>交集热度</th><th>已剥离个案「值」</th><th>人工签收</th></tr></thead>
+                <tbody id="interTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sub-pane" id="p-shape">
+            <div class="card">
+              <div class="card-head">
+                <div><div class="card-title">shape-extraction.yaml · 同义词与伪同义词防线</div><div class="card-desc">点击行在右侧实时编辑 aliases / anti_aliases 并锁定槽位</div></div>
+                <span class="pill pill-slate">8 要素事实契约</span>
               </div>
               <table class="clean-tbl">
                 <thead><tr><th>标准槽位</th><th>同义词</th><th>伪同义词互斥</th><th>必填</th></tr></thead>
@@ -571,58 +547,28 @@
             </div>
           </div>
 
-          <div class="sub-pane" id="sub-logic">
+          <div class="sub-pane" id="p-logic">
             <div class="card">
               <div class="card-head">
-                <div>
-                  <div class="card-title">pack.yaml · 四类逻辑编辑、反代验真与逆向条款绑定</div>
-                  <div class="card-desc">支持行内改阈值与新增约束，保存前强制过 AST 白名单 + Kahn 环检测</div>
-                </div>
+                <div><div class="card-title">pack.yaml · 四类逻辑自验真 & 只读标准 MCP 逆向条款绑定</div><div class="card-desc">3 份历史报告真值反代验真（误差 ≤ 1.5%），行内改阈值即时触发右侧 AST 试算</div></div>
                 <div style="display:flex;gap:6px;">
                   <button class="btn btn-terra btn-sm" onclick="simulateBreach()">模拟超标 68.57m²</button>
-                  <button class="btn btn-obsidian btn-sm" onclick="showToast('已通过 AST 白名单与 Kahn 无环校验，保存至 pack.yaml')">确认保存</button>
+                  <button class="btn btn-obsidian btn-sm" onclick="showToast('已通过 AST 白名单与 Kahn 无环校验并保存')">确认保存</button>
                 </div>
               </div>
-              <div class="logic-grid" id="logicCards">
-                <div class="logic-card">
-                  <div style="display:flex;justify-content:space-between;"><strong>① 确定性公式 (formulas)</strong><span class="pill pill-slate">3/3 反代通过</span></div>
-                  <code>total_area = above_area + under_area</code>
-                  <code>total_inv = eng_cost + other_cost + reserve_cost</code>
-                  <code>far = above_area / site_area</code>
-                </div>
-                <div class="logic-card">
-                  <div style="display:flex;justify-content:space-between;"><strong>② 声明式分段函数 (functions)</strong><span class="pill pill-slate">JSON查表</span></div>
-                  <code>subsidy_rate = 0.30 if renew_ratio >= 0.60 else 0.0</code>
-                  <span style="font-size:11.5px;color:var(--ink-2);">逆向绑定：<span class="pill pill-slate">京发改〔2023〕1309号::3.2</span></span>
-                </div>
-                <div class="logic-card">
-                  <div style="display:flex;justify-content:space-between;"><strong>③ 量化硬约束 (assertions)</strong><span class="pill pill-slate">行内可改</span></div>
-                  <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
-                    <code>area_per_res <=</code>
-                    <input type="number" id="jbCapInput" value="45.0" step="0.5" style="width:62px;padding:2px 6px;border-radius:6px;border:1px solid var(--glass-border-strong);font-family:var(--font-mono);font-weight:700;" oninput="recalcDAG()" />
-                    <span>m²/人</span>
-                  </div>
-                  <span style="font-size:11.5px;color:var(--ink-2);">逆向绑定：<span class="pill pill-slate">建标191-2018::表12</span></span>
-                </div>
-                <div class="logic-card">
-                  <div style="display:flex;justify-content:space-between;"><strong>④ 悬空取数逆向绑定</strong><span class="pill pill-terra">待确认</span></div>
-                  <code>给水定额 = 40 L/(人·d) · 污水系数 = 0.85</code>
-                  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
-                    <span style="font-size:11px;color:var(--ink-2);">MCP 候选：<code>GB50015-2019::3.2.2</code></span>
-                    <button class="btn btn-slate btn-sm" onclick="this.textContent='已签收绑定';this.disabled=true;showToast('已确认逆向绑定 GB50015-2019::3.2.2')">确认绑定</button>
-                  </div>
-                </div>
+              <div class="logic-grid">
+                <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>① 确定性公式</strong><span class="pill pill-slate">3/3 反代通过</span></div><code>total_area = above_area + under_area</code><code>total_inv = eng_cost + other_cost + reserve_cost</code></div>
+                <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>② 声明式分段函数</strong><span class="pill pill-slate">JSON查表</span></div><code>subsidy = 0.30 if renew_ratio >= 0.60 else 0</code><span style="font-size:11.5px;color:var(--ink-2);">逆向绑定：<code>京发改1309号::3.2</code></span></div>
+                <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>③ 量化硬约束</strong><span class="pill pill-slate">行内可改</span></div><div style="display:flex;align-items:center;gap:6px;font-size:12px;"><code>area_per_res <=</code><input type="number" id="jbCapInput" value="45.0" step="0.5" style="width:60px;padding:2px 6px;border-radius:6px;border:1px solid var(--glass-border-strong);font-family:var(--font-mono);font-weight:700;" oninput="recalcDAG()"/><span>m²/人</span></div></div>
+                <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>④ 悬空取数逆向绑定</strong><span class="pill pill-terra">待确认</span></div><code>给水定额=40 L/(人·d) · 污水=0.85</code><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:11px;color:var(--ink-2);">候选：<code>GB50015::3.2.2</code></span><button class="btn btn-slate btn-sm" onclick="this.textContent='已绑定';this.disabled=true;showToast('已确认逆向绑定 GB50015::3.2.2')">确认绑定</button></div></div>
               </div>
             </div>
           </div>
 
-          <div class="sub-pane" id="sub-snippets">
+          <div class="sub-pane" id="p-snippets">
             <div class="card">
               <div class="card-head">
-                <div>
-                  <div class="card-title">10 章 [SLOT] 脱敏切片 · 划词气泡双向修剪</div>
-                  <div class="card-desc">右栏划选任意词弹出黑曜石悬浮气泡转为 [SLOT]；点击蓝色胶囊还原法定常数</div>
-                </div>
+                <div><div class="card-title">10 章 [SLOT] 脱敏切片 · 划词气泡双向修剪</div><div class="card-desc">右栏划选任意词弹出黑曜石气泡转为 [SLOT]；点击蓝色胶囊还原法定常数</div></div>
                 <button class="btn btn-terra btn-sm" id="fixLeakBtn" onclick="fixSnippetLeak()">一键修复 2 处泄露</button>
               </div>
               <div class="ch-pills">
@@ -631,54 +577,31 @@
                 <button class="ch-pill" onclick="selectSnippet('ch07',this)">ch07 投融资</button>
               </div>
               <div class="compare-grid">
-                <div class="paper-box"><div class="paper-head"><span>历史过会原稿（只读）</span><span class="pill pill-ink">原稿</span></div><div id="snipOrig"></div></div>
+                <div class="paper-box"><div class="paper-head"><span>历史原稿（只读）</span><span class="pill pill-ink">原稿</span></div><div id="snipOrig"></div></div>
                 <div class="paper-box" id="cleanPaperBox"><div class="paper-head"><span>脱敏标杆切片（划词弹气泡）</span><span class="pill pill-terra" id="snipStatusPill">2 处泄露阻断</span></div><div id="snipClean"></div></div>
               </div>
             </div>
           </div>
 
-          <div class="sub-pane" id="sub-reject">
+          <div class="sub-pane" id="p-tree">
             <div class="card">
               <div class="card-head">
-                <div>
-                  <div class="card-title">rejections.yaml · 点击卡片溯源原始 Word 评审批注</div>
-                  <div class="card-desc">由 extract_docx_comments.py 自动抽取 17 条真实评审批注沉淀</div>
-                </div>
-                <button class="btn btn-glass btn-sm" onclick="addRej()">新增雷区</button>
+                <div><div class="card-title">rejections.yaml（17条批注沉淀）& ref_tree.json（DSH PageIndex MCP）</div><div class="card-desc">右侧抽屉可直接模拟 WorkDSH PageIndex 2-Tool MCP 查询</div></div>
+                <button class="btn btn-obsidian btn-sm" onclick="showToast('已签收退审库与 ref_tree.json')">确认签收</button>
               </div>
-              <div class="logic-grid" id="rejList"></div>
-            </div>
-          </div>
-
-          <div class="sub-pane" id="sub-tree">
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <div class="card-title">ref_tree.json · PageIndex 脱敏目录摘要树（可编辑签收）</div>
-                  <div class="card-desc">选定垂类模板时自动挂载，由 WorkDSH PageIndex 插件通过 2-Tool MCP 对外提供只读检索</div>
-                </div>
-                <button class="btn btn-obsidian btn-sm" onclick="showToast('已签收锁定 ref_tree.json，同步供 DSH PageIndex MCP 挂载')">确认签收参考树</button>
+              <div class="logic-grid">
+                <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>R-01 · 科研面积超建标上限</strong><span class="pill pill-ink">ch03.3.2</span></div><div style="font-size:12px;color:var(--tone-terra-deep);">质疑：人均超 45m²/人，是否超规模？</div><div style="font-size:12px;color:var(--ink-2);">封堵：剥离共享仪器平台增量后对标。</div></div>
+                <div class="logic-card"><div style="display:flex;justify-content:space-between;"><strong>R-02 · 供热缺 LCCA 算账</strong><span class="pill pill-ink">ch05.5.2.7</span></div><div style="font-size:12px;color:var(--tone-terra-deep);">质疑：地源热泵贵 480 万，财政凭什么买单？</div><div style="font-size:12px;color:var(--ink-2);">封堵：附 20 年 LCCA 与 30% 补助回收期。</div></div>
               </div>
-              <table class="clean-tbl">
-                <thead><tr><th>节点 ID</th><th>覆盖要点（coverage_topics）</th><th>高频引用政策</th><th>跨章呼应</th></tr></thead>
-                <tbody>
-                  <tr><td><code>ch03</code></td><td>科研人员规模核定、人均面积对标、地上地下配比</td><td><span class="pill pill-ink">建标191-2018</span></td><td><code>→ ch05, ch07</code></td></tr>
-                  <tr><td><code>ch05.5.2.7</code></td><td>地源+空气源耦合比选、新能源装机占比测算</td><td><span class="pill pill-ink">京发改〔2023〕1309号</span></td><td><code>↔ ch07.7.2, ch08</code></td></tr>
-                  <tr><td><code>ch07.7.1</code></td><td>单方造价同类对标、地下/洁净室增量剥离</td><td><span class="pill pill-ink">发改投资规〔2023〕304号</span></td><td><code>↔ ch01, ch10</code></td></tr>
-                </tbody>
-              </table>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 3: PUBLISH -->
+        <!-- ==================== VIEW 4: E2E & IMMUTABLE PUBLISH ==================== -->
         <section class="view" id="view-publish">
           <div class="card">
             <div class="card-head">
-              <div>
-                <div class="card-title">下游样板试跑 + 14 项出厂硬门禁（eval_plugin_e2e.py）</div>
-                <div class="card-desc">必须 14/14 全绿且 0 实体泄露才解锁发布；实行不可变版本锁定，绝不中断存量在途项目</div>
-              </div>
+              <div><div class="card-title">④ 14 项出厂 E2E 硬门禁与不可变版本发布（eval_plugin_e2e.py）</div><div class="card-desc">必须 14/14 全绿 + 0 未裁决冲突 + 0 实体泄露才解锁发布；存量在途项目默认锁定旧版不中断</div></div>
               <div style="display:flex;gap:8px;">
                 <button class="btn btn-glass" onclick="runE2E()">运行 14 项 E2E</button>
                 <button class="btn btn-obsidian" onclick="publishNewVer()">发布不可变版本 v2.5</button>
@@ -690,7 +613,7 @@
             <div class="card-title" style="margin-bottom:10px;">不可变版本发布历史</div>
             <div id="verHistory" style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;">
               <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,0.82);border:1px solid var(--glass-border);">
-                <span><strong>v2.4</strong> · 当前线上 · 补齐 3 脚本 + PageIndex 树 · E2E 14/14</span>
+                <span><strong>v2.4</strong> · 当前线上 · 20 Skill + 27 脚本 · E2E 14/14</span>
                 <span class="pill pill-slate">12 个在途项目锁定</span>
               </div>
             </div>
@@ -703,8 +626,8 @@
     <!-- RIGHT LIVE INSPECTOR -->
     <aside class="glass-col">
       <div class="right-head">
-        <span class="right-title" id="rightTitle">三段式回执与审计</span>
-        <span class="pill pill-slate" id="rightBadge">70%代码 + 30%模型</span>
+        <span class="right-title" id="rightTitle">实时对象透视镜</span>
+        <span class="pill pill-slate" id="rightBadge">ZIP 1:1 映射</span>
       </div>
       <div class="right-scroll" id="rightBody"></div>
     </aside>
@@ -712,111 +635,82 @@
   </div>
 </div>
 
-<!-- UPLOAD + 4D AUTO-TAXONOMY MODAL -->
+<!-- UPLOAD MODAL -->
 <div class="modal-mask" id="uploadModal">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <strong style="font-size:15px;">上传历史过会标杆报告（自动 4 维分类入库）</strong>
+      <strong style="font-size:15px;">上传历史过会报告（自动 4 维分类归档）</strong>
       <button class="r-del" style="font-size:20px;" onclick="closeUploadModal()">×</button>
     </div>
-    <div style="font-size:12px;color:var(--ink-2);">仅支持历史可研报告（.docx / .pdf），系统自动按行业、建筑单体与地域打标入库。</div>
-
     <div class="drop-area" onclick="document.getElementById('fileInput').click()">
       <input type="file" id="fileInput" accept=".docx,.pdf" style="display:none" onchange="onFilePicked(this)" />
-      <svg class="ic" style="width:24px;height:24px;color:var(--tone-slate);margin-bottom:6px;" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      <div id="pickedFileName" style="font-weight:650;font-size:13px;">点击选择或拖拽 .docx / .pdf 历史报告</div>
-      <div style="font-size:11.5px;color:var(--ink-3);margin-top:3px;">支持带 Word 批注/修订的「会上标注版」</div>
+      <div id="pickedFileName" style="font-weight:650;font-size:13px;">点击选择或拖拽 .docx / .pdf 历史过会报告</div>
+      <div style="font-size:11.5px;color:var(--ink-3);margin-top:3px;">自动执行 document-parsing → chunking → PageIndex 建树</div>
     </div>
-
     <div class="form-row">
-      <div class="f-ctrl">
-        <label>1. 行业层级自动分类（sector_path）</label>
-        <select id="upSector">
-          <option value="教育/基础教育/小学">教育 / 基础教育 / 小学</option>
-          <option value="教育/基础教育/完全中学">教育 / 基础教育 / 完全中学</option>
-          <option value="教育/高等教育/科研楼" selected>教育 / 高等教育 / 科研楼</option>
-          <option value="医疗/综合医院/门诊楼">医疗 / 综合医院 / 门诊楼</option>
-        </select>
-      </div>
-      <div class="f-ctrl">
-        <label>2. 地域政策口径（region_tag）</label>
-        <select id="upRegion">
-          <option value="北京-朝阳" selected>北京-朝阳</option>
-          <option value="北京-海淀">北京-海淀</option>
-          <option value="通用-全国304">通用-全国304</option>
-        </select>
-      </div>
+      <div class="f-ctrl"><label>1. 行业层级（sector_path）</label><select id="upSector"><option value="教育/基础教育/小学">教育 / 基础教育 / 小学</option><option value="教育/基础教育/完全中学">教育 / 基础教育 / 完全中学</option><option value="教育/高等教育/科研楼" selected>教育 / 高等教育 / 科研楼</option></select></div>
+      <div class="f-ctrl"><label>2. 地域口径（region_tag）</label><select id="upRegion"><option value="北京-朝阳" selected>北京-朝阳</option><option value="北京-海淀">北京-海淀</option><option value="通用-全国304">通用-全国304</option></select></div>
     </div>
-
-    <div class="f-ctrl" style="margin-bottom:10px;">
-      <label>3. 建筑工程单体多标签（building_subtypes · 逗号分隔，可手动增删）</label>
-      <input id="upSubtypes" value="建筑工程-教学楼, 建筑工程-食堂, 建筑工程-地下人防车库" />
-    </div>
-
+    <div class="f-ctrl" style="margin-bottom:10px;"><label>3. 建筑单体多标签（building_subtypes · 逗号分隔）</label><input id="upSubtypes" value="建筑工程-教学楼, 建筑工程-食堂, 建筑工程-人防车库" /></div>
     <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:10px;background:rgba(20,21,21,0.04);margin-bottom:14px;">
-      <span style="font-size:12px;font-weight:600;">4. 标记为「会上标注/修订版」（自动抽取批注生成退审雷区）</span>
+      <span style="font-size:12px;font-weight:600;">4. 标记为「会上标注版」（自动抽取评审批注）</span>
       <button class="ios-toggle on" id="upAnnotated" onclick="this.classList.toggle('on')"></button>
     </div>
-
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="btn btn-glass" onclick="closeUploadModal()">取消</button>
-      <button class="btn btn-obsidian" onclick="confirmUploadReport()">确认上传并建 PageIndex 树</button>
+      <button class="btn btn-obsidian" onclick="confirmUploadReport()">确认上传并解析建树</button>
     </div>
   </div>
 </div>
 
-<!-- FLOATING SELECTION BUBBLE -->
+<!-- SELECTION BUBBLE -->
 <div class="sel-bubble" id="selBubble">
-  <button onclick="bubbleToSlot()">转为 [SLOT]</button>
-  <span class="sb-sep"></span>
-  <button onclick="bubbleKeepConst()">设为法定常数</button>
+  <button onclick="bubbleToSlot()">转为 [SLOT]</button><span class="sb-sep"></span><button onclick="bubbleKeepConst()">设为法定常数</button>
 </div>
-
 <div class="toast" id="toast"></div>
 
 <script>
-  let leakFixed = false, constRestored = false, currentView = 'extract', currentSub = 'sub-shape';
-  let selectedSlotIdx = 0, selectedRejIdx = 0, selectedPiIdx = 2, currentPiDoc = 'merged', currentFam = 'ALL';
-  let pubMinor = 5, savedRange = null;
+  let leakFixed = false, constRestored = false, currentView = 'corpus', currentGraphSub = 'g-chain', currentPluginSub = 'p-inter';
+  let selectedPiIdx = 2, selectedClaimIdx = 0, selectedSlotIdx = 0, currentFam = 'ALL', pubMinor = 5, savedRange = null;
   const sbState = { site: 25000, above: 20000, under: 7428, res: 800, eng: 18200, other: 5315.56 };
 
-  // Reports with 4D auto-taxonomy tags
   const reports = [
-    { name: '前沿交叉科研楼(过会终稿).docx', pages: '218页', nodes: 128, sector: '教育/高等教育/科研楼', subtypes: ['建筑工程-实验室', '建筑工程-人防车库'], region: '北京-海淀', annotated: false },
-    { name: '国家重点实验室改造可研.docx', pages: '194页', nodes: 116, sector: '教育/高等教育/科研楼', subtypes: ['建筑工程-实验室', '建筑工程-食堂'], region: '北京-海淀', annotated: false },
-    { name: '将台乡完全中学(会上标注版).docx', pages: '221页', nodes: 144, sector: '教育/基础教育/完全中学', subtypes: ['建筑工程-教学楼', '建筑工程-食堂'], region: '北京-朝阳', annotated: true }
+    { name: '前沿交叉科研楼(过会终稿).docx', pages: '218页', chunks: 640, sector: '教育/高等教育/科研楼', subtypes: ['建筑工程-实验室'], region: '北京-海淀', annotated: false },
+    { name: '国家重点实验室改造可研.docx', pages: '194页', chunks: 582, sector: '教育/高等教育/科研楼', subtypes: ['建筑工程-实验室','建筑工程-食堂'], region: '北京-海淀', annotated: false },
+    { name: '将台乡完全中学(会上标注版).docx', pages: '221页', chunks: 620, sector: '教育/基础教育/完全中学', subtypes: ['建筑工程-教学楼','建筑工程-食堂'], region: '北京-朝阳', annotated: true }
   ];
 
-  // PageIndex Tree Nodes (Stage 1 real result explorer)
   const piNodes = [
-    { id: 'ch01', title: '第1章 概述', pages: 'p.1–14', child: false, confirmed: true, anchor: '304::ch01',
-      summary: '汇总项目基本概况、编制依据白名单（15项国标/政策）、主要经济技术指标总表及研究结论。',
-      topics: ['项目基本情况与建设单位', '编制依据清单', '主要经济技术指标总表'],
-      policies: ['发改投资规〔2023〕304号', '建标191-2018'],
-      tables: ['表1-1 主要经济技术指标汇总表'] },
-    { id: 'ch03.3.2', title: '3.2 建设规模与合规论证', pages: 'p.38–52', child: true, confirmed: true, anchor: '304::ch03.2',
-      summary: '核定服务人数/班数，对标建标上限论证总建面、地上地下功能配比及食堂/教学楼单体面积合理性。',
-      topics: ['服务规模与缺口测算', '生均/人均建面合规对标', '教学楼与食堂单体配比'],
-      policies: ['建标191-2018', '京教建〔2022〕2号'],
-      tables: ['表3-1 各类功能用房面积分配表'] },
-    { id: 'ch05.5.2.7', title: '5.2.7 暖通空调与新能源供热', pages: 'p.94–112', child: true, confirmed: false, anchor: '304::ch05.hvac',
-      summary: '比选全空气源与地源+空气源耦合供热方案，核算新能源装机占比≥60%条件及机房布局，跨章呼应第7章30%补助。',
-      topics: ['冷热负荷估算', '地源+空气源耦合方案比选', '新能源装机占比≥60%核算', '食堂厨房排油烟专项'],
-      policies: ['京发改〔2023〕1309号', 'GB 55015-2021', 'GB 55016-2021'],
-      tables: ['表5-6 供热方案技术经济比选表', '表5-7 空调冷热负荷汇总表'] },
-    { id: 'ch07.7.1', title: '7.1 投资估算与资金筹措', pages: 'p.142–161', child: true, confirmed: true, anchor: '304::ch07.1',
-      summary: '按定额汇总工程费、其他费、预备费，对标同区同类项目单方造价并测算30%市政府新能源补助。',
-      topics: ['投资估算编制依据', '单方造价剥离对标', '市/区财政资金拼盘与30%补助'],
-      policies: ['发改投资规〔2023〕304号', '京发改〔2023〕1309号'],
-      tables: ['表7-1 项目总投资估算汇总表'] },
-    { id: 'ch08.8.1', title: '8.1 节能评估与碳排放', pages: 'p.168–180', child: true, confirmed: true, anchor: '304::ch08.1',
-      summary: '核算项目年综合能耗、可再生能源替代率与碳减排量，强制呼应第5章供热方案。',
-      topics: ['年综合能耗测算', '新能源碳减排效益'],
-      policies: ['GB 55015-2021'],
-      tables: ['表8-1 能源消耗汇总表'] }
+    { id: 'ch01', title: '第1章 概述', pages: 'p.1–14', child: false, confirmed: true, anchor: '304::ch01', summary: '汇总项目概况、编制依据白名单与主要经济技术指标总表。', topics: ['项目概况','编制依据白名单','主要经济技术指标表'], policies: ['发改投资规〔2023〕304号','建标191-2018'], tables: ['表1-1 主要技术经济指标表'] },
+    { id: 'ch03.3.2', title: '3.2 建设规模与合规论证', pages: 'p.38–52', child: true, confirmed: true, anchor: '304::ch03.2', summary: '核定服务规模，对标建标上限论证总建面与食堂/教学楼单体配比。', topics: ['服务人数/班数核定','人均面积合规对标','食堂与教学楼配比'], policies: ['建标191-2018','京教建〔2022〕2号'], tables: ['表3-1 功能用房面积分配表'] },
+    { id: 'ch05.5.2.7', title: '5.2.7 暖通空调与供热比选', pages: 'p.94–112', child: true, confirmed: false, anchor: '304::ch05.hvac', summary: '比选耦合新能源供热方案，核算装机占比≥60%，跨章呼应第7章30%补助。', topics: ['冷热负荷估算','地源+空气源耦合比选','食堂厨房排油烟专项'], policies: ['京发改〔2023〕1309号','GB 55015-2021'], tables: ['表5-6 供热方案比选表'] },
+    { id: 'ch07.7.1', title: '7.1 投资估算与资金筹措', pages: 'p.142–161', child: true, confirmed: true, anchor: '304::ch07.1', summary: '按定额汇总工程费/其他费/预备费，测算30%市政府新能源补助。', topics: ['单方造价剥离对标','30%新能源补助测算'], policies: ['发改投资规〔2023〕304号','京发改〔2023〕1309号'], tables: ['表7-1 总投资估算汇总表'] }
   ];
 
-  // Stage 2 Intersections with Human Approve/Reject
+  // 5-Level Evidence Sufficiency Claims (from claim-evidence-binding-skill)
+  const claims = [
+    { id: 'CL-01', text: '本案人均科研用房 34.28m²，符合建标191上限要求', level: 'SUPPORT', ok: true, reasoning: 'R-09: 27428 / 800 = 34.28 <= 45.0', quote: '“拟建总建筑面积27,428平方米，服务科研人员800人。” (docA::S-0418)' },
+    { id: 'CL-02', text: '耦合新能源装机占比 64%，满足30%市级补助门槛', level: 'PARTIAL_SUPPORT', ok: true, reasoning: 'R-14: 装机占比达标，尚需补接入市监管平台承诺', quote: '“地源+空气源耦合装机占比达64%，拟申请30%补助。” (docC::S-1129)' },
+    { id: 'CL-03', text: '项目地基承载力按 180kPa 估算，建议采用筏板基础', level: 'INSUFFICIENT', ok: false, reasoning: 'R-18: 缺失正式初勘报告，仅凭周边类比', quote: '“尚无正式地勘报告，暂按周边经验取值180kPa。” (docB::S-0702)' },
+    { id: 'CL-04', text: '项目总投资按 23,515.56 万元报批（与第10章存在差异）', level: 'CONTRADICT', ok: false, reasoning: 'R-21: 表7-1为23515.56万，第10章摘要残留旧数23209.03万', quote: '“估算总投资23,515.56万元 vs 结论段23,209.03万元”' }
+  ];
+
+  const sevenRelations = [
+    { fam: 'B', type: 'B · composes(sum)', edge: 'ch03.above_area + ch03.under_area → ch03.total_area', payload: 'axiom=sum（可加量）', ok: true },
+    { fam: 'F', type: 'F · computes(n→1)', edge: 'ch07.eng + other + reserve → ch07.total_inv', payload: 'guard: 误差 ≤ 0.5%', ok: true },
+    { fam: 'G', type: 'G · bounds', edge: '建标191::表12 → ch03.area_per_res', payload: 'op: <= 45.0 · 强条', ok: true },
+    { fam: 'C', type: 'C · cites', edge: 'ch05.5.2.7 → 京发改〔2023〕1309号::3.2', payload: 'scope: 新能源 ≥ 60%', ok: true },
+    { fam: 'A', type: 'A · causes/supports', edge: 'ch05 耦合供热 → ch07 30%补助 + ch08 碳减排', payload: 'mechanism: 政策触发', ok: false },
+    { fam: 'D', type: 'D · same_as', edge: '校园净占地规模 ↔ site_area', payload: '消歧依据: 表1.1同义', ok: true },
+    { fam: 'E', type: 'E · published_as', edge: 'pack.yaml + ref_tree.json → plugins/v2.4', payload: 'immutable pin', ok: true }
+  ];
+
+  // 5 Conflict Types (from conflict-detection-skill)
+  const conflicts = [
+    { id: 'CF-01', kind: '数字冲突', desc: '估算总投资在两处表/段不一致', srcA: '表7-1 估算总表：23,515.56 万元', srcB: '第10章 结论段：23,209.03 万元', resolved: null },
+    { id: 'CF-02', kind: '实体消歧冲突', desc: '「校园净占地规模」与「总用地面积(含代征)」疑似混用', srcA: '规划条件函：建设用地 42,800 m²', srcB: '报告C正文：总占地 46,200 m²（含代征绿地）', resolved: null }
+  ];
+
   const interSlots = [
     { key: 'total_area', name: '总建筑面积', unit: 'm²', hits: 3, vals: ['27,428','42,800','31,600'], status: 'approved' },
     { key: 'total_inv', name: '估算总投资', unit: '万元', hits: 3, vals: ['23,515.56','23,209.03','28,900'], status: 'approved' },
@@ -824,35 +718,14 @@
     { key: 'ancient_tree', name: '古树名木保护', unit: '株', hits: 1, vals: ['3株'], status: 'rejected' }
   ];
 
-  // Stage 3 Seven-Family Relations (from relation-extraction-skill/SKILL.md)
-  const sevenRelations = [
-    { fam: 'B', type: 'B · composes(sum)', edge: 'ch03.above_area + ch03.under_area → ch03.total_area', payload: 'axiom=sum（可加量公理）', ok: true },
-    { fam: 'F', type: 'F · computes(n→1)', edge: 'ch07.eng_cost + other + reserve → ch07.total_inv', payload: 'guard: 相对误差 ≤ 0.5%', ok: true },
-    { fam: 'G', type: 'G · bounds', edge: '建标191-2018::表12 → ch03.area_per_res', payload: 'op: <= 45.0 · 强制强条', ok: true },
-    { fam: 'C', type: 'C · cites', edge: 'ch05.5.2.7 → 京发改〔2023〕1309号::3.2', payload: 'scope: 新能源占比 ≥ 60%', ok: true },
-    { fam: 'A', type: 'A · causes / supports', edge: 'ch05.5.2.7 耦合供热 → ch07.7.2 30%补助 + ch08 碳减排', payload: 'mechanism: 政策触发补助', ok: false },
-    { fam: 'D', type: 'D · same_as', edge: '校园净占地规模 ↔ site_area', payload: '消歧依据: 3份报告表1.1同义', ok: false },
-    { fam: 'E', type: 'E · published_as', edge: 'pack.yaml + ref_tree.json → plugins/v2.4', payload: 'immutable release pin', ok: true }
-  ];
-
   const shapeSlots = [
-    { key: 'site_area', name: '建设用地面积', unit: 'm²', req: true, aliases: ['规划建设用地面积','净用地面积'], anti: ['代征道路用地','代征绿地'], samples: ['报告A: 25,000 m²','报告B: 4.28公顷→42,800 m²'] },
-    { key: 'above_area', name: '地上计容建面', unit: 'm²', req: true, aliases: ['地上总建筑面积','地上计容面积'], anti: ['地下建筑面积','不计容面积'], samples: ['报告A: 20,000 m²','报告B: 34,240 m²'] },
-    { key: 'eng_cost', name: '工程费用', unit: '万元', req: true, aliases: ['工程费用合计'], anti: ['仅建安费(缺设备费)'], samples: ['报告A: 18,200 万元','报告B: 17,500 万元'] }
+    { key: 'site_area', name: '建设用地面积', unit: 'm²', req: true, aliases: ['规划建设用地面积','净用地面积'], anti: ['代征道路用地','代征绿地'] },
+    { key: 'above_area', name: '地上计容建面', unit: 'm²', req: true, aliases: ['地上总建筑面积','地上计容面积'], anti: ['地下建筑面积','不计容面积'] },
+    { key: 'eng_cost', name: '工程费用', unit: '万元', req: true, aliases: ['工程费用合计'], anti: ['仅建安费(缺设备费)'] }
   ];
 
-  const rejItems = [
-    { id: 'R-01', ch: 'ch03.3.2', title: '面积超建标上限', q: '人均超 45m²/人，是否超规模？', a: '剥离大型共享平台与洁净室增量后对标。', author: '评审专家 · 王总', date: '2025-11-14', raw: '“表3-2生均面积偏高，请明确区分常规用房与特殊平台面积。”' },
-    { id: 'R-02', ch: 'ch05.5.2.7', title: '供热缺 LCCA 算账', q: '地源热泵贵 480 万，财政凭什么买单？', a: '附 20 年全生命周期成本与 30% 补助回收期。', author: '财政评审 · 李工', date: '2025-11-14', raw: '“不能仅定性写节能环保，须补 20 年运维对比及 30% 补助测算。”' }
-  ];
-
-  function showToast(msg) {
-    const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 2800);
-  }
-  function pulseIsland() {
-    const el = document.getElementById('dynamicIsland'); el.classList.remove('island-pulse'); void el.offsetWidth; el.classList.add('island-pulse');
-  }
+  function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove('show'),2600); }
+  function pulseIsland() { const el=document.getElementById('dynamicIsland'); el.classList.remove('island-pulse'); void el.offsetWidth; el.classList.add('island-pulse'); }
   function toggleSwitcher(e) { e.stopPropagation(); document.getElementById('appSwitcher').classList.toggle('open'); }
   function closeSwitcher() { document.getElementById('appSwitcher').classList.remove('open'); }
   document.addEventListener('click', (e) => {
@@ -862,211 +735,189 @@
 
   function switchView(v) {
     currentView = v;
-    document.querySelectorAll('.vtab').forEach(b => b.classList.toggle('active', b.dataset.view === v));
-    document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+    document.querySelectorAll('.vtab').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+    document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active', s.id==='view-'+v));
     renderRightDrawer();
   }
-  document.querySelectorAll('.vtab').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
-  function selectPlugin(el, name) { document.querySelectorAll('.plugin-card').forEach(c => c.classList.remove('active')); el.classList.add('active'); document.getElementById('topPluginName').textContent = name; showToast('已切换垂类插件：' + name); }
-  function switchStage(btn, id) { document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active')); document.querySelectorAll('.stage-pane').forEach(p => p.classList.remove('active')); btn.classList.add('active'); document.getElementById(id).classList.add('active'); }
-  function switchSub(btn, id) { currentSub = id; document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active')); document.querySelectorAll('.sub-pane').forEach(p => p.classList.remove('active')); if (btn) btn.classList.add('active'); document.getElementById(id).classList.add('active'); renderRightDrawer(); }
-  function jumpAsset(subId) { switchView('assets'); switchSub(document.querySelector(`.sub-tab[data-sub="${subId}"]`), subId); }
+  document.querySelectorAll('.vtab').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+  function selectPlugin(el, name) { document.querySelectorAll('.plugin-card').forEach(c=>c.classList.remove('active')); el.classList.add('active'); document.getElementById('topPluginName').textContent=name; showToast('已切换垂类插件：'+name); }
+  function switchGraphSub(btn, id) { currentGraphSub=id; document.querySelectorAll('#view-graph .sub-tab').forEach(b=>b.classList.remove('active')); document.querySelectorAll('#view-graph .sub-pane').forEach(p=>p.classList.remove('active')); if(btn) btn.classList.add('active'); document.getElementById(id).classList.add('active'); renderRightDrawer(); }
+  function switchPluginSub(btn, id) { currentPluginSub=id; document.querySelectorAll('#view-plugin .sub-tab').forEach(b=>b.classList.remove('active')); document.querySelectorAll('#view-plugin .sub-pane').forEach(p=>p.classList.remove('active')); if(btn) btn.classList.add('active'); document.getElementById(id).classList.add('active'); renderRightDrawer(); }
+  function jumpGraph(id) { switchView('graph'); switchGraphSub(document.querySelector(`[data-gsub="${id}"]`), id); }
+  function jumpPlugin(id) { switchView('plugin'); switchPluginSub(document.querySelector(`[data-psub="${id}"]`), id); }
 
-  // 1. Reports + Upload Modal + 4D Auto-Taxonomy
+  function updateGlobalVitals() {
+    const openConf = conflicts.filter(c=>!c.resolved).length;
+    const leaks = leakFixed ? 0 : 2;
+    document.getElementById('kpiConfVal').textContent = openConf;
+    document.getElementById('kpiConfTile').className = 'kpi-tile' + (openConf > 0 ? ' warn' : '');
+    ['conflictNavDot','treeConfDot','subConfDot'].forEach(id=>document.getElementById(id).className = openConf>0 ? 'dot-terra' : 'dot-slate');
+    ['leakNavDot','treeLeakDot','subLeakDot'].forEach(id=>document.getElementById(id).className = leaks>0 ? 'dot-terra' : 'dot-slate');
+
+    const isl = document.getElementById('islandStatus');
+    const bar = document.getElementById('nbaBar'), step = document.getElementById('nbaStep'), txt = document.getElementById('nbaText'), btn = document.getElementById('nbaBtn');
+    if (openConf === 0 && leaks === 0) {
+      isl.innerHTML = '<span class="dot-slate"></span> 0 阻断';
+      bar.classList.add('all-clear'); step.textContent='已就绪';
+      txt.innerHTML='<strong>全部冲突已裁决、脱敏 0 泄露、E2E 14/14 全绿</strong>，可发布不可变版本。';
+      btn.className='btn btn-slate btn-sm'; btn.textContent='去发布'; btn.onclick=()=>switchView('publish');
+    } else if (openConf > 0) {
+      isl.innerHTML = `<span class="dot-terra"></span> ${openConf}冲突 · ${leaks}泄露`;
+      txt.innerHTML = `存在 <strong>${openConf} 项冲突待审</strong>${leaks?` 与 <strong>${leaks} 处脱敏泄露</strong>`:''}，请人工裁决。`;
+      btn.textContent = '先裁决冲突'; btn.onclick = () => jumpGraph('g-conflicts');
+    } else {
+      isl.innerHTML = `<span class="dot-terra"></span> 0冲突 · ${leaks}泄露`;
+      txt.innerHTML = `冲突已清零；<strong>ch05 脱敏切片</strong> 仍有 ${leaks} 处旧项目实体泄露，修复后即可发布。`;
+      btn.textContent = '前往修复'; btn.onclick = () => jumpPlugin('p-snippets');
+    }
+  }
+
+  // View 1
   function renderReports() {
-    document.getElementById('reportGrid').innerHTML = reports.map((r, i) => `
+    document.getElementById('reportGrid').innerHTML = reports.map((r,i)=>`
       <div class="report-chip">
-        <div class="r-name">
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.name}</span>
-          <button class="r-del" title="移除" onclick="reports.splice(${i},1);renderReports();showToast('已移除报告')">×</button>
-        </div>
-        <span class="r-meta">${r.pages} · PageIndex ${r.nodes}节点 · ${r.region}</span>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;">
-          <span class="pill pill-slate">${r.sector}</span>
-          ${r.subtypes.map(st => `<span class="pill pill-ink">${st}</span>`).join('')}
-          ${r.annotated ? '<span class="pill pill-terra">会上标注版</span>' : ''}
-        </div>
+        <div class="r-name"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.name}</span><button class="r-del" onclick="reports.splice(${i},1);renderReports()">×</button></div>
+        <span class="r-meta">${r.pages} · ${r.chunks} Chunks · ${r.region}</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;"><span class="pill pill-slate">${r.sector}</span>${r.subtypes.map(s=>`<span class="pill pill-ink">${s}</span>`).join('')}${r.annotated?'<span class="pill pill-terra">标注版</span>':''}</div>
       </div>`).join('');
   }
   function openUploadModal() { document.getElementById('uploadModal').classList.add('open'); }
   function closeUploadModal() { document.getElementById('uploadModal').classList.remove('open'); }
-  function onFilePicked(inp) {
-    if (inp.files && inp.files[0]) {
-      const fname = inp.files[0].name;
-      document.getElementById('pickedFileName').textContent = '已选文件：' + fname;
-      if (fname.includes('小学')) { document.getElementById('upSector').value = '教育/基础教育/小学'; document.getElementById('upSubtypes').value = '建筑工程-教学楼, 建筑工程-食堂, 建筑工程-风雨操场'; }
-    }
-  }
+  function onFilePicked(inp) { if(inp.files&&inp.files[0]) document.getElementById('pickedFileName').textContent='已选：'+inp.files[0].name; }
   function confirmUploadReport() {
-    const picked = document.getElementById('fileInput').files[0];
-    const name = picked ? picked.name : '朝阳区新建小学及食堂可研(过会版).docx';
-    const sector = document.getElementById('upSector').value;
-    const region = document.getElementById('upRegion').value;
-    const subtypes = document.getElementById('upSubtypes').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
-    const annotated = document.getElementById('upAnnotated').classList.contains('on');
-    reports.unshift({ name, pages: '186页', nodes: 112, sector, subtypes, region, annotated });
-    renderReports(); closeUploadModal(); pulseIsland();
-    showToast('已上传并自动归档 4 维分类标签：' + sector + ' · ' + subtypes.join(' / '));
-  }
-
-  // 2. Stage 1: Real PageIndex Tree Explorer + Edit/Approve
-  function switchPiDoc(btn, d) {
-    currentPiDoc = d;
-    btn.parentElement.querySelectorAll('.fam-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderPiExplorer();
+    const f = document.getElementById('fileInput').files[0];
+    const name = f ? f.name : '朝阳区新建小学及食堂可研.docx';
+    const sector = document.getElementById('upSector').value, region = document.getElementById('upRegion').value;
+    const subtypes = document.getElementById('upSubtypes').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+    reports.unshift({ name, pages: '186页', chunks: 510, sector, subtypes, region, annotated: document.getElementById('upAnnotated').classList.contains('on') });
+    renderReports(); closeUploadModal(); pulseIsland(); showToast('已解析入库并自动打标：'+sector);
   }
   function renderPiExplorer() {
-    document.getElementById('piTreeList').innerHTML = piNodes.map((n, i) => `
+    document.getElementById('piTreeList').innerHTML = piNodes.map((n,i)=>`
       <div class="pi-node ${n.child?'child':''} ${i===selectedPiIdx?'active':''}" onclick="selectedPiIdx=${i};renderPiExplorer();">
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${n.title}</span>
-        <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
-          <span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-3);">${n.pages}</span>
-          <span class="${n.confirmed?'dot-slate':'dot-terra'}"></span>
-        </span>
+        <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;"><span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-3);">${n.pages}</span><span class="${n.confirmed?'dot-slate':'dot-terra'}"></span></span>
       </div>`).join('');
-
     const n = piNodes[selectedPiIdx];
     document.getElementById('piDetailPane').innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>
-          <strong style="font-size:13.5px;">${n.title}</strong>
-          <span class="pill pill-ink" style="margin-left:6px;">${n.pages}</span>
-          <span class="pill pill-slate-outline" style="margin-left:4px;">锚定 ${n.anchor}</span>
-        </div>
-        <button class="btn ${n.confirmed?'btn-slate':'btn-obsidian'} btn-sm" onclick="piNodes[${selectedPiIdx}].confirmed=!piNodes[${selectedPiIdx}].confirmed;renderPiExplorer();showToast('${n.id} 节点签收状态已更新')">
-          ${n.confirmed ? '已人工签收' : '确认签收本节点'}
-        </button>
+        <div><strong>${n.title}</strong> <span class="pill pill-ink">${n.pages}</span> <span class="pill pill-slate-outline">${n.anchor}</span></div>
+        <button class="btn ${n.confirmed?'btn-slate':'btn-obsidian'} btn-sm" onclick="piNodes[${selectedPiIdx}].confirmed=!piNodes[${selectedPiIdx}].confirmed;renderPiExplorer();showToast('节点签收状态已更新')">${n.confirmed?'已签收':'确认签收'}</button>
       </div>
-      <div style="font-size:12px;color:var(--ink-2);background:rgba(20,21,21,0.03);padding:8px 10px;border-radius:9px;">
-        <strong>PageIndex 节点摘要：</strong>${n.summary}
-      </div>
+      <div style="font-size:12px;color:var(--ink-2);background:rgba(20,21,21,0.03);padding:8px 10px;border-radius:9px;"><strong>PageIndex 摘要：</strong>${n.summary}</div>
       <div>
-        <div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">覆盖要点（coverage_topics · 点击 × 可删除或下方新增）</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;">
-          ${n.topics.map((tp, ti) => `<span class="pill pill-slate">${tp} <span style="cursor:pointer;opacity:0.7" onclick="piNodes[${selectedPiIdx}].topics.splice(${ti},1);renderPiExplorer()">×</span></span>`).join('')}
-        </div>
-        <div style="display:flex;gap:6px;">
-          <input id="addTopicIn" placeholder="补充本节覆盖要点..." style="flex:1;padding:5px 9px;border-radius:8px;border:1px solid var(--glass-border-strong);font-size:11.5px;outline:none;background:#fff;" />
-          <button class="btn btn-glass btn-sm" onclick="addPiTopic()">新增要点</button>
-        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">覆盖要点（可点击 × 删除或下方新增）</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">${n.topics.map((tp,ti)=>`<span class="pill pill-slate">${tp} <span style="cursor:pointer" onclick="piNodes[${selectedPiIdx}].topics.splice(${ti},1);renderPiExplorer()">×</span></span>`).join('')}</div>
+        <div style="display:flex;gap:6px;"><input id="addTopicIn" placeholder="补充本节覆盖要点..." style="flex:1;padding:5px 8px;border-radius:8px;border:1px solid var(--glass-border-strong);font-size:11.5px;outline:none;background:#fff;"/><button class="btn btn-glass btn-sm" onclick="const v=document.getElementById('addTopicIn').value.trim();if(v){piNodes[${selectedPiIdx}].topics.push(v);renderPiExplorer();}">新增</button></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;">
-        <div><strong style="color:var(--ink-3);display:block;margin-bottom:4px;">本节引用政策（cited_policies）</strong>${n.policies.map(p=>`<span class="pill pill-ink" style="margin:0 4px 4px 0;">${p}</span>`).join('')}</div>
-        <div><strong style="color:var(--ink-3);display:block;margin-bottom:4px;">本节结构化表格</strong>${n.tables.map(t=>`<div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-2);">• ${t}</div>`).join('')}</div>
+        <div><strong style="color:var(--ink-3);display:block;margin-bottom:3px;">引用政策</strong>${n.policies.map(p=>`<span class="pill pill-ink" style="margin:0 4px 4px 0;">${p}</span>`).join('')}</div>
+        <div><strong style="color:var(--ink-3);display:block;margin-bottom:3px;">本节表格</strong>${n.tables.map(t=>`<div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-2);">• ${t}</div>`).join('')}</div>
       </div>`;
   }
-  function addPiTopic() {
-    const inp = document.getElementById('addTopicIn');
-    const v = (inp.value || '').trim();
-    if (!v) return;
-    piNodes[selectedPiIdx].topics.push(v);
-    renderPiExplorer();
-    showToast('已人工补充覆盖要点至 PageIndex 树节点');
-  }
 
-  // 3. Stage 2: Intersections with Human Approve/Reject
-  function renderIntersections() {
-    document.getElementById('interTbody').innerHTML = interSlots.map((s, i) => `
-      <tr>
-        <td><strong>${s.name}</strong> <code>${s.key} (${s.unit})</code></td>
-        <td>
-          <span class="meter">
-            <i class="m-bar ${s.hits>=1?(s.hits===1?'on-terra':'on-slate'):''}"></i>
-            <i class="m-bar ${s.hits>=2?'on-slate':''}"></i>
-            <i class="m-bar ${s.hits>=3?'on-slate':''}"></i>
-          </span>
-          <span style="font-size:11.5px;font-weight:650;color:${s.hits===1?'var(--tone-terra-deep)':'var(--tone-slate-deep)'};">${s.hits}/3 ${s.hits===3?'强交集':s.hits===2?'准交集':'个案差集'}</span>
-        </td>
-        <td>${s.vals.map(v=>`<span class="val-stripped">${v}</span>`).join('')}</td>
-        <td style="display:flex;gap:5px;">
-          <button class="btn ${s.status==='approved'?'btn-slate':'btn-glass'} btn-sm" onclick="interSlots[${i}].status='approved';renderIntersections();showToast('已确认纳入形包：${s.key}')">${s.status==='approved'?'已确认':'确认'}</button>
-          <button class="btn ${s.status==='rejected'?'btn-terra':'btn-glass'} btn-sm" onclick="interSlots[${i}].status='rejected';renderIntersections();showToast('已剔除出通用形包：${s.key}')">${s.status==='rejected'?'已剔除':'剔除'}</button>
-        </td>
-      </tr>`).join('');
-  }
-
-  // 4. Stage 3: Seven-Family Relations Filter + Approve/Reject
-  function filterFam(btn, fam) {
-    currentFam = fam;
-    document.querySelectorAll('#famBar .fam-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderRelations();
-  }
-  function renderRelations() {
-    const list = currentFam === 'ALL' ? sevenRelations : sevenRelations.filter(r => r.fam === currentFam);
-    document.getElementById('relTbody').innerHTML = list.map((r) => {
-      const idx = sevenRelations.indexOf(r);
-      return `<tr>
-        <td><span class="pill ${r.ok?'pill-slate':'pill-terra'}">${r.type}</span></td>
-        <td><code style="font-size:11.5px;">${r.edge}</code></td>
-        <td style="font-size:11.5px;color:var(--ink-2);">${r.payload}</td>
-        <td><button class="btn ${r.ok?'btn-slate':'btn-obsidian'} btn-sm" onclick="sevenRelations[${idx}].ok=!sevenRelations[${idx}].ok;renderRelations();showToast('关系签收状态已更新')">${r.ok?'已签收':'确认'}</button></td>
+  // View 2: Claims + 5-level Evidence + 7-Family Relations + 5-Type Conflicts
+  function renderClaims() {
+    document.getElementById('claimTbody').innerHTML = claims.map((c,i)=>{
+      const pillCls = (c.level==='SUPPORT') ? 'pill-slate' : (c.level==='PARTIAL_SUPPORT') ? 'pill-slate-outline' : (c.level==='CONTEXT') ? 'pill-ink' : 'pill-terra';
+      return `<tr class="clickable ${i===selectedClaimIdx?'selected':''}" onclick="selectedClaimIdx=${i};renderClaims();renderRightDrawer();">
+        <td><code>${c.id}</code></td>
+        <td>${c.text}</td>
+        <td><span class="pill ${pillCls}">${c.level}</span></td>
+        <td onclick="event.stopPropagation()"><button class="btn ${c.ok?'btn-slate':'btn-obsidian'} btn-sm" onclick="claims[${i}].ok=!claims[${i}].ok;renderClaims()">${c.ok?'已签收':'确认'}</button></td>
       </tr>`;
     }).join('');
   }
+  function filterFam(btn, f) { currentFam=f; document.querySelectorAll('#famBar .fam-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderRelations(); }
+  function renderRelations() {
+    const list = currentFam==='ALL' ? sevenRelations : sevenRelations.filter(r=>r.fam===currentFam);
+    document.getElementById('relTbody').innerHTML = list.map(r=>{
+      const idx = sevenRelations.indexOf(r);
+      return `<tr><td><span class="pill ${r.ok?'pill-slate':'pill-terra'}">${r.type}</span></td><td><code style="font-size:11.5px;">${r.edge}</code></td><td style="font-size:11.5px;color:var(--ink-2);">${r.payload}</td><td><button class="btn ${r.ok?'btn-slate':'btn-obsidian'} btn-sm" onclick="sevenRelations[${idx}].ok=!sevenRelations[${idx}].ok;renderRelations()">${r.ok?'已签收':'确认'}</button></td></tr>`;
+    }).join('');
+  }
+  function renderConflicts() {
+    document.getElementById('conflictList').innerHTML = conflicts.map((c,i)=>`
+      <div class="assert-card ${c.resolved?'':'fail'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div><span class="pill ${c.resolved?'pill-slate':'pill-terra'}">${c.kind}</span> <strong style="margin-left:5px;">${c.id} · ${c.desc}</strong></div>
+          <span class="pill ${c.resolved?'pill-slate':'pill-terra'}">${c.resolved ? '已裁决：'+c.resolved : '待审（严禁静默覆盖）'}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:8px;">
+          <div style="padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.85);"><strong>来源 A：</strong>${c.srcA}</div>
+          <div style="padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.85);"><strong>来源 B：</strong>${c.srcB}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn ${c.resolved==='采纳A'?'btn-slate':'btn-glass'} btn-sm" onclick="conflicts[${i}].resolved='采纳A';renderConflicts();updateGlobalVitals();pulseIsland();showToast('${c.id} 已裁决采纳来源 A')">采纳 A</button>
+          <button class="btn ${c.resolved==='采纳B'?'btn-slate':'btn-glass'} btn-sm" onclick="conflicts[${i}].resolved='采纳B';renderConflicts();updateGlobalVitals();pulseIsland();showToast('${c.id} 已裁决采纳来源 B')">采纳 B</button>
+          <button class="btn btn-glass btn-sm" onclick="conflicts[${i}].resolved=null;renderConflicts();updateGlobalVitals()">退回待审</button>
+        </div>
+      </div>`).join('');
+  }
 
-  // View 2 helpers
+  // View 3
+  function renderIntersections() {
+    document.getElementById('interTbody').innerHTML = interSlots.map((s,i)=>`
+      <tr>
+        <td><strong>${s.name}</strong> <code>${s.key} (${s.unit})</code></td>
+        <td><span class="meter"><i class="m-bar ${s.hits>=1?(s.hits===1?'on-terra':'on-slate'):''}"></i><i class="m-bar ${s.hits>=2?'on-slate':''}"></i><i class="m-bar ${s.hits>=3?'on-slate':''}"></i></span><span style="font-size:11.5px;font-weight:650;">${s.hits}/3</span></td>
+        <td>${s.vals.map(v=>`<span class="val-stripped">${v}</span>`).join('')}</td>
+        <td style="display:flex;gap:5px;"><button class="btn ${s.status==='approved'?'btn-slate':'btn-glass'} btn-sm" onclick="interSlots[${i}].status='approved';renderIntersections()">${s.status==='approved'?'已确认':'确认'}</button><button class="btn ${s.status==='rejected'?'btn-terra':'btn-glass'} btn-sm" onclick="interSlots[${i}].status='rejected';renderIntersections()">${s.status==='rejected'?'已剔除':'剔除'}</button></td>
+      </tr>`).join('');
+  }
   function renderShapeTable() {
-    document.getElementById('shapeTbody').innerHTML = shapeSlots.map((s, i) => `
-      <tr class="clickable ${i === selectedSlotIdx ? 'selected' : ''}" onclick="selectedSlotIdx=${i};renderShapeTable();renderRightDrawer();">
+    document.getElementById('shapeTbody').innerHTML = shapeSlots.map((s,i)=>`
+      <tr class="clickable ${i===selectedSlotIdx?'selected':''}" onclick="selectedSlotIdx=${i};renderShapeTable();renderRightDrawer();">
         <td><code>${s.key}</code><br/><span style="font-size:11px;color:var(--ink-3)">${s.name} (${s.unit})</span></td>
         <td>${s.aliases.join('、')}</td>
         <td><span class="pill pill-terra">互斥：${s.anti.join(' / ')}</span></td>
         <td onclick="event.stopPropagation()"><button class="ios-toggle ${s.req?'on':''}" onclick="shapeSlots[${i}].req=!shapeSlots[${i}].req;renderShapeTable()"></button></td>
       </tr>`).join('');
   }
-  function renderRejList() {
-    document.getElementById('rejList').innerHTML = rejItems.map((r, i) => `
-      <div class="logic-card selectable ${i === selectedRejIdx ? 'selected' : ''}" onclick="selectedRejIdx=${i};renderRejList();renderRightDrawer();">
-        <div style="display:flex;justify-content:space-between;"><strong>${r.id} · ${r.title}</strong><span class="pill pill-ink">${r.ch}</span></div>
-        <div style="font-size:12px;color:var(--tone-terra-deep);">质疑：${r.q}</div>
-        <div style="font-size:12px;color:var(--ink-2);">封堵：${r.a}</div>
-      </div>`).join('');
-  }
-  function addRej() {
-    rejItems.push({ id: 'R-0'+(rejItems.length+1), ch: 'ch04/05', title: '缺地勘擅定参数', q: '无初勘依据如何取值？', a: '标 GAP 并写明以正式地勘为准。', author: '结构专家 · 赵总', date: '2025-11-14', raw: '“尚无正式地勘报告，不得写死地基承载力特征值。”' });
-    selectedRejIdx = rejItems.length - 1; renderRejList(); renderRightDrawer();
-  }
 
-  // Right Live Inspector
+  // Right Live Inspector (100% contextual to ZIP skills!)
   function renderRightDrawer() {
     const title = document.getElementById('rightTitle'), badge = document.getElementById('rightBadge'), body = document.getElementById('rightBody');
-    if (currentView === 'extract') {
-      title.textContent = '三段式回执与质量审计'; badge.textContent = '70%代码 + 30%模型';
+    if (currentView === 'corpus') {
+      title.textContent = '工具层确定性解析状态'; badge.textContent = '零 LLM 成本';
       body.innerHTML = `
-        <div class="step-item" id="rs0"><div class="step-dot">1</div><div><strong>Stage 1 · PageIndex 建树</strong><div style="color:var(--ink-3);font-size:11px;">3 棵树锚定 304 · 4维自动打标</div></div><span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);">0.6s</span></div>
-        <div class="step-item" id="rs1"><div class="step-dot">2</div><div><strong>Stage 2 · 同子节 6 类交集</strong><div style="color:var(--ink-3);font-size:11px;">cross_doc_aligner · 剥离个案值</div></div><span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);">1.1s</span></div>
-        <div class="step-item" id="rs2"><div class="step-dot">3</div><div><strong>Stage 3 · 七族跨章关系</strong><div style="color:var(--ink-3);font-size:11px;">table_formula_miner + 批注17条</div></div><span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);">0.8s</span></div>
-        <div class="assert-card">
-          <div style="font-weight:700;margin-bottom:5px;">只读知识质量审计卡</div>
-          <div style="color:var(--ink-2);line-height:1.7;">
-            证据覆盖率：<strong>98.4%</strong> ｜ 悬空引用：<strong>0</strong><br/>
-            3 份历史报告反代验真：<strong>100% 通过</strong><br/>
-            实体消歧：<span class="pill pill-terra" style="cursor:pointer" onclick="this.className='pill pill-slate';this.textContent='已合并';showToast('已确认合并同义实体')">1 项待确认</span>
-          </div>
+        <div class="assert-card"><div style="font-weight:700;margin-bottom:4px;">corpus.py + document-parsing</div><div style="color:var(--ink-2);">已完成 3 份报告无损切块（1,842 Chunks / 9,640 稳定 ID Sentences），表格跨页拼接完整。</div></div>
+        <div class="assert-card"><div style="font-weight:700;margin-bottom:4px;">4 维自动分类标签入库</div><div style="color:var(--ink-2);">已按 <code>sector_path</code> + <code>building_subtypes</code>（如 建筑工程-食堂）建立倒排索引，支持按单体颗粒度跨项目复用。</div></div>`;
+    } else if (currentView === 'graph' && currentGraphSub === 'g-claims') {
+      const c = claims[selectedClaimIdx];
+      title.textContent = 'Claim 证据与推理透视'; badge.textContent = c.level;
+      body.innerHTML = `
+        <div class="assert-card ${c.level==='SUPPORT'||c.level==='PARTIAL_SUPPORT'?'':'fail'}">
+          <div style="font-weight:700;margin-bottom:4px;">${c.id} · ${c.level}</div>
+          <div style="color:var(--ink-2);">${c.text}</div>
+        </div>
+        <div class="assert-card"><div style="font-weight:700;margin-bottom:4px;">Reasoning 推导链</div><div style="font-family:var(--font-mono);font-size:11.5px;color:var(--tone-slate-deep);">${c.reasoning}</div></div>
+        <div class="assert-card"><div style="font-weight:700;margin-bottom:4px;">Quote-Before-Value 原文证据</div><div style="font-family:var(--font-serif);font-size:12.5px;line-height:1.7;">${c.quote}</div></div>`;
+    } else if (currentView === 'graph') {
+      title.textContent = 'audit.py 质量审计报告'; badge.textContent = '只读审计';
+      body.innerHTML = `
+        <div class="assert-card"><div style="font-weight:700;margin-bottom:5px;">extraction-quality-audit 指标</div>
+          <div style="color:var(--ink-2);line-height:1.75;">• 证据覆盖率：<strong>98.4%</strong><br/>• 悬空引用数：<strong>0</strong><br/>• 孤立节点数：<strong>0</strong><br/>• 跨项目污染检查：<strong>0 泄露</strong><br/>• Schema 校验（validator.py）：<strong>100%</strong></div>
         </div>`;
-    } else if (currentView === 'assets' && currentSub === 'sub-shape') {
+    } else if (currentView === 'plugin' && currentPluginSub === 'p-shape') {
       const s = shapeSlots[selectedSlotIdx];
-      title.textContent = '槽位对象编辑透视镜'; badge.textContent = s.key;
+      title.textContent = '槽位对象编辑透视'; badge.textContent = s.key;
       body.innerHTML = `
-        <div class="assert-card"><div style="font-weight:700;">${s.name}（<code>${s.key}</code> · ${s.unit}）</div><div style="color:var(--ink-2);font-size:11.5px;">8 要素事实契约 · Quote-Before-Value</div></div>
         <div style="padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.78);font-size:12px;">
           <div style="font-weight:700;margin-bottom:6px;">同义词（aliases）</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;">${s.aliases.map((a,ai)=>`<span class="pill pill-slate">${a} <span style="cursor:pointer" onclick="shapeSlots[${selectedSlotIdx}].aliases.splice(${ai},1);renderShapeTable();renderRightDrawer()">×</span></span>`).join('')}</div>
-          <div style="display:flex;gap:6px;"><input id="newAliasIn" placeholder="新增同义词..." style="flex:1;padding:5px 8px;border-radius:8px;border:1px solid var(--glass-border-strong);font-size:11.5px;outline:none;background:#fff;"/><button class="btn btn-obsidian btn-sm" onclick="addAlias()">添加</button></div>
+          <div style="display:flex;gap:6px;"><input id="newAliasIn" placeholder="新增同义词..." style="flex:1;padding:5px 8px;border-radius:8px;border:1px solid var(--glass-border-strong);font-size:11.5px;outline:none;background:#fff;"/><button class="btn btn-obsidian btn-sm" onclick="const v=document.getElementById('newAliasIn').value.trim();if(v){shapeSlots[${selectedSlotIdx}].aliases.push(v);renderShapeTable();renderRightDrawer();}">添加</button></div>
         </div>
         <div style="padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.78);font-size:12px;">
           <div style="font-weight:700;margin-bottom:6px;">伪同义词互斥（anti_aliases）</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;">${s.anti.map((a,ai)=>`<span class="pill pill-terra">${a} <span style="cursor:pointer" onclick="shapeSlots[${selectedSlotIdx}].anti.splice(${ai},1);renderShapeTable();renderRightDrawer()">×</span></span>`).join('')}</div>
-          <div style="display:flex;gap:6px;"><input id="newAntiIn" placeholder="新增互斥词..." style="flex:1;padding:5px 8px;border-radius:8px;border:1px solid var(--glass-border-strong);font-size:11.5px;outline:none;background:#fff;"/><button class="btn btn-terra btn-sm" onclick="addAnti()">互斥</button></div>
-        </div>
-        <button class="btn btn-obsidian" style="width:100%;justify-content:center;" onclick="showToast('已保存并锁定槽位 ${s.key} 至 shape-extraction.yaml')">保存并锁定本槽位</button>`;
-    } else if (currentView === 'assets' && currentSub === 'sub-logic') {
+          <div style="display:flex;gap:6px;"><input id="newAntiIn" placeholder="新增互斥词..." style="flex:1;padding:5px 8px;border-radius:8px;border:1px solid var(--glass-border-strong);font-size:11.5px;outline:none;background:#fff;"/><button class="btn btn-terra btn-sm" onclick="const v=document.getElementById('newAntiIn').value.trim();if(v){shapeSlots[${selectedSlotIdx}].anti.push(v);renderShapeTable();renderRightDrawer();}">互斥</button></div>
+        </div>`;
+    } else if (currentView === 'plugin' && currentPluginSub === 'p-logic') {
       title.textContent = 'AST 实时试算与断言灯'; badge.textContent = 'dag_engine';
       const cap = parseFloat(document.getElementById('jbCapInput')?.value || 45.0);
       const totalArea = sbState.above + sbState.under, far = sbState.above / sbState.site, apr = totalArea / sbState.res, inv = sbState.eng + sbState.other;
-      const jbOk = apr <= cap, farOk = far <= 1.5;
+      const jbOk = apr <= cap;
       body.innerHTML = `
         <div class="input-mini-grid">
           <div class="mini-field"><label>用地 site_area</label><input type="number" value="${sbState.site}" oninput="sbState.site=+this.value||1;recalcDAG()"/></div>
@@ -1076,35 +927,30 @@
         </div>
         <div style="padding:10px 12px;border-radius:11px;background:rgba(255,255,255,0.82);font-family:var(--font-mono);font-size:11.5px;line-height:1.8;">total_area = <strong>${totalArea.toFixed(1)} m²</strong><br/>far = <strong>${far.toFixed(2)}</strong> ｜ total_inv = <strong>${inv.toFixed(2)}万</strong><br/>area_per_res = <strong>${apr.toFixed(2)} m²/人</strong></div>
         <div class="assert-card ${jbOk?'':'fail'}"><div style="display:flex;justify-content:space-between;font-weight:700;"><span>建标191 · 人均上限</span><span class="pill ${jbOk?'pill-slate':'pill-terra'}">${jbOk?'PASS':'翻红告警'}</span></div><div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-2);margin-top:3px;">${apr.toFixed(2)} ${jbOk?'<=':'>'} ${cap.toFixed(1)} m²/人</div></div>`;
-    } else if (currentView === 'assets' && currentSub === 'sub-reject') {
-      const r = rejItems[selectedRejIdx];
-      title.textContent = '原始 Word 批注溯源'; badge.textContent = r.id;
-      body.innerHTML = `<div class="assert-card fail"><div style="font-weight:700;margin-bottom:4px;">extract_docx_comments.py 原文</div><div style="font-size:11.5px;color:var(--ink-2);margin-bottom:6px;">${r.author} · ${r.date}</div><div style="font-family:var(--font-serif);font-size:12.5px;line-height:1.7;">${r.raw}</div></div>`;
-    } else if (currentView === 'assets' && currentSub === 'sub-tree') {
+    } else if (currentView === 'plugin' && currentPluginSub === 'p-tree') {
       title.textContent = 'DSH PageIndex MCP 试查'; badge.textContent = '2-Tool MCP';
       body.innerHTML = `
         <div style="display:flex;gap:6px;"><input id="mcpQuery" value="新能源供热补贴与跨章呼应" style="flex:1;padding:7px 10px;border-radius:10px;border:1px solid var(--glass-border-strong);background:#fff;font-size:12px;outline:none;"/><button class="btn btn-obsidian btn-sm" onclick="runMcpSim()">试查</button></div>
         <div id="mcpOut" style="padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.82);font-family:var(--font-mono);font-size:11px;line-height:1.68;color:var(--ink-2);"><strong>Tool:</strong> pageindex_search_tree()<br/><strong>Hit:</strong> ch05.5.2.7 (18ms)<br/><strong>Policies:</strong> 京发改〔2023〕1309号<br/><strong>Cross-Links:</strong> ↔ ch07.7.2, ch08</div>`;
     } else if (currentView === 'publish') {
+      const openConf = conflicts.filter(c=>!c.resolved).length;
       title.textContent = '不可变版本影响评估'; badge.textContent = '零中断';
       body.innerHTML = `
-        <div class="assert-card"><div style="font-weight:700;margin-bottom:3px;">Breaking Change：通过</div><div style="color:var(--ink-2);">未删改既有必填槽位，向下兼容。</div></div>
-        <div class="assert-card"><div style="font-weight:700;margin-bottom:3px;">存量在途项目保护（12 个）</div><div style="color:var(--ink-2);">默认<strong>锁定 v2.4 不中断</strong>；新建项目启用新版本。</div></div>
-        <div class="assert-card ${leakFixed?'':'fail'}"><div style="font-weight:700;margin-bottom:3px;">脱敏零泄露门禁</div><div style="color:var(--ink-2);">${leakFixed?'0 实体残留，允许发布。':'ch05 存在 2 处泄露，阻断发布。'}</div></div>`;
+        <div class="assert-card"><div style="font-weight:700;margin-bottom:3px;">19 个底层 MCP Skill 字节级完好</div><div style="color:var(--ink-2);">109 个文件哈希 100% 一致，外部程序零中断。</div></div>
+        <div class="assert-card"><div style="font-weight:700;margin-bottom:3px;">12 个存量在途项目保护</div><div style="color:var(--ink-2);">默认锁定 v2.4 不中断；新建项目自动启用新版本。</div></div>
+        <div class="assert-card ${openConf===0&&leakFixed?'':'fail'}"><div style="font-weight:700;margin-bottom:3px;">出厂阻断门禁</div><div style="color:var(--ink-2);">${openConf===0&&leakFixed?'0 冲突 · 0 泄露 · 允许发布。':`尚有 ${openConf} 项未裁决冲突 / ${leakFixed?0:2} 处泄露。`}</div></div>`;
     } else {
-      title.textContent = '脱敏双向修剪'; badge.textContent = leakFixed ? '零泄露' : '2 处待修';
-      body.innerHTML = `<div class="assert-card ${leakFixed?'':'fail'}"><div style="font-weight:700;margin-bottom:4px;">防串台扫描器</div><div style="color:var(--ink-2);">${leakFixed?'10 章切片 0 旧项目残留。':'检测到「亮马J学校」与「23,209 万元」残留。'}</div></div><div class="assert-card"><div style="font-weight:700;margin-bottom:4px;">划词悬浮气泡</div><div style="color:var(--ink-2);">右栏划选任意词即可弹出黑曜石气泡转为 <code>[SLOT]</code>。</div></div>`;
+      title.textContent = '知识泛化护栏'; badge.textContent = '形值分离';
+      body.innerHTML = `<div class="assert-card"><div style="font-weight:700;margin-bottom:4px;">knowledge-generalization 原则</div><div style="color:var(--ink-2);">只沉淀跨项目共性本体、推理模式与 Claim 模式；所有项目专属数值已在 Stage 2 物理剥离。</div></div>`;
     }
   }
 
-  function addAlias() { const v = (document.getElementById('newAliasIn').value||'').trim(); if(!v) return; shapeSlots[selectedSlotIdx].aliases.push(v); renderShapeTable(); renderRightDrawer(); showToast('已添加同义词：'+v); }
-  function addAnti() { const v = (document.getElementById('newAntiIn').value||'').trim(); if(!v) return; shapeSlots[selectedSlotIdx].anti.push(v); renderShapeTable(); renderRightDrawer(); showToast('已添加互斥词：'+v); }
-  function run3StagePipeline() { const btn = document.getElementById('runPipeBtn'); btn.disabled = true; const ids=['rs0','rs1','rs2']; let i=0; (function step(){ if(i>0 && document.getElementById(ids[i-1])) document.getElementById(ids[i-1]).classList.remove('running'); if(i>=ids.length){ btn.disabled=false; pulseIsland(); showToast('三段式提炼完成：PageIndex树、6类交集与七族关系已刷新'); return; } if(document.getElementById(ids[i])) document.getElementById(ids[i]).classList.add('running'); i++; setTimeout(step, 460); })(); }
   function recalcDAG() { renderRightDrawer(); }
   function simulateBreach() { sbState.res = 400; renderRightDrawer(); pulseIsland(); showToast('强条断言已翻红：68.57 m² > 上限'); }
+  function runMcpSim() { const q=document.getElementById('mcpQuery').value||'供热'; document.getElementById('mcpOut').innerHTML=`<strong>Tool:</strong> pageindex_search_tree(q="${q}")<br/><strong>Hit:</strong> ch05.5.2.7 (18ms)<br/><strong>Topics:</strong> 耦合比选、新能源≥60%<br/><strong>Policies:</strong> 京发改〔2023〕1309号`; showToast('DSH PageIndex MCP 试查命中'); }
 
   const snipData = {
-    ch01: { orig: '本项目位于海淀区学院路38号，新建科研楼 27,428 m²，总投资 23,515.56 万元。', clean: '本项目位于 <span class="slot-chip">[SLOT:site_location]</span>，新建 <span class="slot-chip">[SLOT:building_type]</span> <span class="slot-chip">[SLOT:total_area]</span> m²，总投资 <span class="slot-chip">[SLOT:total_inv]</span> 万元。' },
+    ch01: { orig: '海淀区学院路38号新建科研楼 27,428 m²，总投资 23,515.56 万元。', clean: '<span class="slot-chip">[SLOT:site_location]</span> 新建 <span class="slot-chip">[SLOT:building_type]</span> <span class="slot-chip">[SLOT:total_area]</span> m²，总投资 <span class="slot-chip">[SLOT:total_inv]</span> 万元。' },
     ch05: {
       orig: '亮马J学校采用地源+空气源耦合供热，满足京发改〔2023〕1309号新能源占比≥60%要求，按总投资 23,209 万元口径申请30%补助。',
       leaky: '<span class="leak-chip">亮马J学校</span>采用地源+空气源耦合供热，满足 <span class="slot-chip">[SLOT:policy_code]</span> 新能源占比 ≥ <span class="slot-chip" id="constSlot" onclick="restoreConst()">[SLOT:60%]</span> 要求，按总投资 <span class="leak-chip">23,209 万元</span> 口径申请 30% 补助。',
@@ -1119,9 +965,9 @@
     if (ch==='ch05') {
       document.getElementById('snipClean').innerHTML = leakFixed ? snipData.ch05.safe : snipData.ch05.leaky;
       if (leakFixed) document.getElementById('constSlotHolder').innerHTML = constRestored ? '<strong>60%</strong>' : '<span class="slot-chip" onclick="restoreConst()">[SLOT:60%]</span>';
-      else if (constRestored) { const el = document.getElementById('constSlot'); if(el) el.outerHTML='<strong>60%</strong>'; }
+      else if (constRestored) { const el=document.getElementById('constSlot'); if(el) el.outerHTML='<strong>60%</strong>'; }
     } else document.getElementById('snipClean').innerHTML = snipData[ch].clean;
-    const pill = document.getElementById('snipStatusPill'), fbtn = document.getElementById('fixLeakBtn');
+    const pill=document.getElementById('snipStatusPill'), fbtn=document.getElementById('fixLeakBtn');
     if(isLeaky){ pill.className='pill pill-terra'; pill.textContent='2 处泄露阻断'; fbtn.style.display='inline-flex'; }
     else { pill.className='pill pill-slate'; pill.textContent='零旧项目残留'; fbtn.style.display='none'; }
   }
@@ -1138,37 +984,30 @@
   });
   function hideSelBubble() { document.getElementById('selBubble').classList.remove('open'); }
   function bubbleToSlot() { if(!savedRange) return; const sp=document.createElement('span'); sp.className='slot-chip'; sp.textContent='[SLOT:custom]'; savedRange.deleteContents(); savedRange.insertNode(sp); window.getSelection().removeAllRanges(); hideSelBubble(); showToast('已转为 [SLOT:custom]'); }
-  function bubbleKeepConst() { window.getSelection().removeAllRanges(); hideSelBubble(); showToast('已加入法定常数防误杀白名单'); }
-  function fixSnippetLeak() {
-    leakFixed = true; document.getElementById('ch05Btn').classList.remove('leak'); selectSnippet('ch05', document.getElementById('ch05Btn'));
-    document.getElementById('nbaBar').classList.add('all-clear'); document.getElementById('nbaStep').textContent='已就绪';
-    document.getElementById('nbaText').innerHTML='<strong>全部出厂检查通过（E2E 14/14 · 0 泄露）</strong>，可发布不可变版本。';
-    const nb=document.getElementById('nbaBtn'); nb.className='btn btn-slate btn-sm'; nb.textContent='去发布'; nb.onclick=()=>switchView('publish');
-    document.getElementById('islandPending').innerHTML='<span class="dot-slate"></span> 0 阻断';
-    ['leakNavDot','treeLeakDot','subLeakDot'].forEach(id=>document.getElementById(id).className='dot-slate');
-    renderRightDrawer(); pulseIsland(); showToast('已修复 2 处实体泄露');
-  }
+  function bubbleKeepConst() { window.getSelection().removeAllRanges(); hideSelBubble(); showToast('已加入法定常数白名单'); }
+  function fixSnippetLeak() { leakFixed=true; document.getElementById('ch05Btn').classList.remove('leak'); selectSnippet('ch05', document.getElementById('ch05Btn')); updateGlobalVitals(); pulseIsland(); showToast('已修复 2 处实体泄露'); }
   function restoreConst() { constRestored=true; selectSnippet('ch05', document.getElementById('ch05Btn')); showToast('已还原法定常数「60%」'); }
-  function runMcpSim() { const q=document.getElementById('mcpQuery').value||'供热'; document.getElementById('mcpOut').innerHTML=`<strong>Tool:</strong> pageindex_search_tree(q="${q}")<br/><strong>Hit:</strong> ch05.5.2.7 (18ms)<br/><strong>Topics:</strong> 耦合比选、新能源≥60%<br/><strong>Policies:</strong> 京发改〔2023〕1309号`; showToast('DSH PageIndex MCP 试查命中 ch05.5.2.7'); }
 
   const eval14 = [
     ['P1_MANIFEST','插件契约'],['P2_ZERO_DUP','零重复引擎'],['P3_PACK_DAG','AST无环闭合'],['P4_NORM_READY','软约束就绪'],
-    ['P5_SLIM_CTX','SKILL≤4KB'],['P6_SNIPPETS','10章零泄露'],['E1_DAG_CALC','总投资闭合'],['E2_ASSERT_FLIP','强条精准翻红'],
-    ['E3_GATE_CLI','脱敏门禁'],['E4_RESOLVER','跨宿主解析'],['E5_ALIGNER','3报告形值对齐'],['E6_MINER','算式自动反推'],
-    ['E7_COMMENTS','17批注抽取'],['E8_PAGEINDEX','PageIndex树验真']
+    ['P5_SLIM_CTX','SKILL≤4KB'],['P6_SNIPPETS','10章零泄露'],['E1_DAG_CALC','总投资闭合'],['E2_ASSERT_FLIP','强条翻红'],
+    ['E3_GATE_CLI','脱敏门禁'],['E4_RESOLVER','跨宿主解析'],['E5_ALIGNER','形值分离'],['E6_MINER','算式反推'],
+    ['E7_COMMENTS','17批注抽取'],['E8_PAGEINDEX','PageIndex树']
   ];
   function renderEval(n=14){ document.getElementById('evalGrid').innerHTML=eval14.map((e,i)=>`<div class="eval-row"><div><code style="font-weight:700">${e[0]}</code><div style="font-size:11px;color:var(--ink-3);">${e[1]}</div></div><span class="pill ${i<n?'pill-slate':'pill-terra'}">${i<n?'PASS':'RUN'}</span></div>`).join(''); }
-  function runE2E(){ let n=0; const iv=setInterval(()=>{ n+=2; renderEval(n); if(n>=14){ clearInterval(iv); pulseIsland(); showToast('14 / 14 项 E2E 全绿（100分）'); } },110); }
+  function runE2E(){ let n=0; const iv=setInterval(()=>{ n+=2; renderEval(n); if(n>=14){ clearInterval(iv); pulseIsland(); showToast('14 / 14 项 E2E 全绿（100分）'); } },100); }
   function publishNewVer(){
-    if(!leakFixed){ showToast('发布已阻断：请先修复 ch05 脱敏泄露'); jumpAsset('sub-snippets'); return; }
+    const openConf = conflicts.filter(c=>!c.resolved).length;
+    if(openConf>0){ showToast('发布阻断：请先在「② 图谱与证据审计 → 2.4 冲突待审台」裁决冲突'); jumpGraph('g-conflicts'); return; }
+    if(!leakFixed){ showToast('发布阻断：请先修复 ch05 脱敏切片中的 2 处泄露'); jumpPlugin('p-snippets'); return; }
     const row=document.createElement('div'); row.style='display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,0.92);border:1px solid var(--tone-slate-bd);';
-    row.innerHTML=`<span><strong>v2.${pubMinor}</strong> · 刚刚发布 · 含 4 维标签与 PageIndex 树</span><span class="pill pill-slate">最新线上</span>`;
+    row.innerHTML=`<span><strong>v2.${pubMinor}</strong> · 刚刚发布 · 14/14 E2E + 0冲突 + 0泄露</span><span class="pill pill-slate">最新线上</span>`;
     document.getElementById('verHistory').prepend(row); pulseIsland(); showToast(`已发布不可变版本 v2.${pubMinor}`); pubMinor++;
   }
 
   // Init
-  renderReports(); renderPiExplorer(); renderIntersections(); renderRelations();
-  renderShapeTable(); renderRejList(); renderRightDrawer(); selectSnippet('ch05', document.getElementById('ch05Btn')); renderEval(14);
+  renderReports(); renderPiExplorer(); renderClaims(); renderRelations(); renderConflicts();
+  renderIntersections(); renderShapeTable(); renderRightDrawer(); selectSnippet('ch05', document.getElementById('ch05Btn')); renderEval(14); updateGlobalVitals();
 </script>
 </body>
 </html>
