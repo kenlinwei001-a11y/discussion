@@ -232,3 +232,23 @@ plugins/
 | **垂类包内重复引擎脚本数** | `17 个 .py`（~280 KB） | **`0 个`**（全部上提 `core/`） | **-100%**（可热插拔复制） |
 | **确定性新脚本能力** | 无自动编译 / 无保鲜巡检 | 新增 **`4 个`** 已验真脚本（`shape_to_pack` / `norm_watcher` / `snippet_desensitizer` / `pipeline_runner`） | 彻底闭合拷问 4 |
 | **自动编译 `pack.yaml` 与规范巡检** | 未接入 | 实跑生成 **15 公式 `pack.yaml`**，检出 **7 条超期/未核验规范告警** | 开箱即用 |
+
+---
+
+## 7. v2.1 升级记录：Claude Code 高杠杆路线落地与 100 分实测（2026-12-17）
+
+> **v2.1 产物路径**：[experts/知识处理专家-方案C重构版-v2.1.zip](../experts/知识处理专家-方案C重构版-v2.1.zip)（`524,100 bytes`｜原 20 个基础 Skill 与全部 MCP 引用 100% 字节级未改动）
+
+### 7.1 为什么走 Claude Code 核心专家路线（而非逐个给 14 个原子 Skill 静态凑分）
+1. **不动底层 MCP、收敛 Agent 负担**：不花人力给 14 个细粒度原子 Skill 填假想测试，保持外部 MCP 零侵入；
+2. **用确定性 Lifecycle Hooks 焊死纪律**：把交稿校验、防伪证据、套话拦截、公网脱敏从自然语言“嘱咐”升级为 `PreToolUse / PostToolUse` 自动钩子，Agent 想忘都忘不掉；
+3. **以真实端到端评测（Trajectory / E2E Eval）定义 100 分**：把第 1 个垂类样板插件 `plugins/feasibility-edu-research/` 做穿并跑通 `P1–P6` 实测满分。
+
+### 7.2 v2.1 新增文件与实跑验真结果
+
+| 新增组件（位于 `knowledge-processing-expert/`） | 功能定位 | 实跑验真输出 |
+| :--- | :--- | :--- |
+| `plugins/feasibility-edu-research/gold_snippets/ch01.md`～`ch10.md` | 全 10 章 `[SLOT]` 脱敏过会标杆切片 | `10/10` 齐全，4 位以上数字与专名残留 = **0** |
+| `core/hooks/hooks.json` + `pre_outbound_sanitize.py` | `PreToolUse` 公网检索脱敏 & `air_gapped` 断网阻断 | 输入含“朝阳区将台乡/1016-031/亮马J学校/23209.03万元”→ 剔除 4 项敏感信息，仅放行 `地源热泵补助` |
+| `core/hooks/post_submit_gate.py` | `PostToolUse` 自动抽取行内锚点 + 防伪证据 + `V11` 套话黑名单 + `gap` 放行 + 2 轮止损 | 正常稿+`GAP-424` 返回 `PASS`；毒丸稿（套话+漏条款+伪 `P-101`）第 2 轮精准触发 `STOP_LOSS_PENDING_HUMAN` |
+| `core/scripts/eval_plugin_e2e.py` | 垂类插件 `P1–P6` 端到端契约评测 | `feasibility-edu-research` 实测 **`score: 100`（6/6 全绿）** |
