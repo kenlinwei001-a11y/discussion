@@ -50,7 +50,7 @@ for i, b in enumerate(blocks):
         continue
     _, style, text, colors = b
     if style in ("1", "3") and not (style == "1" and re.search(r"\d+$", text)):
-        node = {"title": text, "level": 1 if style == "1" else 2, "parent": (cur_l1["title"] if (style == "3" and cur_l1) else ""), "lead": [], "paras": 0, "chars": 0, "roles": Counter(), "tables": 0, "std_codes": set()}
+        node = {"title": text, "level": 1 if style == "1" else 2, "parent": (cur_l1["title"] if (style == "3" and cur_l1) else ""), "lead": [], "topics": [], "table_schemas": [], "paras": 0, "chars": 0, "roles": Counter(), "tables": 0, "std_codes": set()}
         if style == "1":
             if text in seen_l1:
                 cur_l1 = next(n for n in tree if n["title"] == text and n["level"] == 1)
@@ -62,11 +62,18 @@ for i, b in enumerate(blocks):
         else:
             cur_l2 = node
         tree.append(node)
+    if style == "4" and cur_l2 is not None and len(text) <= 40:
+        if text not in cur_l2["topics"] and len(cur_l2["topics"]) < 10:
+            cur_l2["topics"].append(text)
     tgt = cur_l2 or cur_l1
     chapter_of_block[i] = tgt
     if tgt is not None:
         if len(text) > 25 and len(tgt["lead"]) < 2 and text != tgt["title"]:
             tgt["lead"].append(text[:260])
+        if len(text) <= 42 and re.match(r"^(?:[（(][一二三四五六七八九十0-9]+[)）]|\d+[、.．])\s*\S", text):
+            tp = re.sub(r"^(?:[（(][一二三四五六七八九十0-9]+[)）]|\d+[、.．])\s*", "", text)[:24]
+            if tp and tp not in tgt["topics"] and len(tgt["topics"]) < 10:
+                tgt["topics"].append(tp)
         tgt["paras"] += 1
         tgt["chars"] += len(text)
         for c, n in colors.items():
@@ -82,11 +89,41 @@ for i, b in enumerate(blocks):
             tgt["std_codes"].add(re.sub(r"\s+", " ", code))
 for i, b in enumerate(blocks):
     if b[0] == "t" and chapter_of_block.get(i) is not None:
-        chapter_of_block[i]["tables"] += 1
+        nd = chapter_of_block[i]
+        nd["tables"] += 1
+        hdr = list(dict.fromkeys(re.sub(r"\s+", "", c)[:14] for c in b[1][0] if c))[:7]
+        if hdr and len(nd["table_schemas"]) < 5:
+            nd["table_schemas"].append({"columns": hdr, "rows": len(b[1])})
 
+l1_total_chars = sum(n["chars"] for n in tree if n["level"] == 1) or 1
 for n in tree:
     n["roles"] = dict(n["roles"])
     n["std_codes"] = sorted(n["std_codes"])
+    n["share_pct"] = round(n["chars"] * 100.0 / l1_total_chars, 1)
+    if not n["topics"] and n["lead"]:
+        s0 = re.split(r"[。；;]", n["lead"][0])[0]
+        s0 = re.sub(r"本项目|项目|北京市|朝阳区|将台乡|[A-Za-z0-9\-_.]+(?:地块|公顷|平方米|万元|%|m2|㎡)", "", s0)
+        tp = s0.split("，")[0].strip(" ：:、，,")[:18]
+        if len(tp) >= 3:
+            n["topics"] = [tp]
+    # infer writing mode + required external docs
+    req_docs = []
+    for kw, dn in (("地勘", "地勘报告"), ("工程地质", "地勘报告"), ("文勘", "文勘报告"), ("文物", "文勘报告"), ("市政配套", "市政接驳条件函")):
+        if kw in n["title"] and dn not in req_docs:
+            req_docs.append(dn)
+    if req_docs:
+        n["writing_mode"] = "待外部输入"
+    elif any(k in n["title"] for k in ("周边居住", "周边学校")):
+        n["writing_mode"] = "AI可调研"
+    elif n["roles"]:
+        n["writing_mode"] = max(n["roles"].items(), key=lambda x: x[1])[0]
+    elif n["std_codes"] and n["tables"]:
+        n["writing_mode"] = "标准+计算"
+    elif n["std_codes"]:
+        n["writing_mode"] = "标准约束"
+    else:
+        n["writing_mode"] = "可复用"
+    n["required_inputs"] = req_docs
 
 # ---- standards with citing sentence ----
 std_pat = re.compile(r"《([^》]{3,40})》\s*[（(]?\s*((?:GB(?:/T)?|JGJ(?:/T)?|DB11(?:/T)?)[\s]*\d{3,5}(?:[-—]\d{4})?)?")
@@ -213,6 +250,29 @@ for st_ in invest_stmts:
                   "check": "%s：分项合计 %.2f，总投资 %.2f，差 %.2f" % (st_["chapter"], st_["sum"], st_["total"], st_["gap"]),
                   "ok": abs(st_["gap"]) < 0.5})
 
+ENG_PATTERNS = [
+    ("选型规则", "抗震与结构体系", r"(?:建筑结构形式为[^。]{2,35}|抗震设防烈度为\s*\d+\s*度[^。]{0,40})", "GB 50011 / GB 50223（重点设防类）"),
+    ("选型规则", "建筑耐火等级", r"建筑耐火等级[：:][^。]{3,32}", "GB 50016 建筑设计防火规范"),
+    ("选型规则", "建筑防水等级", r"建筑防水等级[：:][^。]{3,36}", "GB 50108 / GB 55030 防水通用规范"),
+    ("选型规则", "绿建星级与围护节能", r"按照绿建[一二三]星标准设计[^。]{0,65}", "北京市建筑绿色发展条例 / DB11/T 825"),
+    ("选型规则", "可再生能源与低碳技术", r"太阳能光伏利用[^。]{0,65}", "DB11/T 1831 / 绿色校园集成技术"),
+]
+engineering_rules = []
+for kind, label, pat, std_hint in ENG_PATTERNS:
+    for i, b in enumerate(blocks):
+        if b[0] != "p":
+            continue
+        m = re.search(pat, b[2])
+        if m and m.group(0).strip() in b[2]:
+            quote = m.group(0).strip()
+            ch = chapter_of_block.get(i)
+            engineering_rules.append({
+                "kind": kind, "label": label, "content": f"{label}：{quote}",
+                "clause": std_hint, "chapter": ch["title"] if ch else "项目建设方案",
+                "quote": quote, "full_para": b[2][:260], "ok": True,
+            })
+            break
+
 def first_para(keys):
     for b in blocks:
         if b[0] == "p" and all(k in b[2] for k in keys) and len(b[2]) > 30:
@@ -241,6 +301,7 @@ smoke = {
     "investment_numbers": inv_nums,
     "investment_statements": invest_stmts,
     "rules": rules,
+    "engineering_rules": engineering_rules,
     "snippets": snippets,
     "standards": list(standards.values()),
     "comments": cm,

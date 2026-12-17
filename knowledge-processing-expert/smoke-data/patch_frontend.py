@@ -29,9 +29,16 @@ def role_text(r):
     return " · ".join("%s %d%%" % (k, round(v * 100 / tot)) for k, v in sorted(r.items(), key=lambda x: -x[1]))
 for ci, c in enumerate(D["chapters_l1"]):
     kids = [x for x in D["sections_l2"] if x["parent"] == c["title"]]
-    nodes.append({"id": "chp_%d" % ci, "title": c["title"], "pages": "%d 字" % c["chars"], "child": False,
-                  "summary": "含 %d 个小节、%d 张表；写作属性占比：%s" % (len(kids), c["tables"], role_text(c["roles"])),
-                  "topics": [k["title"] for k in kids][:8], "policies": c["std_codes"][:6], "tables": ["共 %d 张表" % c["tables"]] if c["tables"] else [],
+    all_tbls = list(c.get("table_schemas") or [])
+    for kd in kids:
+        for ts in (kd.get("table_schemas") or []):
+            if ts not in all_tbls and len(all_tbls) < 6:
+                all_tbls.append(ts)
+    tbl_strs = ["[" + " · ".join(ts["columns"][:5]) + "]（%d行）" % ts["rows"] for ts in all_tbls]
+    nodes.append({"id": "chp_%d" % ci, "title": c["title"], "pages": "%d 字 · %.1f%%" % (c["chars"], c.get("share_pct", 0)), "child": False,
+                  "wmode": c.get("writing_mode", "可复用"), "reqInputs": c.get("required_inputs", []),
+                  "summary": "含 %d 个小节、%d 张表；篇幅占比 %.1f%%；写作属性：%s" % (len(kids), c["tables"] + sum(x["tables"] for x in kids), c.get("share_pct", 0), role_text(c["roles"])),
+                  "topics": [k["title"] for k in kids][:8] or c.get("topics", []), "policies": c["std_codes"][:6], "tables": tbl_strs,
                   "roles": c["roles"]})
     lead = list(c.get("lead") or [])
     if len(lead) < 3:
@@ -49,9 +56,11 @@ sec_idx = 0
 for c_i, c in enumerate(D["chapters_l1"]):
     for k in [x for x in D["sections_l2"] if x["parent"] == c["title"]][:6]:
         nid = "sec_%d" % sec_idx; sec_idx += 1
+        ktbls = ["[" + " · ".join(ts["columns"][:5]) + "]（%d行）" % ts["rows"] for ts in (k.get("table_schemas") or [])]
         nodes.append({"id": nid, "title": k["title"], "pages": "%d 字" % k["chars"], "child": True,
-                      "summary": "属于「%s」；写作属性：%s" % (c["title"], role_text(k["roles"])),
-                      "topics": [], "policies": k["std_codes"][:5], "tables": ["含 %d 张表" % k["tables"]] if k["tables"] else [], "roles": k["roles"]})
+                      "wmode": k.get("writing_mode", "可复用"), "reqInputs": k.get("required_inputs", []),
+                      "summary": "属于「%s」；推荐篇幅 %d~%d 字；写作属性：%s" % (c["title"], int(k["chars"]*0.8), int(k["chars"]*1.2), role_text(k["roles"])),
+                      "topics": k.get("topics") or [], "policies": k["std_codes"][:5], "tables": ktbls, "roles": k["roles"]})
         lib[nid] = [{"doc": DOC, "page": "%s › %s" % (c["title"], k["title"]),
                      "html": "".join("<p>%s</p>" % esc(x) for x in (k.get("lead") or [])[:2]) or "<p>（本节无正文）</p>"}]
 # reorder: chapter then its children
@@ -114,6 +123,11 @@ for i, r in enumerate(D["rules"]):
         lib[key] = [{"doc": DOC, "page": "概述 · 主要技术经济指标", "html": tech_table(keyname)}]
     rule_rows.append({"srcKey": key, "kind": r["kind"], "content": r["content"], "clause": r["clause"],
                       "check": ("✓ " if r["ok"] else "✗ ") + r["check"], "on": True})
+for ei, er in enumerate(D.get("engineering_rules") or []):
+    ekey = "eng_%d" % ei
+    lib[ekey] = [{"doc": DOC, "page": "项目建设方案 › " + er["chapter"], "html": hl_p(er["full_para"], er["quote"])}]
+    rule_rows.append({"srcKey": ekey, "kind": er["kind"], "content": er["content"], "clause": er["clause"],
+                      "check": "✓ 原文存在性核验通过", "on": True})
 rule_rows += std_rows
 # slots
 slots = []
