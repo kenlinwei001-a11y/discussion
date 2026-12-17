@@ -9,7 +9,8 @@ J = lambda o: json.dumps(o, ensure_ascii=False)
 def esc(t): return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 # ---------- reports ----------
-reports = [{"name": "将台乡完全中学(会上标注版).docx", "pages": 221, "sector": "教育 · 完全中学",
+reports = [{"name": "将台乡完全中学(会上标注版).docx", "pages": 221, "reportDate": D.get("report_date", "2025-11"),
+            "buildNature": D.get("build_nature", "新建"), "sector": "教育 · 完全中学",
             "subtypes": ["建筑工程-教学楼", "建筑工程-地下车库"], "region": "北京-朝阳", "annotated": True}]
 
 # ---------- source library ----------
@@ -123,6 +124,11 @@ for i, r in enumerate(D["rules"]):
         lib[key] = [{"doc": DOC, "page": "概述 · 主要技术经济指标", "html": tech_table(keyname)}]
     rule_rows.append({"srcKey": key, "kind": r["kind"], "content": r["content"], "clause": r["clause"],
                       "check": ("✓ " if r["ok"] else "✗ ") + r["check"], "on": True})
+for di, dc in enumerate(D.get("demand_scale_chains") or []):
+    dkey = "dem_%d" % di
+    lib[dkey] = [{"doc": DOC, "page": "需求与规模 › " + dc["chapter"], "html": hl_p(dc["full_para"], dc["quote"])}]
+    rule_rows.insert(di, {"srcKey": dkey, "kind": dc["kind"], "content": dc["content"], "clause": dc["clause"],
+                          "check": "✓ 终稿规模推导链核验通过", "on": True})
 for ei, er in enumerate(D.get("engineering_rules") or []):
     ekey = "eng_%d" % ei
     lib[ekey] = [{"doc": DOC, "page": "项目建设方案 › " + er["chapter"], "html": hl_p(er["full_para"], er["quote"])}]
@@ -150,6 +156,12 @@ if len(inv) >= 3:
        "srcA": "研究结论及建议：%s 万元（建设资金由朝阳区基本建设资金安排）" % num_s(inv[2]["total"]), "srcB": "概述：%s 万元（市级财政拨款）" % num_s(inv[0]["total"]), "decision": None, "customValue": ""},
       {"id": "例外 03", "srcKey": "cf_inv3", "kind": "分项不守恒", "desc": "概述中分项合计 %s 万元，与总投资 %s 万元相差 %s 万元" % (num_s(inv[0]["sum"]), num_s(inv[0]["total"]), num_s(abs(inv[0]["gap"]))),
        "srcA": "总投资：%s 万元" % num_s(inv[0]["total"]), "srcB": "工程费用+其他费+预备费：%s 万元" % num_s(inv[0]["sum"]), "decision": None, "customValue": ""}]
+for ni, nc in enumerate(D.get("nature_contamination") or []):
+    nkey = "cf_nat_%d" % ni
+    lib[nkey] = [{"doc": DOC, "page": nc["chapter"] + " · 疑似串台段", "html": hl_p(nc["excerpt"], "拆除校内房屋")},
+                 {"doc": DOC, "page": "概述 · 建设性质", "html": "<p>项目建设性质为<span class=\"sp-hl\">新建完全中学（净地新建，无既有校舍拆除）</span>。</p>"}]
+    conf.append({"id": "例外 0%d" % (len(conf) + 1), "srcKey": nkey, "kind": "建设性质串台", "desc": nc["reason"],
+                 "srcA": "正文残留：拆除校内房屋XX平方米 / 项目改扩建后", "srcB": "项目定位：新建 24 班完全中学", "decision": None, "customValue": ""})
 # snippets
 sn = D["snippets"]
 def chip(t): return '<span class="slot-chip">[%s]</span>' % t
@@ -163,6 +175,8 @@ fund_clean = re.sub(r"[0-9][0-9,]*\.?[0-9]*万元", lambda m: chip("金额") + "
 snip = {"ch01": {"orig": sn["invest"]["orig"], "clean": inv_clean},
         "ch05": {"orig": site_o, "leaky": site_leaky, "safe": site_safe},
         "ch07": {"orig": sn["fund"]["orig"], "clean": fund_clean}}
+for tc in (D.get("transitional_clauses") or []):
+    snip["trans"] = {"orig": tc["orig"], "clean": tc["clean"].replace("[建设地点]", chip("建设地点")).replace("[四至边界]", chip("四至边界"))}
 leak_cnt = site_leaky.count("leak-chip")
 
 def sub_const(name, value, text):

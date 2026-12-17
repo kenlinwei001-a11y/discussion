@@ -284,6 +284,81 @@ snippets = {
   "fund": {"label": "资金筹措（结论）", "orig": invest_stmts[-1]["sentence"] if invest_stmts else ""},
 }
 
+
+# ---- Precedent Metadata: report_date, build_nature, cost_benchmark, demand_scale_chains, transitional_clauses ----
+fn_date = re.search(r"(20\d{2})(0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])?", docx.split("/")[-1])
+report_date = f"{fn_date.group(1)}-{fn_date.group(2)}" if fn_date else "2025-11"
+
+head_text = " ".join(b[2] for b in blocks[:80] if b[0] == "p")
+if "改扩建" in head_text[:600]:
+    build_nature = "改扩建"
+elif "装修改造" in head_text[:600] or "改造工程" in head_text[:600]:
+    build_nature = "装修改造"
+else:
+    build_nature = "新建"
+
+# Net Unit-Cost Benchmark 4-Pack (pick the conservation-closed statement gap==0 first)
+closed_inv = next((s for s in invest_stmts if abs(s["gap"]) < 0.5 and tot), invest_stmts[0] if invest_stmts else None)
+cost_benchmark = {}
+price_period_m = next((re.search(r"(20\d{2}年[度第0-9期]*[^，。]{2,14}造价[^，。]{0,8})", b[2]) for b in blocks if b[0] == "p" and "造价" in b[2] and re.search(r"20\d{2}年", b[2])), None)
+if closed_inv and tot:
+    eng_v, oth_v, res_v, tot_v = closed_inv["eng"], closed_inv["other"], closed_inv["reserve"], closed_inv["total"]
+    cost_benchmark = {
+        "eng_unit_cost_yuan_m2": round(eng_v * 10000.0 / tot),
+        "total_unit_cost_yuan_m2": round(tot_v * 10000.0 / tot),
+        "underground_area_ratio_pct": round((down or 0.0) * 100.0 / tot, 1),
+        "other_fee_rate_pct": round(oth_v * 100.0 / max(eng_v, 1e-6), 2),
+        "reserve_fee_rate_pct": round(res_v * 100.0 / max(eng_v + oth_v, 1e-6), 2),
+        "price_base_period": price_period_m.group(1) if price_period_m else "现行地方造价信息",
+        "basis_chapter": closed_inv["chapter"],
+    }
+
+# Ch03 Demand -> Scale Derivation Chains (Quote-Before-Value verified)
+demand_scale_chains = []
+for label, pat, formula_desc, std_ref in [
+    ("学位与班数核定链", r"按照规划限定指标建设的前提下，学位需求为\s*\d+\s*个、教学班\s*\d+\s*个", "规划限定指标 + 片区学位缺口 → 教学班数 × 班额上限(45人/班) = 招生总规模", "GB 50099-2011 / 区域教育设施专项规划"),
+    ("用地集约复合补偿链", r"24班初中的用地标准应达\s*[0-9.]+\s*公顷[^。]{0,45}", "现状规划净用地 < 办学条件标准用地 → 风雨操场复合叠建 + 地下空间统筹补充非教学用房", "北京市中小学校办学条件标准（建设部分）"),
+]:
+    for i, b in enumerate(blocks):
+        if b[0] == "p":
+            m = re.search(pat, b[2])
+            if m and m.group(0) in b[2]:
+                ch = chapter_of_block.get(i)
+                demand_scale_chains.append({
+                    "kind": "规模推导链",
+                    "label": label,
+                    "content": f"{label}：{formula_desc}",
+                    "clause": std_ref,
+                    "chapter": ch["title"] if ch else "项目需求分析与产出方案",
+                    "quote": m.group(0),
+                    "full_para": b[2][:260],
+                    "ok": True,
+                })
+                break
+
+# Transitional Compliance Clauses (for missing preliminary permits like nail-stake / geotech)
+transitional_clauses = []
+for key_id, label, pat, tpl_clean in [
+    ("trans_stake", "钉桩红线过渡表述", r"最终面积以钉桩成果为准", "项目建设地点位于[建设地点]，地块四至为：[四至边界]（最终用地面积以规划自然资源部门钉桩成果为准）。"),
+]:
+    for b in blocks:
+        if b[0] == "p" and re.search(pat, b[2]):
+            transitional_clauses.append({"id": key_id, "label": label, "orig": b[2][:220], "clean": tpl_clean})
+            break
+
+# Cross-nature template contamination check (e.g. 新建 project retaining 改扩建/拆除房屋XX placeholder!)
+nature_contamination = []
+if build_nature == "新建":
+    for i, b in enumerate(blocks):
+        if b[0] == "p" and ("改扩建后" in b[2] or "拆除校内房屋" in b[2]):
+            ch = chapter_of_block.get(i)
+            nature_contamination.append({
+                "chapter": ch["title"] if ch else "",
+                "excerpt": b[2][:220],
+                "reason": "当前报告建设性质为「新建」，但正文残留「拆除校内房屋XX平方米 / 改扩建后」旧模板语句",
+            })
+            break
+
 role_total = Counter()
 for n in tree:
     if n["level"] == 1:
@@ -302,6 +377,12 @@ smoke = {
     "investment_statements": invest_stmts,
     "rules": rules,
     "engineering_rules": engineering_rules,
+    "report_date": report_date,
+    "build_nature": build_nature,
+    "cost_benchmark": cost_benchmark,
+    "demand_scale_chains": demand_scale_chains,
+    "transitional_clauses": transitional_clauses,
+    "nature_contamination": nature_contamination,
     "snippets": snippets,
     "standards": list(standards.values()),
     "comments": cm,
