@@ -136,8 +136,29 @@
   .btn-slate { background: var(--tone-slate-bg); color: var(--tone-slate-deep); border: 1px solid var(--tone-slate-bd); }
   .btn-sm { font-size: 11.5px; padding: 4px 10px; }
 
-  /* THREE-COLUMN WORKSPACE — Wider Right Source Preview (370px)! */
-  .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 232px 1fr 370px; gap: 12px; padding: 12px; }
+  /* TWO-COLUMN GOLDEN WORKSPACE — Left Original Doc (420px) + Right Extraction Canvas (1fr) */
+  .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 420px 1fr; gap: 12px; padding: 12px; }
+  .tpl-pill-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9px;
+    background: rgba(20,21,21,0.045); border: 1px solid transparent; cursor: pointer;
+    font-size: 12.5px; font-weight: 600; color: var(--ink); transition: all 0.16s;
+  }
+  .tpl-pill-btn:hover { background: rgba(20,21,21,0.08); }
+  .tpl-switcher { left: 118px; width: 256px; }
+  .manual-mark {
+    display: inline; padding: 1px 4px; border-radius: 4px;
+    background: rgba(100,134,149,0.20); color: var(--tone-slate-deep); font-weight: 600;
+    border-bottom: 2px solid var(--tone-slate);
+  }
+  .src-jump-select {
+    font-size: 11.5px; font-weight: 600; color: var(--ink-2); padding: 4px 8px; border-radius: 8px;
+    border: 1px solid var(--glass-border-strong); background: rgba(255,255,255,0.85); outline: none; cursor: pointer; max-width: 175px;
+  }
+  .manual-tip {
+    font-size: 11.5px; color: var(--tone-slate-deep); background: var(--tone-slate-bg);
+    border: 1px solid var(--tone-slate-bd); border-radius: 10px; padding: 6px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
   .glass-col {
     background: var(--glass-col); backdrop-filter: blur(34px) saturate(180%); -webkit-backdrop-filter: blur(34px) saturate(180%);
     border: 1px solid rgba(255,255,255,0.72); border-radius: 18px; box-shadow: var(--glass-shadow), var(--glass-rim);
@@ -287,7 +308,7 @@
     background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(255,255,255,0.96);
     border-radius: 14px; padding: 14px 15px; box-shadow: 0 6px 20px rgba(15,23,30,0.06);
     font-family: var(--font-serif); font-size: 12.8px; line-height: 1.85; color: var(--ink-2);
-    max-height: 360px; overflow-y: auto; scroll-behavior: smooth;
+    flex: 1; min-height: 280px; overflow-y: auto; scroll-behavior: smooth; user-select: text; cursor: text;
   }
   .sp-meta { font-family: var(--font-sans); font-size: 11px; color: var(--ink-3); padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; }
   .sp-hl {
@@ -348,7 +369,24 @@
         </div>
       </div>
       <span class="sep">/</span>
-      <span class="proj-name" id="topPluginName">高校科研用房模板</span>
+      <button class="tpl-pill-btn" onclick="toggleTplSwitcher(event)">
+        <span id="topPluginName">高校科研用房模板</span>
+        <svg class="ic ic-sm" style="opacity:0.55" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="app-switcher tpl-switcher" id="tplSwitcher">
+        <div class="sec-kicker" style="padding:4px 8px 6px;">切换行业模板</div>
+        <div class="sw-item current" onclick="pickTemplate(this,'高校科研用房模板')">
+          <div><div style="font-weight:650;font-size:12.5px;">高校科研用房</div><div style="font-size:11px;color:var(--ink-3);">教育 · 高校科研楼</div></div>
+          <span class="pill pill-slate">v2.4</span>
+        </div>
+        <div class="sw-item" onclick="pickTemplate(this,'中小学完全中学模板')">
+          <div><div style="font-weight:650;font-size:12.5px;">中小学完全中学</div><div style="font-size:11px;color:var(--ink-3);">教育 · 完全中学</div></div>
+          <span class="pill pill-slate-outline">试用版</span>
+        </div>
+        <div class="sw-item" style="border-top:1px solid var(--glass-border);margin-top:4px;padding-top:8px;" onclick="closeAllSwitchers();openUploadModal();">
+          <div style="font-weight:650;font-size:12.5px;color:var(--tone-slate-deep);">+ 新建行业模板（上传历史报告）</div>
+        </div>
+      </div>
     </div>
 
     <nav class="view-tabs" id="mainTabs">
@@ -365,41 +403,27 @@
     </div>
   </header>
 
-  <!-- WORKSPACE -->
+  <!-- WORKSPACE: LEFT ORIGINAL DOCUMENT (SELECT TO EXTRACT) + RIGHT WORKBENCH -->
   <div class="workspace">
 
-    <!-- LEFT SIDEBAR -->
+    <!-- LEFT RAIL: ORIGINAL DOCUMENT READER + MANUAL SELECTION EXTRACTION -->
     <aside class="glass-col">
-      <div class="side-scroll">
-        <div class="sec-kicker">行业模板库</div>
-        <div class="plugin-card active" onclick="selectPlugin(this, '高校科研用房模板')">
-          <div class="p-row"><span>高校科研用房</span><span class="pill pill-slate">v2.4</span></div>
-          <div class="p-sub">教育 · 高校科研楼</div>
-          <div class="p-tags"><span class="pill pill-ink">建筑工程-实验室</span></div>
-        </div>
-        <div class="plugin-card" onclick="selectPlugin(this, '中小学完全中学模板')">
-          <div class="p-row"><span>中小学完全中学</span><span class="pill pill-slate-outline">试用版</span></div>
-          <div class="p-sub">教育 · 完全中学</div>
-          <div class="p-tags"><span class="pill pill-ink">教学楼</span><span class="pill pill-ink">食堂</span></div>
-        </div>
-
-        <button class="btn btn-glass" style="width:100%;justify-content:center;" onclick="showToast('新建行业模板：请在右侧上传 3 份该行业历史过会报告'); switchView('corpus')">
-          <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建行业模板
-        </button>
-
-        <div class="sec-kicker" style="margin-top:6px;">模板构成快捷直达</div>
-        <div class="asset-tree">
-          <div class="tree-item" onclick="switchView('corpus')"><span>智能章节目录树</span><span class="dot-slate"></span></div>
-          <div class="tree-item" onclick="jumpRules('r-fields')"><span>抽取字段与同义词</span><span class="dot-slate"></span></div>
-          <div class="tree-item" onclick="jumpRules('r-logic')"><span>公式红线与标准关联</span><span class="dot-slate"></span></div>
-          <div class="tree-item" onclick="jumpRules('r-snippets')"><span>标杆范例脱敏</span><span class="dot-terra" id="treeLeakDot"></span></div>
-          <div class="tree-item" onclick="jumpRules('r-reject')"><span>常见退审提醒</span><span class="dot-slate"></span></div>
-          <div class="tree-item" onclick="switchView('publish')"><span>例外裁决与试跑发布</span><span class="dot-terra" id="treeConfDot"></span></div>
-        </div>
+      <div class="right-head">
+        <span class="right-title" id="rightTitle">历史原件</span>
+        <select class="src-jump-select" id="srcJumpSel" onchange="openSourcePreview(this.value)" title="自由翻看原件各章节，排查遗漏抽取">
+          <option value="ch01">第1章 · 概述</option>
+          <option value="ch03">第3章 · 需求与规模</option>
+          <option value="ch05.5.2.7" selected>第5章 · 5.2.7 绿色低碳</option>
+          <option value="total_area">附表 · 面积与指标</option>
+          <option value="total_inv">第7章 · 投资估算</option>
+          <option value="rej_01">批注 · 会上退审记录</option>
+          <option value="cf_01">对比 · 用地口径原件</option>
+        </select>
       </div>
+      <div class="right-scroll" id="rightBody"></div>
     </aside>
 
-    <!-- CENTER CANVAS -->
+    <!-- RIGHT MAIN CANVAS -->
     <main class="glass-col">
       <div class="center-scroll">
 
@@ -417,7 +441,7 @@
             <div class="card-head">
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <div class="card-title">历史标杆报告库</div>
-                <span class="pill pill-slate" id="repoSummaryPill">已导入 3 份（633 页）· 304号文标准大纲</span>
+                <span class="pill pill-slate" id="repoSummaryPill">已导入 3 份（633 页）</span>
               </div>
               <div style="display:flex;gap:7px;align-items:center;">
                 <button class="btn btn-glass btn-sm" onclick="openUploadModal()">上传 / 追加报告</button>
@@ -428,10 +452,6 @@
               </div>
             </div>
             <div class="collapsible-body">
-              <div class="outline-bar">
-                <div><strong>基准大纲：</strong>发改委 2023 版政府投资可研大纲（304 号文 · 10 章 41 节 · 系统已内置）</div>
-                <button class="btn btn-glass btn-sm" onclick="showToast('当前已内置全国通用 304 号文大纲，可按需切换地方版')">更换大纲</button>
-              </div>
               <div id="incrBanner" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:10px;background:var(--tone-terra-bg);border:1px solid var(--tone-terra-bd);font-size:12px;justify-content:space-between;align-items:center;">
                 <span><strong>增量发现：</strong>新报告带来 2 项增量（新增「近零能耗建筑」要点、新增 1 条退审提醒），已有人工配置已完整保留。</span>
                 <button class="btn btn-obsidian btn-sm" onclick="absorbIncremental()">一键吸收增量</button>
@@ -443,7 +463,7 @@
           <div class="card" style="flex:1;">
             <div class="card-head">
               <div>
-                <div class="card-title">智能章节目录树（点击任意章节或要点，右侧自动定位原文预览）</div>
+                <div class="card-title">智能章节目录树（点击章节，左侧同步高亮原件）</div>
                 <div class="card-desc">高置信度目录与政策已默认生效，随手增删即可，无需逐节繁琐签收</div>
               </div>
               <span class="pill pill-slate">10 章 · 41 标准节</span>
@@ -536,7 +556,7 @@
           <!-- Exception-Only Conflict & Blocker List -->
           <div class="card">
             <div class="card-head">
-              <div><div class="card-title">发布前例外处理（仅列出需你拍板的极少数冲突）</div><div class="card-desc">支持「采纳 A / 采纳 B / 自定义修正 / 标记为个案并忽略」，点击来源卡片右侧同步定位原文</div></div>
+              <div><div class="card-title">发布前例外处理（仅列出需你拍板的极少数冲突）</div><div class="card-desc">支持「采纳 A / 采纳 B / 自定义修正 / 标记为个案并忽略」，点击来源卡片左侧同步定位原文</div></div>
             </div>
             <div id="conflictList" style="display:flex;flex-direction:column;gap:10px;"></div>
           </div>
@@ -578,15 +598,6 @@
       </div>
     </main>
 
-    <!-- RIGHT RAIL: ORIGINAL DOCUMENT PREVIEW + AUTO-HIGHLIGHT + QUICK ACTIONS -->
-    <aside class="glass-col">
-      <div class="right-head">
-        <span class="right-title" id="rightTitle">历史原件定位预览</span>
-        <span class="pill pill-slate" id="rightBadge">自动高亮原句</span>
-      </div>
-      <div class="right-scroll" id="rightBody"></div>
-    </aside>
-
   </div>
 </div>
 
@@ -618,16 +629,23 @@
   </div>
 </div>
 
-<!-- SELECTION BUBBLE -->
+<!-- SELECTION BUBBLE (SNIPPET DESENSITIZE) -->
 <div class="sel-bubble" id="selBubble">
   <button onclick="bubbleToSlot()">替换为通用占位符</button><span class="sb-sep"></span><button onclick="bubbleKeepConst()">保留为法定常数</button>
+</div>
+<!-- MANUAL EXTRACTION BUBBLE (LEFT ORIGINAL DOC SELECTION) -->
+<div class="sel-bubble" id="extractBubble">
+  <button onclick="manualExtract('field')">+ 补录为指标</button><span class="sb-sep"></span>
+  <button onclick="manualExtract('logic')">+ 补录为公式/约束</button><span class="sb-sep"></span>
+  <button onclick="manualExtract('reject')">+ 补录为退审提醒</button><span class="sb-sep"></span>
+  <button onclick="manualExtract('topic')">+ 补录为目录要点</button>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
   let leakFixed = false, constRestored = false, currentView = 'corpus', currentRulesSub = 'r-fields';
   let selectedPiIdx = 2, selectedSlotIdx = 0, selectedStdIdx = 0, selectedRejIdx = 0, pubMinor = 5, savedRange = null;
-  let activeSrcKey = 'ch05.5.2.7', activeDocTab = 0;
+  let activeSrcKey = 'ch05.5.2.7', activeDocTab = 0, manualExtractRange = null, manualExtractText = '', manualExtractedLogs = [];
   const sbState = { site: 25000, above: 20000, under: 7428, res: 800, eng: 18200, other: 5315.56 };
 
   const reports = [
@@ -744,7 +762,10 @@
     else openSourcePreview(activeSrcKey);
   }
   document.querySelectorAll('.vtab').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
-  function selectPlugin(el, name) { document.querySelectorAll('.plugin-card').forEach(c=>c.classList.remove('active')); el.classList.add('active'); document.getElementById('topPluginName').textContent=name; showToast('已切换模板：'+name); }
+  function toggleTplSwitcher(e) { e.stopPropagation(); document.getElementById('appSwitcher').classList.remove('open'); document.getElementById('tplSwitcher').classList.toggle('open'); }
+  function closeAllSwitchers() { document.getElementById('appSwitcher').classList.remove('open'); document.getElementById('tplSwitcher').classList.remove('open'); }
+  function pickTemplate(el, name) { document.querySelectorAll('#tplSwitcher .sw-item').forEach(c=>c.classList.remove('current')); el.classList.add('current'); document.getElementById('topPluginName').textContent=name; closeAllSwitchers(); showToast('已切换模板：'+name); }
+  document.addEventListener('click', () => { closeAllSwitchers(); hideExtractBubble(); });
   function switchRulesSub(btn, id) {
     currentRulesSub = id;
     document.querySelectorAll('#view-rules .sub-tab').forEach(b=>b.classList.toggle('active', b.dataset.rsub===id));
@@ -760,8 +781,8 @@
     const openConf = conflicts.filter(c=>!c.decision).length;
     const leaks = leakFixed ? 0 : 2;
     const totalPending = openConf + (leaks > 0 ? 1 : 0);
-    ['leakNavDot','treeLeakDot','subLeakDot'].forEach(id=>document.getElementById(id).className = leaks>0 ? 'dot-terra' : 'dot-slate');
-    ['pubNavDot','treeConfDot'].forEach(id=>document.getElementById(id).className = openConf>0 ? 'dot-terra' : 'dot-slate');
+    ['leakNavDot','subLeakDot'].forEach(id=>{ const el=document.getElementById(id); if(el) el.className = leaks>0 ? 'dot-terra' : 'dot-slate'; });
+    ['pubNavDot'].forEach(id=>{ const el=document.getElementById(id); if(el) el.className = openConf>0 ? 'dot-terra' : 'dot-slate'; });
 
     const isl = document.getElementById('islandStatus'), bar = document.getElementById('nbaBar'), step = document.getElementById('nbaStep'), txt = document.getElementById('nbaText'), btn = document.getElementById('nbaBtn');
     if (totalPending === 0) {
@@ -784,9 +805,10 @@
     activeDocTab = Math.min(docIndex, docs.length - 1);
     const cur = docs[activeDocTab];
 
-    const title = document.getElementById('rightTitle'), badge = document.getElementById('rightBadge'), body = document.getElementById('rightBody');
-    title.textContent = '历史原件定位预览';
-    badge.textContent = cur.page;
+    const title = document.getElementById('rightTitle'), body = document.getElementById('rightBody');
+    title.textContent = '历史原件 · ' + cur.page;
+    const jumpSel = document.getElementById('srcJumpSel');
+    if (jumpSel && [...jumpSel.options].some(o=>o.value===srcKey)) jumpSel.value = srcKey;
 
     let extraHtml = '';
     if (currentView === 'rules' && currentRulesSub === 'r-fields') {
@@ -812,14 +834,25 @@
         </div>`;
     }
 
+    const manualLogHtml = manualExtractedLogs.length ? `
+      <div style="padding:8px 10px;border-radius:11px;background:rgba(255,255,255,0.78);border:1px solid var(--tone-slate-bd);font-size:11.5px;">
+        <div style="font-weight:700;color:var(--tone-slate-deep);margin-bottom:4px;">已人工补录遗漏项（${manualExtractedLogs.length} 条）</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;">${manualExtractedLogs.map(m=>`<span class="pill pill-slate">${m.kind}：${m.text}</span>`).join('')}</div>
+      </div>` : '';
+
     body.innerHTML = `
+      <div class="manual-tip">
+        <span>发现遗漏？用鼠标划选下方原文，即可手动补录</span>
+        <span class="pill pill-slate" style="flex-shrink:0;">划词补录</span>
+      </div>
       <div class="doc-tabs">
         ${docs.map((d, di) => `<button class="doc-tab ${di===activeDocTab?'active':''}" onclick="openSourcePreview('${srcKey}',${di})">${d.doc}</button>`).join('')}
       </div>
-      <div class="source-paper" id="sourcePaperBox">
+      <div class="source-paper" id="sourcePaperBox" onmouseup="onSourceTextSelect(event)">
         <div class="sp-meta"><span>${cur.doc}</span><span>${cur.page}</span></div>
         ${cur.html}
       </div>
+      ${manualLogHtml}
       ${extraHtml}
     `;
     // Auto-scroll highlighted span/row into center view!
@@ -829,10 +862,63 @@
     }, 60);
   }
 
+  function onSourceTextSelect(e) {
+    e.stopPropagation();
+    const sel = window.getSelection();
+    const text = sel ? sel.toString().trim() : '';
+    if (!sel || sel.isCollapsed || text.length < 2) { hideExtractBubble(); return; }
+    const box = document.getElementById('sourcePaperBox');
+    const range = sel.getRangeAt(0);
+    if (!box || !box.contains(range.commonAncestorContainer)) { hideExtractBubble(); return; }
+    manualExtractRange = range.cloneRange();
+    manualExtractText = text.replace(/\s+/g, ' ').slice(0, 42);
+    const rect = range.getBoundingClientRect(), b = document.getElementById('extractBubble');
+    b.style.left = Math.max(12, Math.min(window.innerWidth - 360, rect.left + rect.width/2 - 170)) + 'px';
+    b.style.top = Math.max(12, rect.top - 44) + 'px';
+    b.classList.add('open');
+  }
+  function hideExtractBubble() { const b = document.getElementById('extractBubble'); if (b) b.classList.remove('open'); }
+  function manualExtract(type) {
+    if (!manualExtractText) return;
+    const rawSel = manualExtractRange ? manualExtractRange.toString().trim() : manualExtractText;
+    // Persist blue mark in left source document html so it survives tab re-renders
+    const docs = sourceLibrary[activeSrcKey] || sourceLibrary['ch05.5.2.7'];
+    const cur = docs[activeDocTab];
+    if (cur && rawSel && cur.html.includes(rawSel)) {
+      cur.html = cur.html.replace(rawSel, `<mark class="manual-mark" title="已人工补录">${rawSel}</mark>`);
+    }
+    window.getSelection().removeAllRanges();
+    hideExtractBubble();
+
+    const shortTxt = manualExtractText.slice(0, 18);
+    if (type === 'field') {
+      manualExtractedLogs.unshift({ kind: '指标', text: shortTxt });
+      shapeSlots.unshift({ key: activeSrcKey, name: shortTxt, unit: '人工补录', hits: 1, aliases: [shortTxt], anti: ['待补充'], req: true, manual: true });
+      selectedSlotIdx = 0; renderShapeTable(); jumpRules('r-fields');
+      showToast(`已从原文补录指标「${shortTxt}」`);
+    } else if (type === 'logic') {
+      manualExtractedLogs.unshift({ kind: '公式/约束', text: shortTxt });
+      stdLinksData.unshift({ srcKey: activeSrcKey, kind: '人工补录', content: manualExtractText, clause: '人工标记原件依据', check: '已关联原件位置', on: true, manual: true });
+      selectedStdIdx = 0; renderStdLinks(); jumpRules('r-logic');
+      showToast(`已从原文补录公式/约束「${shortTxt}」`);
+    } else if (type === 'reject') {
+      manualExtractedLogs.unshift({ kind: '退审提醒', text: shortTxt });
+      rejItems.unshift({ srcKey: activeSrcKey, id: '人工补录', ch: '原件标记', title: shortTxt, q: '原文摘录：' + manualExtractText, a: '请结合该原文条款提前做好论证与材料准备。', manual: true });
+      selectedRejIdx = 0; renderRejList(); jumpRules('r-reject');
+      showToast(`已从原文补录退审提醒「${shortTxt}」`);
+    } else if (type === 'topic') {
+      manualExtractedLogs.unshift({ kind: '目录要点', text: shortTxt });
+      piNodes[selectedPiIdx].topics.push(shortTxt + '（补录）');
+      renderPiExplorer(); switchView('corpus');
+      showToast(`已补录到当前章节目录要点「${shortTxt}」`);
+    }
+    pulseIsland();
+  }
+
   // Reports & Incremental Upload
   function renderReports() {
     const totalPages = reports.reduce((s,r)=>s+r.pages, 0);
-    document.getElementById('repoSummaryPill').textContent = `已导入 ${reports.length} 份（${totalPages} 页）· 304号文标准大纲`;
+    document.getElementById('repoSummaryPill').textContent = `已导入 ${reports.length} 份（${totalPages} 页）`;
     document.getElementById('reportGrid').innerHTML = reports.map((r,i)=>`
       <div class="report-chip">
         <div class="r-name"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.name}</span><button class="r-del" onclick="reports.splice(${i},1);renderReports()">×</button></div>
@@ -890,7 +976,7 @@
   function renderShapeTable() {
     document.getElementById('shapeTbody').innerHTML = shapeSlots.map((s,i)=>`
       <tr class="clickable ${i===selectedSlotIdx?'selected':''}" onclick="selectedSlotIdx=${i};renderShapeTable();openSourcePreview('${s.key}');">
-        <td><strong>${s.name}</strong> <span style="font-size:11px;color:var(--ink-3)">(${s.unit})</span></td>
+        <td><strong>${s.name}</strong> <span style="font-size:11px;color:var(--ink-3)">(${s.unit})</span>${s.manual?' <span class="pill pill-slate">人工补录</span>':''}</td>
         <td><span class="meter"><i class="m-bar ${s.hits>=1?(s.hits===1?'on-terra':'on-slate'):''}"></i><i class="m-bar ${s.hits>=2?'on-slate':''}"></i><i class="m-bar ${s.hits>=3?'on-slate':''}"></i></span><span style="font-size:11px;">${s.hits}/3</span></td>
         <td>${s.aliases.join('、')}</td>
         <td><span class="pill pill-terra">禁混：${s.anti.join(' / ')}</span></td>
