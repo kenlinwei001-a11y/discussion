@@ -239,6 +239,8 @@ CREATE TABLE IF NOT EXISTS review_cells (
 | `feasibility-hospital` | 综合医院/医疗建筑 | 医疗工艺指标 + 建标 110 + 院感强条 | `evals/hospital-benchmark/` |
 | `feasibility-industrial-park` | 产业园区/市政基础设施 | 产城指标 + 财务 IRR/NPV 模型 + 环评强条 | `evals/park-benchmark/` |
 
+> **垂类深度算账插件（随真实项目滚动沉淀）**：在 Phase I 已落地「20% 核心节点 Reasoner 路由 + 退审红蓝微循环」基础上，Phase II 为各垂类核心比选节点逐步补充 **确定性 LCCA 真算账器**（如 `hvac_lcca.py` 20 年供热全生命周期与 30% 补贴回收期算账器、同类项目单方造价剥离对标器）与 **顶级过会论证骨架库**，直接喂给 Reasoner“看账说话”。
+
 ---
 
 ## 6. Phase II 推荐实施节奏与前端影响矩阵

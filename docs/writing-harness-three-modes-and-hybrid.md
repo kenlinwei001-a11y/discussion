@@ -54,6 +54,7 @@
 | **8. 透明思考步骤条（Visible Steps）** | **🟢 极小增量（0.5 天，非阻塞）** | **零新页面、复用现有生成状态区**：订阅后端 SSE `GET /jobs/{job_id}/stream`，将后台真实执行阶段（读参 → 校验强条 → MCP 检索 → 写稿 → 验账）实时渲染为可展开步骤条，替代干等转圈（详见 §13.6.1）。 |
 | **9. 企业级零留存/脱敏安全盾牌（Security Shield）** | **🟢 极小增量（0.5 天，非阻塞）** | **零主区改动**：顶部工具栏右侧加 1 枚状态盾牌徽章，调用 `GET /security/status` 与 `/security/audit-logs`，点击滑出只读抽屉查看脱敏拦截记录与导出审计表（详见 §13.6.2）。 |
 | **10. 原生文本型 PDF 的 BBox 同屏高亮对照** | **🟢 增量增强（1.5–2 天，非阻塞）** | **零主区改动、复用右侧「溯源依据」抽屉**：后端用 `PyMuPDF` 零 GPU 提取/秒算 `[0,1]` 相对坐标入 `source_spans`，前端在抽屉底部内嵌 `PDF.js + Canvas` 黄色高亮框居中定位；扫描件 OCR 坐标与纠偏仍留 Phase II（详见 §13.6.3）。 |
+| **11. 20% 核心决策节点 80/20 双轨路由 + 退审红蓝微循环** | **🟢 零改动（0 天）** | 纯后端 `adapters/model_runtime` 路由与编排（全篇仅 8–12 个 `tier: core_decision` 节点直切 Reasoner 并结合 `rejections.yaml` 预封堵 3 条发改委质疑），结果复用现有右侧「审校清单」展示（详见 §13.6.4）。 |
 
 </div>
 
@@ -1126,6 +1127,7 @@ def propagate_alerts_only(conn, changed_keys: list[str]) -> list[str]:
 | **T21** | 透明步骤条 | 触发第 5 章单节生成并抓包 `GET /jobs/{job_id}/stream` SSE 事件流 | 全程按真实后端执行顺序推送 `read_params → check_norms → std_search → draft_write → verify_gate`，无假进度，单步失败时实时显红并透出原因 |
 | **T22** | 安全盾牌 | 触发含项目名与地块号的外网/模型请求后，调用 `GET /security/status` 与 `/security/audit-logs` | 盾牌徽章实时显示 `cloud_sanitized` 与累计脱敏拦截次数，抽屉可见脱敏前后摘要且支持一键导出审计 CSV；切 `air_gapped` 后徽章秒变「完全离线」 |
 | **T23** | PDF BBox 高亮 | 点击正文中来自原生文本型 PDF（含折行/隐藏空格中文）的溯源角标 | 右侧抽屉 1 秒内跳至对应页并居中渲染琥珀黄高亮框，跨行多框精准覆盖；遇纯图片扫描件平滑降级展示纯文本摘录与 Phase II 提示 |
+| **T24** | 20% 核心决策节点 | 触发打标 `tier: core_decision` 的 `5.2.7 供热方案比选` 与普通节 `5.2.1` 写稿 | `5.2.1` 走 Flash，`5.2.7` 自动路由 Reasoner 并产出 3 条已封堵的发改委高危质疑挂入审校清单，正文逐条正面回应 |
 
 ---
 
@@ -1348,5 +1350,18 @@ CREATE INDEX IF NOT EXISTS idx_spans_file_page ON source_spans(file_id, page_no)
 - **精准高亮与居中**：在 `<canvas>` 上叠加绝对定位透明层，按 `bboxes` 百分比坐标绘制半透明琥珀黄高亮框（`rgba(255, 204, 0, 0.35)` + `1.5px` 实线边框），自动 `scrollIntoView({block: 'center'})` 居中展示；
 - **50/50 分屏对照**：抽屉右上角提供「⤢ 分屏对照」按钮，一键切换为左正文、右原件 PDF 并排核对；
 - **扫描件平滑降级**：若 `is_scanned == 1`，隐藏高亮框，展示纯文本摘录并温和提示 `📄 扫描件原件，可点击打开整页查看（OCR 逐句高亮将于二期支持）`。
+
+---
+
+#### 13.6.4 决定过会的 20% 核心节点：80/20 双轨路由 + 退审红蓝微循环（零前端改动 · 0.5 天落地）
+
+为避免“80% 铺底很稳、20% 决定过会的硬核论证平庸”，在 `adapters/model_runtime/router.py` 增加极简双轨策略：
+
+1. **核心节点打标（`pack.yaml`）**：全篇仅将 **8–12 个决定发改委过会的子节**（如 `2.2 建设必要性与学位缺口`、`3.2 规模红线博弈`、`5.2.5/5.2.7 能源与机电方案比选`、`7.1 投资估算合理性`、`7.2 资金拼盘与补贴测算`）标注 `tier: core_decision`，其余 80% 铺底节仍走 DeepSeek Flash；
+2. **直切 Reasoner 推理模型**：`router.py` 检测到 `tier == "core_decision"` 时直接路由至 **DeepSeek Reasoner**（复用既有 API，整本报告增量成本 `< ¥15`）；
+3. **写前 1 轮红蓝微循环（Prosecutor-Defender）**：
+   - **蓝军（挂载 `rejections.yaml`）**：基于本节事实与历史退审库，先生成 **3 条最刁钻的发改委/财政局退审拷问**；
+   - **红军（Reasoner 写稿）**：强制在正文中用政策条款、量化对比与边界前置条件逐条封堵这 3 条拷问，并将 `defended_challenges[]` 随 `submit_draft` 写入审校清单（前端零改动，直接在右侧显示 `🎯 本节已提前封堵 3 个高危退审质疑`）；
+4. **LCCA 专用算账器（如 20 年供热全生命周期比选 `lcca_calc.py`）与各行业过会论证骨架库**留待 Phase II 按真实项目滚动沉淀。
 
 </div>
