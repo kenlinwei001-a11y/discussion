@@ -221,7 +221,8 @@ plugins/
    - 执行 `shape_to_pack.py --plugin plugins/feasibility-edu-research` → 成功编译生成 `pack.yaml`（**15 条公式通过 Kahn 环检测，绑定 7 项规范引用**）；
    - 执行 `norm_watcher.py --plugins-dir plugins --today 2026-12-17 --air-gapped` → **当场检出 7 条需复核告警**（其中 `发改投资规〔2023〕304号` 距上次核验已 133 天 > 90 天窗口，其余 6 项如 `建标191-2018`、`发改社会〔2024〕25号` 为 `in_use_unverified`）；
 5. **瘦身 Skill 入口**：将 `skills/feasibility-report-edu-research/SKILL.md` 从 **54,963 B 压缩至 2,806 B（直降 94.9%）**，保留原 Skill 注册名确保向后兼容；
-6. **同步 WorkDSH 清单与打包**：升级 `plugin.json` 与 `agents/knowledge-processing-expert.md` 至 `v2.0.0`，同步刷新 `knowledge-processing-expert.json` 并打包输出至 `experts/知识处理专家-方案C重构版-v2.0.zip`。
+6. **同步 WorkDSH 清单与打包**：升级 `plugin.json` 与 `agents/knowledge-processing-expert.md` 至 `v2.0.0`，完整保留全部 21 个原 Skill 注册名，同步刷新 `knowledge-processing-expert.json` 并打包输出至 `experts/知识处理专家-方案C重构版-v2.0.zip`。
+7. **外部系统与 MCP 零侵入红线（已字节级校验）**：其余 **20 个基础 Skill（共 117 个文件，含全部 `MCP` 与 `kp_*` 工具引用）字节级 100% 未改动**，确保与外部既有程序无缝兼容不断链。
 
 ### 6.3 重构前后量化对比
 
