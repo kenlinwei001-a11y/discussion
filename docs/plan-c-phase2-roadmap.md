@@ -114,41 +114,134 @@ CREATE TABLE IF NOT EXISTS playbook_rules (
 
 ## 2. 模块二：PDF 原件 BBox 同屏高亮对照（信任感最后一公里）
 
-> 借鉴 Harvey AI 的 `Citation → Side-by-Side PDF Highlight`，将 Phase I 的「4 类溯源依据」升级为肉眼 3 秒可验的原件级信任。
+> 借鉴 Harvey AI 的 `Citation → Side-by-Side PDF Highlight`，将 Phase I 的「4 类溯源依据」从纯文本摘录升级为**肉眼 3 秒可验的 PDF 原件级高亮对照**，彻底打消总工对“AI 看错数字/断章取义”的戒心。
 
-### 2.1 工程实现
-1. **解析层坐标留存**：解析客户上传的 PDF（规划条件函、立项批复、会议纪要、地勘摘要）时，除文本外同步落盘物理边界框：
-   ```json
-   {
-     "span_id": "sp_042",
-     "file_id": "file_plan_2025",
-     "page_no": 4,
-     "bbox": [72.4, 318.2, 512.0, 341.6],
-     "text_excerpt": "规划用地面积 42800 平方米，容积率不大于 0.8，建筑控高 24 米。",
-     "ocr_used": false
-   }
-   ```
-2. **前端同屏交互**：
-   - 在正文中点击任意数字、公式来源或约束引用 → 右侧「溯源依据」抽屉内嵌轻量 PDF.js 渲染器，**自动定位到第 `page_no` 页并用半透明黄色高亮框标出 `bbox` 原文**；
-   - 支持双指/滚轮缩放，点击「全屏对比」可左右 50/50 分屏核对原件与正文。
+### 2.1 后端解析与相对坐标归一化流水线
+
+1. **双路解析（原生文本优先 + 扫描件 OCR 兜底）**：
+   - **原生 PDF**（规划条件函、电子批复、红头文件）：用 `PyMuPDF (fitz)` 直接提取词级/行级坐标，耗时 `< 100ms/页`；
+   - **扫描件 PDF / 图片**：当单页可提取字符数 `< 20` 时自动路由至本地 OCR（`PaddleOCR` / `MinerU`）提取行级坐标，并标记 `ocr_used = 1`。
+2. **统一归一化坐标（`0.0 ~ 1.0` 相对比例，杜绝缩放漂移）**：
+   - 无论原件是 A4、A3 图纸还是 150/300 DPI 扫描件，入库前统一除以页面宽高归一化为 `[x0, y0, x1, y1] ∈ [0, 1]`；
+   - 支持**跨行、跨页、整表区域**高亮，用 `bboxes_json` 数组存储多个矩形框。
+
+### 2.2 数据表契约（复用 `project.db`，零新增数据库）
+
+```sql
+-- 证据物理坐标定位表（由文件解析器写入，供 4 类溯源与 Review Tables 共用）
+CREATE TABLE IF NOT EXISTS source_spans (
+  span_id       TEXT PRIMARY KEY,
+  project_id    TEXT NOT NULL,
+  file_id       TEXT NOT NULL,
+  page_no       INTEGER NOT NULL,        -- 1-based 页码
+  bboxes_json   TEXT NOT NULL,           -- JSON: [{"page":4,"rect":[0.12,0.38,0.86,0.41]}]
+  text_excerpt  TEXT NOT NULL,           -- 对应原文逐字摘录
+  text_hash     TEXT NOT NULL,           -- sha256，用于原件重传时校验是否位移
+  ocr_used      INTEGER DEFAULT 0,       -- 0=原生PDF文本层 / 1=OCR识别
+  ocr_conf      REAL DEFAULT 1.0,        -- OCR 置信度（<0.85 前端显橙提示人工核眼）
+  created_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_spans_file_page ON source_spans(file_id, page_no);
+```
+
+### 2.3 REST API 契约
+
+- `GET /api/projects/{project_id}/spans/{span_id}`：返回 `{file_id, file_name, page_no, bboxes, text_excerpt, ocr_used, ocr_conf, total_pages}`；
+- `GET /api/projects/{project_id}/files/{file_id}/pdf`：支持 HTTP `Range` 分片加载，供前端 PDF.js 毫秒级直跳目标页（无需等整本 100MB PDF 下载完）；
+- `POST /api/projects/{project_id}/spans/{span_id}/correct-ocr`：当扫描件 OCR 把 `8` 认成 `3` 时，总工在原件旁一键手动纠偏文本，自动触发 `dag_engine` 差异预览并更新真相源。
+
+### 2.4 前端同屏交互规范（零破坏 Phase I 现有布局）
+
+- **触发入口**：复用 Phase I 正文内所有溯源角标（`📄 数字` / `🧮 公式` / `📏 约束` / `📝 其他`）；点击任意角标后，右侧「溯源依据」抽屉底部自动展开内嵌 **PDF.js + Canvas 叠加层**；
+- **定位动效**：自动跳转至 `page_no` 页、垂直滚动使高亮框居中，并用半透明琥珀黄高亮框（`rgba(255, 204, 0, 0.35)` + `1.5px` 实线边框）标出精确原文；
+- **50/50 全屏核对模式**：抽屉右上角提供「⤢ 分屏对照」按钮，一键切换为左侧可研正文、右侧原件 PDF 并排核对；
+- **低置信度防呆**：若 `ocr_used = 1` 且 `ocr_conf < 0.85`，高亮框旁自动浮现 `⚠️ 扫描件模糊，请核对原件` 标签与「纠偏」按钮。
 
 ---
 
 ## 3. 模块三：资料库批量矩阵核查 — Review Tables（自然语言即建列）
 
-> 借鉴 Harvey AI Vault 的 Review Tables，专治客户一次性甩来 20–50 份杂乱文件（多轮纪要、各委办局复函、地勘、招标文件）的横向排查痛点，同时盘活 Phase I 的 `unmapped_notes`。
+> 借鉴 Harvey AI Vault 的 Review Tables，专治政府投资可研前期**“客户一次性甩来 20–50 份杂乱文件（多轮纪要、各委办局复函、规划条件、地勘、招标文件）”**的横向排查痛点，同时把 Phase I 溢出到 `unmapped_notes` 的非结构化资料彻底盘活。
 
-### 3.1 核心交互（Prompt-as-Column）
-- **行（Rows）**：总工勾选项目资料库中的任意 `N` 份文件（如 30 份历史复函与纪要）；
-- **列（Columns）**：总工直接用自然语言新建列头，例如：
-  - 列 1：`规划退线距离要求`
-  - 列 2：`人防配建面积或易地建设意见`
-  - 列 3：`资金来源与市区两级分摊比例`
-  - 列 4：`是否存在与最新控规冲突的表述？`
-- **后台执行引擎（Map-Reduce 并发抽取）**：
-  - 后端为每个 `(file_id, column_prompt)` 派发轻量 Flash 并发任务，返回 `{value, confidence, page_no, bbox, conflict_flag}`；
-  - 表格中自动标红跨文件冲突项；点击任意单元格右侧直接弹开对应 PDF 的 BBox 原件；
-  - **一键回流**：总工拍板矩阵中某列结论后，可一键写入 `project.db` 对应槽位或挂载至指定章节的 `unmapped_notes`。
+### 3.1 架构与执行流水线（Prompt-as-Column + Map-Reduce）
+
+```mermaid
+flowchart LR
+    A["总工勾选 N 份项目文件（行）<br/>+ 自然语言新建 K 个核查列头（列）"] --> B["Map 阶段：按 (file_id, col_id) 并发派发<br/>DeepSeek Flash 轻任务（命中缓存直接复用）"]
+    B --> C["输出结构化单元格 JSON<br/>{value, status, span_id, page_no, bbox}"]
+    C --> D["Reduce 阶段：按列跨文件语义比对<br/>自动标红数值/口径冲突（conflict_flag）"]
+    D --> E["前端矩阵视图（点格直跳 PDF BBox）<br/>总工拍板 → 一键回流 project.db 槽位/章节备注"]
+```
+
+### 3.2 数据表契约（复用 `project.db`）
+
+```sql
+-- 1. 核查矩阵实例表
+CREATE TABLE IF NOT EXISTS review_tables (
+  table_id      TEXT PRIMARY KEY,
+  project_id    TEXT NOT NULL,
+  title         TEXT NOT NULL,           -- 如："前期委办局复函与控规核查表"
+  file_ids_json TEXT NOT NULL,           -- JSON 数组: 选中的行文件列表
+  created_by    TEXT NOT NULL,
+  created_at    TEXT NOT NULL
+);
+
+-- 2. 自然语言列定义表（Prompt-as-Column）
+CREATE TABLE IF NOT EXISTS review_columns (
+  col_id        TEXT PRIMARY KEY,
+  table_id      TEXT NOT NULL,
+  col_name      TEXT NOT NULL,           -- 列头短名，如："人防配建要求"
+  col_prompt    TEXT NOT NULL,           -- 自然语言抽取指令，如："提取人防配建比例、面积或易地建设审批意见"
+  answer_type   TEXT DEFAULT 'text',     -- text | number_unit | yes_no | date
+  bind_slot_key TEXT,                    -- 可选：预绑定到 pack.yaml 槽位，方便一键回流
+  sort_order    INTEGER NOT NULL
+);
+
+-- 3. 单元格抽取结果表（按 file_hash 幂等缓存，避免重复烧 Token）
+CREATE TABLE IF NOT EXISTS review_cells (
+  cell_id       TEXT PRIMARY KEY,
+  table_id      TEXT NOT NULL,
+  file_id       TEXT NOT NULL,
+  file_hash     TEXT NOT NULL,
+  col_id        TEXT NOT NULL,
+  status        TEXT NOT NULL,           -- found | not_mentioned | ambiguous | error
+  value_text    TEXT DEFAULT '',         -- 精炼提取结果（≤ 60 字）
+  raw_quote     TEXT DEFAULT '',         -- 原文逐字摘录
+  span_id       TEXT,                    -- 关联 source_spans.span_id，点格直跳 PDF BBox
+  confidence    REAL DEFAULT 1.0,
+  conflict_flag INTEGER DEFAULT 0,       -- Reduce 阶段标红：与同列其他文件存在矛盾
+  conflict_note TEXT DEFAULT '',         -- 冲突说明（如："与2025.09纪要的0.8冲突"）
+  updated_at    TEXT NOT NULL,
+  UNIQUE(table_id, file_id, col_id)
+);
+```
+
+### 3.3 后台 Map-Reduce 引擎工程细则
+
+1. **严格按单元格幂等缓存**：新增 1 列时，只计算 `(所有行 × 该新列)`；新上传 1 份文件时，只计算 `(该新文件 × 所有已有列)`，已算过的 `(file_id, col_id, file_hash)` 零重复调用。
+2. **单单元格防编造契约（DeepSeek Flash）**：
+   - 未提及必须诚实返回 `status = "not_mentioned"`（表格显示灰色 `—`），严禁脑补；
+   - 必须同时返回逐字 `raw_quote` 与 `span_id`，否则后端拦截重跑或标 `ambiguous`。
+3. **跨行冲突自动聚合（Reduce）**：
+   - 每列跑完所有行后，用 1 次轻量汇总判断该列多个 `found` 值是否口径冲突（例如文件 A 写“市财政 100%”，文件 B 写“市区 5:5 分摊”），命中则批量置 `conflict_flag = 1` 并写入 `conflict_note`。
+4. **内置 3 套工程可研高频预置列模板（开箱即用，也支持自由增删）**：
+   - **模板 A《前期规划与用地红线核查》**：用地面积 / 容积率 / 控高 / 退线距离 / 绿地率 / 车位配建；
+   - **模板 B《委办局专项复函核查》**：人防意见 / 交通评价 / 环保与水土保持 / 市政接驳条件 / 园林伐移；
+   - **模板 C《多轮评审纪要变更追踪》**：建设规模变更 / 投资调增减 / 专家核心质疑 / 明确否决方案。
+
+### 3.4 REST API 契约
+
+- `POST /api/projects/{project_id}/review-tables`：创建矩阵（传 `title`, `file_ids[]`, `columns[]` 或 `template_id`）；
+- `POST /api/projects/{project_id}/review-tables/{table_id}/columns`：动态新增 1 个自然语言列，立即触发该列异步 Map-Reduce；
+- `GET /api/projects/{project_id}/review-tables/{table_id}/stream`：SSE 流式推送单元格填充进度（每填完 1 格前端实时亮起，无需干等整表）；
+- `POST /api/projects/{project_id}/review-tables/{table_id}/writeback`：将总工勾选确认的单元格结论，一键回流为 `project.db` 的正式槽位（触发 `dag_engine` 影响半径预览）或挂接至指定章节的 `unmapped_notes`；
+- `GET /api/projects/{project_id}/review-tables/{table_id}/export.xlsx`：一键导出带出处页码与冲突标红的 Excel 核查台账，供项目组上会使用。
+
+### 3.5 前端交互规范
+
+- **独立资料矩阵视图**：在左侧「项目文件库」顶部增加 1 个「📊 矩阵核查（Review Tables）」入口，点击后主工作区平滑切换为半透明磨砂玻璃多维表；
+- **表头快捷操作**：点击右侧 `+ 新建核查列`，输入一句中文问题回车即自动并发填满整列；顶部提供 `🔴 仅看冲突行` 一键筛选；
+- **联动溯源**：点击任意单元格，右侧抽屉直接打开模块二的 **PDF 原件 BBox 高亮视图**；核对无误后点单元格悬浮按钮 `↳ 写入项目参数` 或 `↳ 记入第 X 章依据`。
 
 ---
 
