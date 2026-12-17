@@ -252,3 +252,19 @@ plugins/
 | `core/hooks/hooks.json` + `pre_outbound_sanitize.py` | `PreToolUse` 公网检索脱敏 & `air_gapped` 断网阻断 | 输入含“朝阳区将台乡/1016-031/亮马J学校/23209.03万元”→ 剔除 4 项敏感信息，仅放行 `地源热泵补助` |
 | `core/hooks/post_submit_gate.py` | `PostToolUse` 自动抽取行内锚点 + 防伪证据 + `V11` 套话黑名单 + `gap` 放行 + 2 轮止损 | 正常稿+`GAP-424` 返回 `PASS`；毒丸稿（套话+漏条款+伪 `P-101`）第 2 轮精准触发 `STOP_LOSS_PENDING_HUMAN` |
 | `core/scripts/eval_plugin_e2e.py` | 垂类插件 `P1–P6` 端到端契约评测 | `feasibility-edu-research` 实测 **`score: 100`（6/6 全绿）** |
+
+---
+
+## 8. v2.2 红队自纠加固记录：拔除全部 5 根硬刺（2026-12-17）
+
+> **v2.2 最终过硬产物**：[experts/知识处理专家-方案C重构版-v2.2.zip](../experts/知识处理专家-方案C重构版-v2.2.zip)（`530,578 bytes`｜原 20 个基础 Skill 与全部 MCP 引用 100% 字节级未改动）
+
+对 v2.1 进行严格红队自查后，识别出 4 处确定性工程缺陷与 1 处角色边界隐患，已在 v2.2 逐一修复并通过 **10/10 真数据流 E2E 验证**：
+
+| 红队挑刺项 | v2.2 工程修复动作 | 实跑验真结果 |
+| :--- | :--- | :--- |
+| **刺 1：上提脚本断链路径** | 新增 `core/scripts/plugin_resolver.py`，统一修补 `claim_derive.py`、`intake_scan.py`、`render.py`、`run_tests.py` 的路径解析（支持 `plugins/<id>`、`PLUGIN_DIR` 环境变量与旧版回退） | 全部通过 `py_compile`，`E4_PLUGIN_RESOLVER` 实测精准解析 `plugins/feasibility-edu-research` |
+| **刺 2：假 E2E（只测静态契约）** | 升级 `core/scripts/eval_plugin_e2e.py`，在 `P1–P6` 之外新增 **4 项真数据流 E2E（`E1–E4`）**：真 AST 算账、真断言翻红、真门禁调用、真路径解析 | **`10 / 10` 全绿（`score: 100`）**：`total_area=27428.0`、`far=0.8`、`area_per_res=34.28`、`total_inv=23515.56` |
+| **刺 3：`pack.yaml` 混入不可执行模板式** | 升级 `shape_to_pack.py`：AST 校验符号闭合，严格分流 **`formulas`（5 条 100% 可执行）** 与 **`template_formulas`（11 条待实例化模板）**，补齐 `建标191-2018` / `304号文` 4 条真实硬断言 | `E2_REAL_ASSERTION_FLIP` 实测正常态全绿，人均面积升至 `68.57 > 45.0` 时 `assert_jb191_area_cap` 精准翻红 |
+| **刺 4：`hooks.json` 在 WorkDSH 可能不触发** | 新增双宿主统一门禁入口 **`core/scripts/gate_cli.py`**（Claude Code 走 `hooks.json`，WorkDSH 走一行直调 `sanitize / submit-check`） | `E3_DUAL_HOST_GATE_CLI` 实测剔除 `1016-031` / 项目名 / 金额，仅放行 `科研补助` |
+| **刺 5：造包与建图角色混杂** | **物理不断链（保留全部 21 个 Skill 与 MCP 关联）+ 逻辑双模式分流**（在 `knowledge-processing-expert.md` 明确划分「模式 A：离线造插件」与「模式 B：项目建图与审计」） | 零破坏外部系统集成，同时消除大模型串角色风险 |
