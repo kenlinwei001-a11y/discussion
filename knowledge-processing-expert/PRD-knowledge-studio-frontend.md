@@ -6,6 +6,7 @@
 > - 交互原型（真机冒烟数据版）：[knowledge-studio-workspace.html](./knowledge-studio-workspace.html)（视觉 100% 同源于 [推演写作工作台](../docs/writing-harness-workspace.html)）
 > - 确定性抽取与编排底座：[知识处理专家-方案C重构版-v2.7.zip](./知识处理专家-方案C重构版-v2.7.zip)（20 个 Skill + 29 个 `core/scripts/`，实测 `14/14` 回归满分）
 > - 真机实抽基准数据集：[smoke-data/jiangtai-smoke.json](./smoke-data/jiangtai-smoke.json) · [smoke-data/SMOKE-REPORT.md](./smoke-data/SMOKE-REPORT.md)
+- **双系统双数据库解耦说明**：**单篇历史终稿判例检索库（PageIndex 引擎 · `vault_db`）** 已彻底独立拆分至 [../pageindex/PRD-pageindex-precedent-vault.md](../pageindex/PRD-pageindex-precedent-vault.md)（1 份终稿 = 1 条判例档案）；本目录专职负责 **类别级共性形包库（`foundry_db`，1 个行业类别 = 1 套抽数/算账/红线规则包）**。
 
 ---
 

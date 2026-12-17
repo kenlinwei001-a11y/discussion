@@ -1,0 +1,2809 @@
+{
+  "schema_version": "pageindex-single-case-tree-v1",
+  "case_id": "case-jiangtai-202511",
+  "title": "朝阳区将台乡1016-031地块完全中学建设项目可研（过会终稿）",
+  "report_date": "2025-11",
+  "build_nature": "新建",
+  "nodes": [
+    {
+      "section_id": "ch00",
+      "parent_id": "",
+      "title": "前置说明",
+      "level": 1,
+      "summary": "[某地块/项目]亮马J[某地块/项目]项目",
+      "coverage_topics": [
+        "亮马J"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 310,
+      "chunk_id": "chk_ch00",
+      "char_budget": {
+        "chars": 310,
+        "share_pct": 0.34
+      }
+    },
+    {
+      "section_id": "ch01",
+      "parent_id": "",
+      "title": "概述",
+      "level": 1,
+      "summary": "项目概况",
+      "coverage_topics": [
+        "项目名称",
+        "建设单位",
+        "项目建设目标和任务",
+        "建设地点",
+        "建设内容和规模",
+        "建设工期",
+        "投资规模和资金来源",
+        "建设模式",
+        "主要技术经济指标",
+        "任务由来",
+        "研究过程",
+        "主要结论"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 3961,
+      "chunk_id": "chk_ch01",
+      "char_budget": {
+        "chars": 3961,
+        "share_pct": 4.32
+      }
+    },
+    {
+      "section_id": "ch01.1",
+      "parent_id": "ch01",
+      "title": "项目名称",
+      "level": 2,
+      "summary": "[某地块/项目]亮马J[某地块/项目]项目。",
+      "coverage_topics": [
+        "亮马J"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 16,
+      "chunk_id": "chk_ch01_1",
+      "char_budget": {
+        "chars": 16,
+        "share_pct": 0.02
+      }
+    },
+    {
+      "section_id": "ch01.2",
+      "parent_id": "ch01",
+      "title": "建设单位",
+      "level": 2,
+      "summary": "北京市朝阳区教育服务保障中心",
+      "coverage_topics": [
+        "北京市朝阳区教育服务保障中心"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 14,
+      "chunk_id": "chk_ch01_2",
+      "char_budget": {
+        "chars": 14,
+        "share_pct": 0.02
+      }
+    },
+    {
+      "section_id": "ch01.3",
+      "parent_id": "ch01",
+      "title": "项目建设目标和任务",
+      "level": 2,
+      "summary": "为全面贯彻落实国家教育强国战略，提升朝阳区基础教育资源配置水平，[某地块/项目]及周边区域教育高质量发展，朝阳区拟新建一所标准化、现代化的完全中校。该项目旨在缓解区域教育资源供需矛盾，提升教育公平性，满足未来区域人口增长带来的",
+      "coverage_topics": [
+        "为全面贯彻落实国家教育强国战略"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 127,
+      "chunk_id": "chk_ch01_3",
+      "char_budget": {
+        "chars": 127,
+        "share_pct": 0.14
+      }
+    },
+    {
+      "section_id": "ch01.4",
+      "parent_id": "ch01",
+      "title": "建设地点",
+      "level": 2,
+      "summary": "项目建设地点位于[某地块/项目]南部，[某地块/项目][某地块/项目]。地块四至为：坝河以南，东至[某地块/项目]，西至[某地块/项目]，南至[某地块/项目]（最终面积以钉桩成果为准）。",
+      "coverage_topics": [
+        "建设地点位于南部"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 83,
+      "chunk_id": "chk_ch01_4",
+      "char_budget": {
+        "chars": 83,
+        "share_pct": 0.09
+      }
+    },
+    {
+      "section_id": "ch01.5",
+      "parent_id": "ch01",
+      "title": "建设内容和规模",
+      "level": 2,
+      "summary": "本项目用地面积[数值]，拟新建总建筑面积[数值]，其中：地上建筑面积：[数值]，地下建筑面积：[数值]。包括中教学楼等主体建筑，主要功能包括主要教学用房（普通教室、专用教室、公共教学用房）、办公管",
+      "coverage_topics": [
+        "用地面积"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 192,
+      "chunk_id": "chk_ch01_5",
+      "char_budget": {
+        "chars": 192,
+        "share_pct": 0.21
+      }
+    },
+    {
+      "section_id": "ch01.6",
+      "parent_id": "ch01",
+      "title": "建设工期",
+      "level": 2,
+      "summary": "本项目建设工期为[数值]月，分三个阶段实施，自2025年9月开始，2027年12月竣工投入使用。",
+      "coverage_topics": [
+        "建设工期为28个月"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 209,
+      "chunk_id": "chk_ch01_6",
+      "char_budget": {
+        "chars": 209,
+        "share_pct": 0.23
+      }
+    },
+    {
+      "section_id": "ch01.7",
+      "parent_id": "ch01",
+      "title": "投资规模和资金来源",
+      "level": 2,
+      "summary": "本项目总投资[数值]，其中工程费用[数值]，工程建设其他费[数值]，预备费[数值]。建设资金来源于市级财政拨款与地方财政统筹安排。",
+      "coverage_topics": [
+        "总投资"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 87,
+      "chunk_id": "chk_ch01_7",
+      "char_budget": {
+        "chars": 87,
+        "share_pct": 0.09
+      }
+    },
+    {
+      "section_id": "ch01.8",
+      "parent_id": "ch01",
+      "title": "建设模式",
+      "level": 2,
+      "summary": "本项目拟由北京市朝阳区教育服务保障中心组织实施，由基建规划处负责项目的投资管理和建设组织实施工作。",
+      "coverage_topics": [
+        "拟由北京市朝阳区教育服务保障中心组织"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 49,
+      "chunk_id": "chk_ch01_8",
+      "char_budget": {
+        "chars": 49,
+        "share_pct": 0.05
+      }
+    },
+    {
+      "section_id": "ch01.9",
+      "parent_id": "ch01",
+      "title": "主要技术经济指标",
+      "level": 2,
+      "summary": "项目单位概况",
+      "coverage_topics": [
+        "《北京城市总体规划（2016年-2035年）》",
+        "《北京市“十四五”时期教育改革和发展规划》（20",
+        "《北京市中小学校办学条件标准》（2018年版）",
+        "《北京地区建设工程规划设计通则》",
+        "《朝阳分区规划（国土空间规划）》（2017年—2",
+        "《项目建设工程规划用地测量成果报告书》（2018",
+        "其他国家相关标准、规范",
+        "项目单位提供的有关资料"
+      ],
+      "cited_standards": [
+        "京教建〔2022〕2号"
+      ],
+      "table_schemas": [
+        {
+          "columns": [
+            "序号",
+            "项目",
+            "单位",
+            "数量",
+            "备注"
+          ],
+          "rows": 14
+        }
+      ],
+      "role_mix": {},
+      "writing_mode": "标准+计算",
+      "chars": 416,
+      "chunk_id": "chk_ch01_9",
+      "char_budget": {
+        "chars": 416,
+        "share_pct": 0.45
+      }
+    },
+    {
+      "section_id": "ch01.10",
+      "parent_id": "ch01",
+      "title": "任务由来",
+      "level": 2,
+      "summary": "根据朝阳区人民政府教育基础设施补短板工作安排，为优化将台地区教育资源布局，提升片区教育服务水平，北京市朝阳区教育服务保障中心作为建设单位，委托中咨海外咨询[某地块/项目][某地块/项目]完全中学建设项目可行性研究报",
+      "coverage_topics": [
+        "根据朝阳区人民政府教育基础设施补短板"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 175,
+      "chunk_id": "chk_ch01_10",
+      "char_budget": {
+        "chars": 175,
+        "share_pct": 0.19
+      }
+    },
+    {
+      "section_id": "ch01.11",
+      "parent_id": "ch01",
+      "title": "研究过程",
+      "level": 2,
+      "summary": "根据《北京市“十四五”时期教育改革和发展规划（2021—2025年）》及《朝阳区“十四五”教育专项规划》相关要求，为深入贯彻落实首都基础教育优质均衡发展战略，缓解区域学位紧张现状，推进亮马J棚户区改造配套教育设施建设，朝",
+      "coverage_topics": [
+        "根据《北京市“十四五”时期教育改革和"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 2111,
+      "chunk_id": "chk_ch01_11",
+      "char_budget": {
+        "chars": 2111,
+        "share_pct": 2.3
+      }
+    },
+    {
+      "section_id": "ch01.12",
+      "parent_id": "ch01",
+      "title": "主要结论",
+      "level": 2,
+      "summary": "1.本项目的建设是落实国家“教育强国”战略，推动区域基础教育优质均衡发展的具体体现；是完善[某地块/项目]基础教育公共服务体系，缓解区域入学压力的重要保障。随着该地区常住人口增长，新增中学学位需求迫切，项目建设具有紧迫性和必要性。",
+      "coverage_topics": [
+        "1.的建设是落实国家“教育强国”战略"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 346,
+      "chunk_id": "chk_ch01_12",
+      "char_budget": {
+        "chars": 346,
+        "share_pct": 0.38
+      }
+    },
+    {
+      "section_id": "ch01.13",
+      "parent_id": "ch01",
+      "title": "建议",
+      "level": 2,
+      "summary": "1.项目实施过程中应充分对接北京市绿色建筑、节能环保、智慧校园等标准，提升校园综合品质，建设高水平、现代化中学示范工程。",
+      "coverage_topics": [
+        "1.实施过程中应充分对接北京市绿色建"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 132,
+      "chunk_id": "chk_ch01_13",
+      "char_budget": {
+        "chars": 132,
+        "share_pct": 0.14
+      }
+    },
+    {
+      "section_id": "ch02",
+      "parent_id": "",
+      "title": "项目背景和建设必要性",
+      "level": 1,
+      "summary": "项目建设背景",
+      "coverage_topics": [
+        "国家教育强国战略要求办强办优基础教育",
+        "提升基础教育供给能力是北京市与朝阳区高质量发展的重要条件",
+        "中国共产党第二十届中央委员会第三次全体会议公报",
+        "《北京市“十四五”时期教育改革和发展规划（2021—2025年）》",
+        "空间规划符合性",
+        "是落实科教兴国基本国策的具体体现",
+        "本项目的建设聚焦“七有”“五性”，补齐公共服务短板",
+        "是适应社会经济发展和切实满足人民群众优质教育资源需求的需要",
+        "是弥补朝阳区高中学位总量不足与优质资源稀缺的关键举措"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 8773,
+      "chunk_id": "chk_ch02",
+      "char_budget": {
+        "chars": 8773,
+        "share_pct": 9.57
+      }
+    },
+    {
+      "section_id": "ch02.1",
+      "parent_id": "ch02",
+      "title": "国家教育强国战略要求办强办优基础教育",
+      "level": 2,
+      "summary": "人才是城市发展的关键。（政策要求）规划通篇贯穿了疏解非首都功能这个关键环节和重中之重，科学统筹不同地区的主导功能和发展重点，提出了‘一核一主一副、两轴多点一区’的城市空间结构。",
+      "coverage_topics": [
+        "人才是城市发展的关键"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 1574,
+      "chunk_id": "chk_ch02_1",
+      "char_budget": {
+        "chars": 1574,
+        "share_pct": 1.72
+      }
+    },
+    {
+      "section_id": "ch02.2",
+      "parent_id": "ch02",
+      "title": "提升基础教育供给能力是北京市与朝阳区高质量发展的重要条件",
+      "level": 2,
+      "summary": "朝阳区作为北京市的中心城区之一，肩负着重要的社会、文化、经济和教育责任。朝阳区不仅是北京市的行政、商务和文化交流中心，同时也是科技创新的热点区域。为了更好地推进城市的可持续发展，朝阳区实施了多项政策措施，致力于通过引导产",
+      "coverage_topics": [
+        "朝阳区作为北京市的中心城区之一"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 570,
+      "chunk_id": "chk_ch02_2",
+      "char_budget": {
+        "chars": 570,
+        "share_pct": 0.62
+      }
+    },
+    {
+      "section_id": "ch02.3",
+      "parent_id": "ch02",
+      "title": "中国共产党第二十届中央委员会第三次全体会议公报",
+      "level": 2,
+      "summary": "《中国共产党第二十届中央委员会第三次全体会议公报》（以下简称《公报》）指出，教育、科技、人才是中国式现代化的基础性、战略性支撑。必须深入实施科教兴国战略、人才强国战略、创新驱动发展战略，统筹推进教育科技人才体制机制一体改",
+      "coverage_topics": [
+        "《中国共产党第二十届中央委员会第三次"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 322,
+      "chunk_id": "chk_ch02_3",
+      "char_budget": {
+        "chars": 322,
+        "share_pct": 0.35
+      }
+    },
+    {
+      "section_id": "ch02.4",
+      "parent_id": "ch02",
+      "title": "《北京市“十四五”时期教育改革和发展规划（2021—2025年）》",
+      "level": 2,
+      "summary": "项目建设是贯彻落实《北京市“十四五”时期教育改革和发展规划（2021—2025年）》，提升朝阳区教育发展质量和优化区域教育资源布局的重要举措。",
+      "coverage_topics": [
+        "建设是贯彻落实《北京市“十四五”时期"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 958,
+      "chunk_id": "chk_ch02_4",
+      "char_budget": {
+        "chars": 958,
+        "share_pct": 1.04
+      }
+    },
+    {
+      "section_id": "ch02.5",
+      "parent_id": "ch02",
+      "title": "空间规划符合性",
+      "level": 2,
+      "summary": "1.调控人口规模，优化服务保障能力",
+      "coverage_topics": [
+        "调控人口规模，优化服务保障能力",
+        "优化空间格局，构建和谐发展框架",
+        "提升公共服务，补齐基础教育短板"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 2213,
+      "chunk_id": "chk_ch02_5",
+      "char_budget": {
+        "chars": 2213,
+        "share_pct": 2.41
+      }
+    },
+    {
+      "section_id": "ch02.6",
+      "parent_id": "ch02",
+      "title": "是落实科教兴国基本国策的具体体现",
+      "level": 2,
+      "summary": "党的二十大报告指出，教育、科技、人才是全面建设社会主义现代化国家的基础性、战略性支撑。教育是民族振兴、社会进步的重要基石，是实现共同富裕、推动社会公平的根本途径。加快推进教育现代化，建设高质量教育体系，是新时代赋予教育事",
+      "coverage_topics": [
+        "党的二十大报告指出"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 451,
+      "chunk_id": "chk_ch02_6",
+      "char_budget": {
+        "chars": 451,
+        "share_pct": 0.49
+      }
+    },
+    {
+      "section_id": "ch02.7",
+      "parent_id": "ch02",
+      "title": "本项目的建设聚焦“七有”“五性”，补齐公共服务短板",
+      "level": 2,
+      "summary": "《中共中央关于制定国民经济和社会发展第十四个五年规划和二〇三五年远景目标的建议》中提出：民生福祉达到新水平。实现更加充分更高质量就业，居民收入增长和经济增长基本同步，分配结构明显改善，基本公共服务均等化水平明显提高，全民",
+      "coverage_topics": [
+        "《中共中央关于制定国民经济和社会发展"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 1113,
+      "chunk_id": "chk_ch02_7",
+      "char_budget": {
+        "chars": 1113,
+        "share_pct": 1.21
+      }
+    },
+    {
+      "section_id": "ch02.8",
+      "parent_id": "ch02",
+      "title": "是适应社会经济发展和切实满足人民群众优质教育资源需求的需要",
+      "level": 2,
+      "summary": "《中共北京市委关于制定北京市国民经济和社会发展第十四个五年规划和二〇三五年远景目标的建议》指出，“推动义务教育优质均衡发展，深化学区制管理和集团化办学，多途径扩大义务教育学位供给，优先补足重点区域和结构性缺口。完善市级优",
+      "coverage_topics": [
+        "《中共北京市委关于制定北京市国民经济"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 844,
+      "chunk_id": "chk_ch02_8",
+      "char_budget": {
+        "chars": 844,
+        "share_pct": 0.92
+      }
+    },
+    {
+      "section_id": "ch02.9",
+      "parent_id": "ch02",
+      "title": "是弥补朝阳区高中学位总量不足与优质资源稀缺的关键举措",
+      "level": 2,
+      "summary": "北京市朝阳区普高学位存在缺口。2024年朝阳区初三毕业生约[数值]，但区内优质高中招生名额有限。以头部校北京八十中为例，2024年仅录取区排名前678名学生，录取率低至[数值]，较2023年下降[数值]百分点。同",
+      "coverage_topics": [
+        "北京市朝阳区普高学位存在缺口"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 722,
+      "chunk_id": "chk_ch02_9",
+      "char_budget": {
+        "chars": 722,
+        "share_pct": 0.79
+      }
+    },
+    {
+      "section_id": "ch03",
+      "parent_id": "",
+      "title": "项目需求分析与产出方案",
+      "level": 1,
+      "summary": "建设目标与服务范围",
+      "coverage_topics": [
+        "周边居住人口情况",
+        "周边学校情况",
+        "本项目办学规模需求",
+        "教职工编制定额",
+        "中小学校建设要求",
+        "建设标准",
+        "停车位需求",
+        "人防用房需求",
+        "设备用房需求",
+        "项目建设内容",
+        "项目建设规模"
+      ],
+      "cited_standards": [
+        "京教建〔2018〕11号"
+      ],
+      "table_schemas": [],
+      "role_mix": {
+        "输入": 21,
+        "标准": 169,
+        "AI推理": 54
+      },
+      "writing_mode": "标准",
+      "chars": 4476,
+      "chunk_id": "chk_ch03",
+      "char_budget": {
+        "chars": 4476,
+        "share_pct": 4.88
+      }
+    },
+    {
+      "section_id": "ch03.1",
+      "parent_id": "ch03",
+      "title": "周边居住人口情况",
+      "level": 2,
+      "summary": "1.已建成项目",
+      "coverage_topics": [
+        "已建成项目",
+        "学区规模需求"
+      ],
+      "cited_standards": [],
+      "table_schemas": [
+        {
+          "columns": [
+            "小区名称",
+            "户数",
+            "户均人口",
+            "居民数量"
+          ],
+          "rows": 29
+        }
+      ],
+      "role_mix": {
+        "输入": 21,
+        "标准": 85,
+        "AI推理": 28
+      },
+      "writing_mode": "标准",
+      "chars": 345,
+      "chunk_id": "chk_ch03_1",
+      "char_budget": {
+        "chars": 345,
+        "share_pct": 0.38
+      }
+    },
+    {
+      "section_id": "ch03.2",
+      "parent_id": "ch03",
+      "title": "周边学校情况",
+      "level": 2,
+      "summary": "1.完全中学",
+      "coverage_topics": [
+        "完全中学",
+        "高中"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 166,
+      "chunk_id": "chk_ch03_2",
+      "char_budget": {
+        "chars": 166,
+        "share_pct": 0.18
+      }
+    },
+    {
+      "section_id": "ch03.3",
+      "parent_id": "ch03",
+      "title": "本项目办学规模需求",
+      "level": 2,
+      "summary": "本项目服务人口约为[数值]。根据《北京市居住公共服务设施配置指标》和《北京地区建设工程规划设计通则》的要求，应配置完全中学学位88871×[数值]=[数值]，按每班[数值]计，应配置[数值]教学班。目前该区域仅有初中学位",
+      "coverage_topics": [
+        "服务人口约为8.9万人"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 209,
+      "chunk_id": "chk_ch03_3",
+      "char_budget": {
+        "chars": 209,
+        "share_pct": 0.23
+      }
+    },
+    {
+      "section_id": "ch03.4",
+      "parent_id": "ch03",
+      "title": "教职工编制定额",
+      "level": 2,
+      "summary": "根据《国务院办公厅转发中央编办 教育部 财政部关于制定中小学教职工编制标准意见的通知》（国办发〔2001〕74号），按照教育部《关于贯彻〈国务院办公厅转发中央编办、教育部、财政部关于制定中小学教职工编制标准意见的通知〉的",
+      "coverage_topics": [
+        "根据《国务院办公厅转发中央编办 教育"
+      ],
+      "cited_standards": [
+        "发〔2001〕74号"
+      ],
+      "table_schemas": [],
+      "role_mix": {
+        "标准": 13,
+        "AI推理": 26
+      },
+      "writing_mode": "AI推理",
+      "chars": 338,
+      "chunk_id": "chk_ch03_4",
+      "char_budget": {
+        "chars": 338,
+        "share_pct": 0.37
+      }
+    },
+    {
+      "section_id": "ch03.5",
+      "parent_id": "ch03",
+      "title": "中小学校建设要求",
+      "level": 2,
+      "summary": "按照《北京市中小学校办学条件标准（建设部分-试行）》的要求，完全中学每班不超过45名学生。",
+      "coverage_topics": [
+        "建设用地",
+        "功能用房",
+        "主要教学用房包括：",
+        "办公及管理用房包括：",
+        "生活服务用房包括："
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "标准": 71
+      },
+      "writing_mode": "标准",
+      "chars": 474,
+      "chunk_id": "chk_ch03_5",
+      "char_budget": {
+        "chars": 474,
+        "share_pct": 0.52
+      }
+    },
+    {
+      "section_id": "ch03.6",
+      "parent_id": "ch03",
+      "title": "建设标准",
+      "level": 2,
+      "summary": "本项目考虑实际建设条件、用地情况等制约因素，参照《北京市中小学校办学条件标准（建设部分-试行）》的要求进行项目建设。本项目规模需求见下表。",
+      "coverage_topics": [
+        "考虑实际建设条件、用地情况等制约因素"
+      ],
+      "cited_standards": [],
+      "table_schemas": [
+        {
+          "columns": [
+            "序号",
+            "课程",
+            "每间面积（m2）",
+            "单轨周课时",
+            "24班",
+            "备注"
+          ],
+          "rows": 100
+        },
+        {
+          "columns": [
+            "序号",
+            "建筑面积",
+            "24班"
+          ],
+          "rows": 6
+        },
+        {
+          "columns": [
+            "序号",
+            "用地",
+            "24班"
+          ],
+          "rows": 7
+        }
+      ],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 185,
+      "chunk_id": "chk_ch03_6",
+      "char_budget": {
+        "chars": 185,
+        "share_pct": 0.2
+      }
+    },
+    {
+      "section_id": "ch03.7",
+      "parent_id": "ch03",
+      "title": "停车位需求",
+      "level": 2,
+      "summary": "随着北京交通拥挤的现状越来越突出，停车难的现状愈演愈烈，北京市政府于2010年12月21日提出了《北京市人民政府关于进一步推进首都交通科学发展加大力度缓解交通拥堵工作的意见》，要因地制宜建设基本停车位。意见指出要利用体育",
+      "coverage_topics": [
+        "随着北京交通拥挤的现状越来越突出"
+      ],
+      "cited_standards": [
+        "DB11/T 1813-2020"
+      ],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "标准约束",
+      "chars": 581,
+      "chunk_id": "chk_ch03_7",
+      "char_budget": {
+        "chars": 581,
+        "share_pct": 0.63
+      }
+    },
+    {
+      "section_id": "ch03.8",
+      "parent_id": "ch03",
+      "title": "人防用房需求",
+      "level": 2,
+      "summary": "根据《北京市人民防空办公室关于印发〈结合建设项目配建人防工程面积指标计算规则（试行）〉的通知》（京人防发〔2020〕106号）的要求，容积率r≤1.5时，人防工程面积指标不小于地上建筑面积[数值]。按照规划条件，本项目用地面",
+      "coverage_topics": [
+        "根据《北京市人民防空办公室关于印发〈"
+      ],
+      "cited_standards": [
+        "发〔2020〕106号"
+      ],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "标准约束",
+      "chars": 278,
+      "chunk_id": "chk_ch03_8",
+      "char_budget": {
+        "chars": 278,
+        "share_pct": 0.3
+      }
+    },
+    {
+      "section_id": "ch03.9",
+      "parent_id": "ch03",
+      "title": "设备用房需求",
+      "level": 2,
+      "summary": "为保证学校的正常运行，还需要配备相应的变配电室、弱电机房、新风机房等相关的设备用房等。",
+      "coverage_topics": [
+        "为保证学校的正常运行"
+      ],
+      "cited_standards": [
+        "京教建〔2022〕2号"
+      ],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "标准约束",
+      "chars": 131,
+      "chunk_id": "chk_ch03_9",
+      "char_budget": {
+        "chars": 131,
+        "share_pct": 0.14
+      }
+    },
+    {
+      "section_id": "ch03.10",
+      "parent_id": "ch03",
+      "title": "项目建设内容",
+      "level": 2,
+      "summary": "本项目建设用地面积[数值]。新建总建筑面积为[数值]，其中地上[数值]，地下[数值]。建设内容为新建教学楼、风雨操场等，同步实施室外配套工程；拆除校内房屋XX平方米，其中有产权房屋XX平方米",
+      "coverage_topics": [
+        "建筑及结构工程",
+        "装修工程",
+        "给排水工程",
+        "暖通工程",
+        "强电工程",
+        "弱电及综合布线工程",
+        "室外工程"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 945,
+      "chunk_id": "chk_ch03_10",
+      "char_budget": {
+        "chars": 945,
+        "share_pct": 1.03
+      }
+    },
+    {
+      "section_id": "ch03.11",
+      "parent_id": "ch03",
+      "title": "项目建设规模",
+      "level": 2,
+      "summary": "主要经济技术指标",
+      "coverage_topics": [
+        "主要经济技术指标",
+        "各单体规模明细",
+        "建设规模与需求对比"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 677,
+      "chunk_id": "chk_ch03_11",
+      "char_budget": {
+        "chars": 677,
+        "share_pct": 0.74
+      }
+    },
+    {
+      "section_id": "ch04",
+      "parent_id": "",
+      "title": "项目选址与要素保障",
+      "level": 1,
+      "summary": "建设选址",
+      "coverage_topics": [
+        "选址的基本原则",
+        "选址确定",
+        "项目用地规划性质",
+        "项目用地规模合理性分析",
+        "场址建设条件",
+        "气象条件",
+        "地震安全性评价",
+        "工程地质条件（设计：地勘报告后替换）",
+        "区域水文",
+        "文物",
+        "土地要素保证",
+        "大气环境承载能力"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "输入": 451,
+        "AI推理": 486
+      },
+      "writing_mode": "AI推理",
+      "chars": 3299,
+      "chunk_id": "chk_ch04",
+      "char_budget": {
+        "chars": 3299,
+        "share_pct": 3.6
+      }
+    },
+    {
+      "section_id": "ch04.1",
+      "parent_id": "ch04",
+      "title": "选址的基本原则",
+      "level": 2,
+      "summary": "1.为满足教学要求，拟建场址应相对独立，环境优美；选址不应设在近污染源处、地震断裂带、山丘滑坡段、悬崖旁、泥石流地区及水坝泄洪区等不安全地带。",
+      "coverage_topics": [
+        "应远离各种污染源，并满足有关卫生防护标准的要求。",
+        "拟选址应具有较好的交通条件。",
+        "应具有较完备的市政设施和外部配套条件。",
+        "能为建筑功能分区、出入口、活动场地的布置提供必要"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 163,
+      "chunk_id": "chk_ch04_1",
+      "char_budget": {
+        "chars": 163,
+        "share_pct": 0.18
+      }
+    },
+    {
+      "section_id": "ch04.2",
+      "parent_id": "ch04",
+      "title": "选址确定",
+      "level": 2,
+      "summary": "图41     本项目区位图",
+      "coverage_topics": [
+        "图41     区位图"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 208,
+      "chunk_id": "chk_ch04_2",
+      "char_budget": {
+        "chars": 208,
+        "share_pct": 0.23
+      }
+    },
+    {
+      "section_id": "ch04.3",
+      "parent_id": "ch04",
+      "title": "项目用地规划性质",
+      "level": 2,
+      "summary": "本项目用地规划为A331基础教育用地，拟通过划拨方式取得。",
+      "coverage_topics": [
+        "用地规划为A331基础教育用地"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 29,
+      "chunk_id": "chk_ch04_3",
+      "char_budget": {
+        "chars": 29,
+        "share_pct": 0.03
+      }
+    },
+    {
+      "section_id": "ch04.4",
+      "parent_id": "ch04",
+      "title": "项目用地规模合理性分析",
+      "level": 2,
+      "summary": "本项目规划用地性质为中小学合校用地，容积率0.8，建筑高度[数值]，绿地率[数值]。按照《中小学校设计规范GB 50099-2011》的要求，中小学校用地应包括建筑用地、体育用地、绿化用地、道路及广场、停车场用地。有条件时宜",
+      "coverage_topics": [
+        "规划用地性质为中小学合校用地"
+      ],
+      "cited_standards": [
+        "GB 50099-2011"
+      ],
+      "table_schemas": [
+        {
+          "columns": [
+            "序号",
+            "用地",
+            "24班",
+            "本项目",
+            "偏差"
+          ],
+          "rows": 7
+        }
+      ],
+      "role_mix": {
+        "输入": 117,
+        "AI推理": 30
+      },
+      "writing_mode": "输入",
+      "chars": 555,
+      "chunk_id": "chk_ch04_4",
+      "char_budget": {
+        "chars": 555,
+        "share_pct": 0.61
+      }
+    },
+    {
+      "section_id": "ch04.5",
+      "parent_id": "ch04",
+      "title": "场址建设条件",
+      "level": 2,
+      "summary": "用地现状为荒地及北京市朝阳区酒仙桥中心小学驼房营校区，用地应完成土地一级开发后交由项目单位建设，目前用地场地内有高差，局部地势高于基准标高，建设时需进行土地平整，工程量无法估算，土地平整暂不考虑。",
+      "coverage_topics": [
+        "用地现状为荒地及北京市朝阳区酒仙桥中"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "输入": 334
+      },
+      "writing_mode": "输入",
+      "chars": 344,
+      "chunk_id": "chk_ch04_5",
+      "char_budget": {
+        "chars": 344,
+        "share_pct": 0.38
+      }
+    },
+    {
+      "section_id": "ch04.6",
+      "parent_id": "ch04",
+      "title": "气象条件",
+      "level": 2,
+      "summary": "朝阳区位于华北平原北部边缘，属暖温带半湿润季风气候区，气候类型为典型的温带大陆性季风气候。气候特点是：冬季寒冷干燥，夏季高温多雨，春季风大多扬尘，秋季凉爽宜人，四季分明，季节过渡较快。",
+      "coverage_topics": [
+        "朝阳区位于华北平原北部边缘"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "AI推理": 456
+      },
+      "writing_mode": "AI推理",
+      "chars": 456,
+      "chunk_id": "chk_ch04_6",
+      "char_budget": {
+        "chars": 456,
+        "share_pct": 0.5
+      }
+    },
+    {
+      "section_id": "ch04.7",
+      "parent_id": "ch04",
+      "title": "地震安全性评价",
+      "level": 2,
+      "summary": "拟建场地附近无第四纪全新世活动断裂通过，区域稳定。依地勘资料，根据《北京地区地震烈度区划图》，本场地抗震设防烈度为8度，设计基本地震加速度值为0.20g，设计地震分组为第一组，根据《建筑抗震设计规范》（GB50011-2",
+      "coverage_topics": [
+        "拟建场地附近无第四纪全新世活动断裂通"
+      ],
+      "cited_standards": [
+        "GB50011-2010"
+      ],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "标准约束",
+      "chars": 131,
+      "chunk_id": "chk_ch04_7",
+      "char_budget": {
+        "chars": 131,
+        "share_pct": 0.14
+      }
+    },
+    {
+      "section_id": "ch04.8",
+      "parent_id": "ch04",
+      "title": "工程地质条件（设计：地勘报告后替换）",
+      "level": 2,
+      "summary": "[某地块/项目]位于北京市朝阳区东部偏北，地处北京小平原腹地，地势平坦开阔，海拔约[数值]左右。该区域属于北京平原地区的组成部分，地质构造稳定，地貌类型主要为第四纪冲洪积平原，地层以新近沉积的粉质粘土、粉土、粉细砂及卵砾石为主，夹有",
+      "coverage_topics": [
+        "位于北京市朝阳区东部偏北"
+      ],
+      "cited_standards": [
+        "GB50011-2010"
+      ],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "标准约束",
+      "chars": 387,
+      "chunk_id": "chk_ch04_8",
+      "char_budget": {
+        "chars": 387,
+        "share_pct": 0.42
+      }
+    },
+    {
+      "section_id": "ch04.9",
+      "parent_id": "ch04",
+      "title": "区域水文",
+      "level": 2,
+      "summary": "项目区所处区域为海河流域北运河水系的组成部分，地表水体较少，主要依靠地下水资源补给，区域水文地质条件属华北平原典型特征。地下水为第四系松散沉积物中的潜水及弱承压水层，主要分布于粉质粘土与粉细砂夹砾砂层之间，水文地质结构整",
+      "coverage_topics": [
+        "区所处区域为海河流域北运河水系的组成"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 357,
+      "chunk_id": "chk_ch04_9",
+      "char_budget": {
+        "chars": 357,
+        "share_pct": 0.39
+      }
+    },
+    {
+      "section_id": "ch04.10",
+      "parent_id": "ch04",
+      "title": "文物",
+      "level": 2,
+      "summary": "市政配套条件",
+      "coverage_topics": [
+        "供电",
+        "供水",
+        "天然气",
+        "排水",
+        "电信"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 388,
+      "chunk_id": "chk_ch04_10",
+      "char_budget": {
+        "chars": 388,
+        "share_pct": 0.42
+      }
+    },
+    {
+      "section_id": "ch04.11",
+      "parent_id": "ch04",
+      "title": "土地要素保证",
+      "level": 2,
+      "summary": "本项目改造建筑物拥有合法的房产证明文件，确保用地的合法性和稳定性。该大楼的建筑图纸和产权资料齐全，符合本项目的建设要求。本项目不涉及额外征地或新建建筑面积。",
+      "coverage_topics": [
+        "改造建筑物拥有合法的房产证明文件"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 78,
+      "chunk_id": "chk_ch04_11",
+      "char_budget": {
+        "chars": 78,
+        "share_pct": 0.09
+      }
+    },
+    {
+      "section_id": "ch04.12",
+      "parent_id": "ch04",
+      "title": "大气环境承载能力",
+      "level": 2,
+      "summary": "本项目主要涉及室内装修改造，对自然生态环境无影响，施工过程中产生的粉尘对大气的污染极其微小。",
+      "coverage_topics": [
+        "主要涉及室内装修改造"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 73,
+      "chunk_id": "chk_ch04_12",
+      "char_budget": {
+        "chars": 73,
+        "share_pct": 0.08
+      }
+    },
+    {
+      "section_id": "ch04.13",
+      "parent_id": "ch04",
+      "title": "环境敏感区",
+      "level": 2,
+      "summary": "本项目建设地不位于各级各类自然、文化保护地，以及对建设项目的某类污染因子或者生态影响因子特别敏感的区域，不属于环境敏感区。",
+      "coverage_topics": [
+        "建设地不位于各级各类自然、文化保护地"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 61,
+      "chunk_id": "chk_ch04_13",
+      "char_budget": {
+        "chars": 61,
+        "share_pct": 0.07
+      }
+    },
+    {
+      "section_id": "ch04.14",
+      "parent_id": "ch04",
+      "title": "环境制约因素",
+      "level": 2,
+      "summary": "本项目位于北京市朝阳区，辖区四季分明，自然破坏力极低，各方面地质条件优良，周边亦没有污染源分布，环境质量较好，不存在环境制约因素。",
+      "coverage_topics": [
+        "位于北京市朝阳区"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 65,
+      "chunk_id": "chk_ch04_14",
+      "char_budget": {
+        "chars": 65,
+        "share_pct": 0.07
+      }
+    },
+    {
+      "section_id": "ch05",
+      "parent_id": "",
+      "title": "项目建设方案",
+      "level": 1,
+      "summary": "项目建设内容及规模",
+      "coverage_topics": [
+        "设计总说明",
+        "总平面设计",
+        "建筑设计",
+        "结构设计",
+        "给排水设计",
+        "暖通设计",
+        "初步能源系统设计方案",
+        "电气设计",
+        "室外工程",
+        "设计阶段",
+        "施工阶段",
+        "运维阶段"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "输入": 386,
+        "AI推理": 70,
+        "可复用": 141,
+        "标准": 8
+      },
+      "writing_mode": "输入",
+      "chars": 52156,
+      "chunk_id": "chk_ch05",
+      "char_budget": {
+        "chars": 52156,
+        "share_pct": 56.89
+      }
+    },
+    {
+      "section_id": "ch05.1",
+      "parent_id": "ch05",
+      "title": "设计总说明",
+      "level": 2,
+      "summary": "1.设计依据",
+      "coverage_topics": [
+        "设计依据",
+        "相关政府主管部门对本项目的给定的技术条件和意见要",
+        "甲方提供经确认的实测地形图、项目用地周边市政管线",
+        "相关技术评价论证情况：环评、交评等正在开展。",
+        "工程概况",
+        "用地性质：教育用地。",
+        "用地情况：24000平方米。",
+        "建筑使用性质：教育。",
+        "建筑类别：24个班（1020人）完全中学。",
+        "设计使用年限：50年。"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "输入": 261
+      },
+      "writing_mode": "输入",
+      "chars": 1787,
+      "chunk_id": "chk_ch05_1",
+      "char_budget": {
+        "chars": 1787,
+        "share_pct": 1.95
+      }
+    },
+    {
+      "section_id": "ch05.2",
+      "parent_id": "ch05",
+      "title": "总平面设计",
+      "level": 2,
+      "summary": "总平面布置",
+      "coverage_topics": [
+        "总平面布置"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 1744,
+      "chunk_id": "chk_ch05_2",
+      "char_budget": {
+        "chars": 1744,
+        "share_pct": 1.9
+      }
+    },
+    {
+      "section_id": "ch05.3",
+      "parent_id": "ch05",
+      "title": "建筑设计",
+      "level": 2,
+      "summary": "1设计依据",
+      "coverage_topics": [
+        "墙体材料",
+        "室内装修",
+        "室外装修"
+      ],
+      "cited_standards": [
+        "GB 55031-2022",
+        "GB 55037-2022",
+        "GB 55036-2022",
+        "GB 55030-2022",
+        "GB 55019-2021",
+        "GB 55015-2021",
+        "GB 55016-2021",
+        "GB 50352-2019",
+        "GB 50325-2020",
+        "GB 50763-2012",
+        "GB 50016-2014",
+        "GB 50222-2017"
+      ],
+      "table_schemas": [
+        {
+          "columns": [
+            "房间名称",
+            "楼/地面",
+            "墙面",
+            "顶棚"
+          ],
+          "rows": 16
+        }
+      ],
+      "role_mix": {},
+      "writing_mode": "标准+计算",
+      "chars": 3109,
+      "chunk_id": "chk_ch05_3",
+      "char_budget": {
+        "chars": 3109,
+        "share_pct": 3.39
+      }
+    },
+    {
+      "section_id": "ch05.4",
+      "parent_id": "ch05",
+      "title": "结构设计",
+      "level": 2,
+      "summary": "1设计依据",
+      "coverage_topics": [
+        "设计依据",
+        "本项目减震措施",
+        "本项目性能目标",
+        "适当增加地下室外墙水平钢筋，最小配筋率不小于0.",
+        "结构设计依据",
+        "设计荷载",
+        "材料"
+      ],
+      "cited_standards": [
+        "发〔2022〕16号",
+        "GB 50038-2005",
+        "DB11 994-2021",
+        "DB11994-2021"
+      ],
+      "table_schemas": [
+        {
+          "columns": [
+            "名称",
+            "编号",
+            "类别"
+          ],
+          "rows": 45
+        },
+        {
+          "columns": [
+            "项目",
+            "活荷载标准值（kN/m2）"
+          ],
+          "rows": 18
+        },
+        {
+          "columns": [
+            "单体编号",
+            "单体",
+            "建筑面积(m2)",
+            "层数（地上/地下）",
+            "建筑高度(m)",
+            "结构形式",
+            "基础形式",
+            "抗震设防类别"
+          ],
+          "rows": 5
+        }
+      ],
+      "role_mix": {},
+      "writing_mode": "标准+计算",
+      "chars": 3204,
+      "chunk_id": "chk_ch05_4",
+      "char_budget": {
+        "chars": 3204,
+        "share_pct": 3.49
+      }
+    },
+    {
+      "section_id": "ch05.5",
+      "parent_id": "ch05",
+      "title": "给排水设计",
+      "level": 2,
+      "summary": "1设计依据",
+      "coverage_topics": [
+        "本工程采用的主要法规及标准",
+        "建设单位提供的设计任务书及建筑周围市政条件资料；",
+        "建筑提供的条件图及设计资料；",
+        "水源",
+        "水质",
+        "教学楼、综合楼、风雨操场热水采用专用电开水器，电",
+        "风雨操场淋浴间设置电热水器。",
+        "空调冷凝水统一收集排至室外雨水管网。",
+        "雨水控制与利用方案",
+        "雨水径流峰值控制"
+      ],
+      "cited_standards": [
+        "GB50016-2014",
+        "GB50974-2014",
+        "GB50013-2006",
+        "GB50014-2006",
+        "GB50084-2001",
+        "GB50370-2005",
+        "GB50067-2014",
+        "GB50140-2005",
+        "GB50555-2010",
+        "CJ/T164-2014",
+        "GB50099-2011",
+        "GB5749"
+      ],
+      "table_schemas": [
+        {
+          "columns": [
+            "序号",
+            "项目",
+            "数量",
+            "日用水定额",
+            "用水时间",
+            "变化系数",
+            "日用水量",
+            "最大时用水量"
+          ],
+          "rows": 10
+        },
+        {
+          "columns": [
+            "序号",
+            "名称",
+            "规格型号",
+            "数量",
+            "备注"
+          ],
+          "rows": 5
+        },
+        {
+          "columns": [
+            "序号",
+            "名称",
+            "规格及参数",
+            "数量",
+            "备注"
+          ],
+          "rows": 4
+        },
+        {
+          "columns": [
+            "序号",
+            "名称",
+            "规格型号",
+            "数量"
+          ],
+          "rows": 7
+        },
+        {
+          "columns": [
+            "序号",
+            "消防系统名称",
+            "消防用水量标准",
+            "火灾延续时间",
+            "一次灭火用水量",
+            "备注"
+          ],
+          "rows": 5
+        },
+        {
+          "columns": [
+            "序号",
+            "场所",
+            "火灾类型",
+            "灭火级别",
+            "危险等级",
+            "灭火器型号",
+            "配置灭火器数量",
+            "保护距离"
+          ],
+          "rows": 7
+        }
+      ],
+      "role_mix": {
+        "输入": 111,
+        "AI推理": 70
+      },
+      "writing_mode": "输入",
+      "chars": 8056,
+      "chunk_id": "chk_ch05_5",
+      "char_budget": {
+        "chars": 8056,
+        "share_pct": 8.79
+      }
+    },
+    {
+      "section_id": "ch05.6",
+      "parent_id": "ch05",
+      "title": "暖通设计",
+      "level": 2,
+      "summary": "1设计依据",
+      "coverage_topics": [
+        "室外设计参数（寒冷地区，站台名称—朝阳）：",
+        "室内设计参数：",
+        "通风区域设计参数",
+        "冷热源系统设计",
+        "禁止独立燃气锅炉",
+        "要求可再生能源供热装机比例达到60%，并给予资金"
+      ],
+      "cited_standards": [
+        "GB50736-2012",
+        "GB55015-2021",
+        "GB50016-2014",
+        "GB51251-2017",
+        "GB55037-2022",
+        "GB 50352-2019",
+        "GB5536-2022",
+        "GB 55031-2022",
+        "GB 55016-2021",
+        "GB55010-2021",
+        "GB50189-2015",
+        "GB50176-2016"
+      ],
+      "table_schemas": [
+        {
+          "columns": [
+            "站名—朝阳",
+            "夏季",
+            "冬季"
+          ],
+          "rows": 11
+        },
+        {
+          "columns": [
+            "房间名称",
+            "夏季",
+            "冬季",
+            "新风量",
+            "噪声"
+          ],
+          "rows": 21
+        },
+        {
+          "columns": [
+            "房间名称",
+            "换气次数",
+            "备注"
+          ],
+          "rows": 14
+        }
+      ],
+      "role_mix": {},
+      "writing_mode": "标准+计算",
+      "chars": 2467,
+      "chunk_id": "chk_ch05_6",
+      "char_budget": {
+        "chars": 2467,
+        "share_pct": 2.69
+      }
+    },
+    {
+      "section_id": "ch05.7",
+      "parent_id": "ch05",
+      "title": "初步能源系统设计方案",
+      "level": 2,
+      "summary": "设计依据",
+      "coverage_topics": [
+        "设计依据",
+        "项目冷热负荷",
+        "末端空调系统供回水温度",
+        "浅层地热能资源条件",
+        "场地内换热孔布设条件",
+        "地埋换热系统参数",
+        "地源热泵系统供冷供热能力测算",
+        "初步设计方案",
+        "方案设计概述",
+        "能源系统配置"
+      ],
+      "cited_standards": [
+        "GB 50366-2009",
+        "GB 50736-2012",
+        "京发改〔2023〕1309号",
+        "GB 55015-2021",
+        "DB111488-2018",
+        "GB 50067-2014",
+        "GB51251-2017",
+        "GB15930",
+        "GB11835",
+        "GB50981-2014",
+        "GB55002-2021"
+      ],
+      "table_schemas": [
+        {
+          "columns": [
+            "供热供冷建筑面积（m2）",
+            "冷指标（W/m2）",
+            "冷负荷（kW）",
+            "热指标（W/m2）",
+            "热负荷（kW）"
+          ],
+          "rows": 2
+        },
+        {
+          "columns": [
+            "每延米换热量",
+            "夏季56W/m，冬季36W/m"
+          ],
+          "rows": 5
+        },
+        {
+          "columns": [
+            "名称",
+            "冬季供热",
+            "夏季供冷",
+            "备注"
+          ],
+          "rows": 5
+        },
+        {
+          "columns": [
+            "主机设备",
+            "供冷量（kW）",
+            "供冷负荷占比",
+            "供热量（kW）",
+            "供热负荷占比"
+          ],
+          "rows": 4
+        },
+        {
+          "columns": [
+            "地源热泵子系统"
+          ],
+          "rows": 27
+        },
+        {
+          "columns": [
+            "序号",
+            "设备名称",
+            "单台电量（kW）",
+            "数量",
+            "单位",
+            "合计",
+            "备注"
+          ],
+          "rows": 9
+        }
+      ],
+      "role_mix": {},
+      "writing_mode": "标准+计算",
+      "chars": 16701,
+      "chunk_id": "chk_ch05_7",
+      "char_budget": {
+        "chars": 16701,
+        "share_pct": 18.22
+      }
+    },
+    {
+      "section_id": "ch05.8",
+      "parent_id": "ch05",
+      "title": "电气设计",
+      "level": 2,
+      "summary": "1设计依据",
+      "coverage_topics": [
+        "供电电源",
+        "用电负荷估算",
+        "电费计量",
+        "无功补偿",
+        "接地型式",
+        "电梯采用双路供电，末端切换，电梯控制箱由厂家配套",
+        "建筑物包括以下照明种类：正常照明、应急照明等。",
+        "设计范围",
+        "规划设计指导思想",
+        "综合布线系统"
+      ],
+      "cited_standards": [
+        "GB55002-2021",
+        "GB55015-2021",
+        "GB55016-2021",
+        "GB55024-2022",
+        "GB55029-2022",
+        "GB55036-2022",
+        "GB55037-2022",
+        "GB55019-2021",
+        "GB50016",
+        "GB50067",
+        "JGJ100-2015",
+        "GB 50189-2015"
+      ],
+      "table_schemas": [
+        {
+          "columns": [
+            "房间名称",
+            "照度(Lx)",
+            "功率密度值(w/m2)"
+          ],
+          "rows": 7
+        }
+      ],
+      "role_mix": {},
+      "writing_mode": "标准+计算",
+      "chars": 11094,
+      "chunk_id": "chk_ch05_8",
+      "char_budget": {
+        "chars": 11094,
+        "share_pct": 12.1
+      }
+    },
+    {
+      "section_id": "ch05.9",
+      "parent_id": "ch05",
+      "title": "室外工程",
+      "level": 2,
+      "summary": "本项目需建设室外配套工程包括运动场[数值]，道路广场[数值]，绿化工程[数值]，围墙[数值]，大门[数值]；",
+      "coverage_topics": [
+        "需建设室外配套工程包括运动场"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "输入": 14,
+        "可复用": 5
+      },
+      "writing_mode": "输入",
+      "chars": 563,
+      "chunk_id": "chk_ch05_9",
+      "char_budget": {
+        "chars": 563,
+        "share_pct": 0.61
+      }
+    },
+    {
+      "section_id": "ch05.10",
+      "parent_id": "ch05",
+      "title": "设计阶段",
+      "level": 2,
+      "summary": "1.可视化、参数化建模：基于BIM模型辅助各专业施工图出图，并保证各专业设计BIM模型和相应的专业设计图纸一致。三维设计让所有的项目参与人员都能够直观的看到设计的过程和成果，三维模型需包含几何及非几何信息，如材料、尺寸、",
+      "coverage_topics": [
+        "工程量统计及投资分析。"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 513,
+      "chunk_id": "chk_ch05_10",
+      "char_budget": {
+        "chars": 513,
+        "share_pct": 0.56
+      }
+    },
+    {
+      "section_id": "ch05.11",
+      "parent_id": "ch05",
+      "title": "施工阶段",
+      "level": 2,
+      "summary": "创建基于BIM的协同工作环境，解决工程实际问题，保障施工落地及模实一致性。对施工实施阶段进行全过程信息化管理。不限于以下要求：",
+      "coverage_topics": [
+        "创建基于BIM的协同工作环境"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 475,
+      "chunk_id": "chk_ch05_11",
+      "char_budget": {
+        "chars": 475,
+        "share_pct": 0.52
+      }
+    },
+    {
+      "section_id": "ch05.12",
+      "parent_id": "ch05",
+      "title": "运维阶段",
+      "level": 2,
+      "summary": "BIM模型除满足竣工验收交付要求外，可根据合约要求，为运营维护管理提供下列信息：",
+      "coverage_topics": [
+        "根据运营维护要求补充、拆分模型以满足运营维护模型"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "可复用": 6
+      },
+      "writing_mode": "可复用",
+      "chars": 242,
+      "chunk_id": "chk_ch05_12",
+      "char_budget": {
+        "chars": 242,
+        "share_pct": 0.26
+      }
+    },
+    {
+      "section_id": "ch05.13",
+      "parent_id": "ch05",
+      "title": "项目组织机构",
+      "level": 2,
+      "summary": "项目法人组建方案",
+      "coverage_topics": [
+        "项目法人组建方案",
+        "项目财务管理",
+        "设置项目财务机构，配备专门负责人员。",
+        "严格按照财务制度使用资金，确保专款专用。",
+        "建立项目审计制度，定期检查项目财务状况。",
+        "项目设备物资管理",
+        "项目工程管理"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 643,
+      "chunk_id": "chk_ch05_13",
+      "char_budget": {
+        "chars": 643,
+        "share_pct": 0.7
+      }
+    },
+    {
+      "section_id": "ch05.14",
+      "parent_id": "ch05",
+      "title": "项目建设工期",
+      "level": 2,
+      "summary": "按照项目的施工顺序、相互衔接关系及资金情况，在安排建设进度时，依据建设资金到位情况，科学合理地安排各个工程环节的实施进度，缩短建设周期，合理使用资金、控制工程成本。考虑气候季节性特点和天气对施工的影响，研究制定科学合理的",
+      "coverage_topics": [
+        "项目实施进度安排",
+        "项目实施进度表"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 377,
+      "chunk_id": "chk_ch05_14",
+      "char_budget": {
+        "chars": 377,
+        "share_pct": 0.41
+      }
+    },
+    {
+      "section_id": "ch05.15",
+      "parent_id": "ch05",
+      "title": "项目招标方案",
+      "level": 2,
+      "summary": "本项目的建设主体为北京市朝阳区教育服务保障中心，使用朝阳区基本建设资金进行工程建设，所以本项目的设计、施工、监理和设备、重要材料采购等按照《中华人民共和国建筑法》、《中华人民共和国招标投标法》、《工程建设项目招标范围和规",
+      "coverage_topics": [
+        "的建设主体为北京市朝阳区教育服务保障"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "标准": 4
+      },
+      "writing_mode": "标准",
+      "chars": 255,
+      "chunk_id": "chk_ch05_15",
+      "char_budget": {
+        "chars": 255,
+        "share_pct": 0.28
+      }
+    },
+    {
+      "section_id": "ch05.16",
+      "parent_id": "ch05",
+      "title": "基本原则",
+      "level": 2,
+      "summary": "为使本项目降低造价，应严格执行国家各项基本建设程序，推行全面质量管理，严把每道工序质量关，加强技术指导和检查、验收工作。并能按期优质顺利完成，建设时必须对所有工程项目都采取招标方式选择施工队伍和供应商。项目土建工程和设备",
+      "coverage_topics": [
+        "为使降低造价"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "可复用": 130
+      },
+      "writing_mode": "可复用",
+      "chars": 156,
+      "chunk_id": "chk_ch05_16",
+      "char_budget": {
+        "chars": 156,
+        "share_pct": 0.17
+      }
+    },
+    {
+      "section_id": "ch05.17",
+      "parent_id": "ch05",
+      "title": "技术原则",
+      "level": 2,
+      "summary": "对各投标文件中的技术方案应作技术经济分析比较，优选技术经济效果最好的方案。通过对比各方案的质量保障、工期长短、主要材料耗用量对本项目总体规划的影响等优选建设方案。",
+      "coverage_topics": [
+        "对各投标文件中的技术方案应作技术经济"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 81,
+      "chunk_id": "chk_ch05_17",
+      "char_budget": {
+        "chars": 81,
+        "share_pct": 0.09
+      }
+    },
+    {
+      "section_id": "ch05.18",
+      "parent_id": "ch05",
+      "title": "合同原则",
+      "level": 2,
+      "summary": "建设过程中重视合同管理，严格规范合同条文，充分把握与投资作发展有关的事项，如应明确合同总价的计算方法；明确合同价调整范围和程序；明确付款方式和程序；明确各工程价款结算方式；明确有关投资责任（如隐蔽工程复验费和停工损失等）",
+      "coverage_topics": [
+        "施工主要包括土建施工、设备安装、装饰装修等。"
+      ],
+      "cited_standards": [],
+      "table_schemas": [
+        {
+          "columns": [
+            "采购细项",
+            "单项合同估算金额（万元）",
+            "招标方式(公开招标或邀请招标)",
+            "招标组织形式(自行招标或委托招标",
+            "不采用招标形式",
+            "备注"
+          ],
+          "rows": 10
+        }
+      ],
+      "role_mix": {
+        "标准": 4
+      },
+      "writing_mode": "标准",
+      "chars": 541,
+      "chunk_id": "chk_ch05_18",
+      "char_budget": {
+        "chars": 541,
+        "share_pct": 0.59
+      }
+    },
+    {
+      "section_id": "ch06",
+      "parent_id": "",
+      "title": "项目运营方案",
+      "level": 1,
+      "summary": "运营模式选择",
+      "coverage_topics": [
+        "人力资源配置",
+        "专业技术培训",
+        "消防安全",
+        "劳动安全与卫生"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "输入": 12
+      },
+      "writing_mode": "输入",
+      "chars": 6595,
+      "chunk_id": "chk_ch06",
+      "char_budget": {
+        "chars": 6595,
+        "share_pct": 7.19
+      }
+    },
+    {
+      "section_id": "ch06.1",
+      "parent_id": "ch06",
+      "title": "人力资源配置",
+      "level": 2,
+      "summary": "项目建成后预计定员为[数值]，包括有学校管理人员、财务人员、各科任课教师、后勤人员等，人员来源是由朝阳区教委引进入驻本项目的学校负责组织、安排解决。",
+      "coverage_topics": [
+        "建成后预计定员为84人"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 73,
+      "chunk_id": "chk_ch06_1",
+      "char_budget": {
+        "chars": 73,
+        "share_pct": 0.08
+      }
+    },
+    {
+      "section_id": "ch06.2",
+      "parent_id": "ch06",
+      "title": "专业技术培训",
+      "level": 2,
+      "summary": "专业技术培训分为上岗培训、定期培训、专项培训等。每个上岗员工需进行定期的集中培训，经考试合格后才能上岗工作。定期培训是按项目定员制定出培训计划，按高级、中级、初级定时间、分批次进行技术培训。通过培训使人员结构和专业技术水",
+      "coverage_topics": [
+        "专业技术培训分为上岗培训、定期培训、"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 125,
+      "chunk_id": "chk_ch06_2",
+      "char_budget": {
+        "chars": 125,
+        "share_pct": 0.14
+      }
+    },
+    {
+      "section_id": "ch06.3",
+      "parent_id": "ch06",
+      "title": "消防安全",
+      "level": 2,
+      "summary": "1.消防给水设计",
+      "coverage_topics": [
+        "消防给水设计",
+        "消防水量",
+        "消防水源",
+        "室外消火栓给水系统",
+        "室内消火栓给水系统",
+        "自动喷淋灭火系统：",
+        "灭火器配置设计",
+        "气体灭火系统"
+      ],
+      "cited_standards": [
+        "GB5135"
+      ],
+      "table_schemas": [
+        {
+          "columns": [
+            "序号",
+            "消防系统名称",
+            "消防用水量标准",
+            "火灾延续时间",
+            "一次灭火用水量",
+            "备注"
+          ],
+          "rows": 5
+        },
+        {
+          "columns": [
+            "序号",
+            "场所",
+            "火灾类型",
+            "灭火级别",
+            "危险等级",
+            "灭火器型号",
+            "配置灭火器数量",
+            "保护距离"
+          ],
+          "rows": 7
+        }
+      ],
+      "role_mix": {},
+      "writing_mode": "标准+计算",
+      "chars": 2797,
+      "chunk_id": "chk_ch06_3",
+      "char_budget": {
+        "chars": 2797,
+        "share_pct": 3.05
+      }
+    },
+    {
+      "section_id": "ch06.4",
+      "parent_id": "ch06",
+      "title": "劳动安全与卫生",
+      "level": 2,
+      "summary": "安全措施",
+      "coverage_topics": [
+        "安全措施",
+        "建筑安全",
+        "电气安全",
+        "安防",
+        "卫生安全防护",
+        "给排水卫生防护",
+        "生活给水",
+        "生活污水排放",
+        "通风、空调及采暖安全防护",
+        "电气安全防护"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 3557,
+      "chunk_id": "chk_ch06_4",
+      "char_budget": {
+        "chars": 3557,
+        "share_pct": 3.88
+      }
+    },
+    {
+      "section_id": "ch07",
+      "parent_id": "",
+      "title": "项目投融资与财务方案",
+      "level": 1,
+      "summary": "投资估算",
+      "coverage_topics": [
+        "编制依据",
+        "编制范围",
+        "投资估算说明",
+        "投资估算表"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "可复用": 688
+      },
+      "writing_mode": "可复用",
+      "chars": 1727,
+      "chunk_id": "chk_ch07",
+      "char_budget": {
+        "chars": 1727,
+        "share_pct": 1.88
+      }
+    },
+    {
+      "section_id": "ch07.1",
+      "parent_id": "ch07",
+      "title": "编制依据",
+      "level": 2,
+      "summary": "本报告中的投资估算是依照国家和北京市关于固定资产投资的有关规定进行，投资估算所需的各项参数是依照国家和北京市有关规定的要求，并参照同类项目建设的实际情况予以确定。投资估算需的各种基础数据均由承建单位或相关单位提供。",
+      "coverage_topics": [
+        "《投资项目可行性研究指南》计办投资〔2002〕1",
+        "《建设项目经济评价方法与参数（第三版）》",
+        "《建设工程工程量清单计算规范》（GB50500-",
+        "《投资项目经济咨询评估指南》咨经〔1998〕11",
+        "《市政工程设计估算算编制办法》",
+        "工、料、机市场价格，建筑、工艺及附属设备的市场价",
+        "政府有关部门、金融机构等部门发布的价格指数、利率",
+        "其它相关文件、定额规范等。"
+      ],
+      "cited_standards": [
+        "GB50500-2013"
+      ],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "标准约束",
+      "chars": 318,
+      "chunk_id": "chk_ch07_1",
+      "char_budget": {
+        "chars": 318,
+        "share_pct": 0.35
+      }
+    },
+    {
+      "section_id": "ch07.2",
+      "parent_id": "ch07",
+      "title": "编制范围",
+      "level": 2,
+      "summary": "本项目投资估算分为工程费、工程建设其他费及预备费共三部分，其中工程费又根据不同建筑物、不同功能划分为建筑工程、设备安装工程、设备购置、室外工程、拆除工程等子项。",
+      "coverage_topics": [
+        "投资估算分为工程费、工程建设其他费及"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "可复用": 29
+      },
+      "writing_mode": "可复用",
+      "chars": 80,
+      "chunk_id": "chk_ch07_2",
+      "char_budget": {
+        "chars": 80,
+        "share_pct": 0.09
+      }
+    },
+    {
+      "section_id": "ch07.3",
+      "parent_id": "ch07",
+      "title": "投资估算说明",
+      "level": 2,
+      "summary": "工程费",
+      "coverage_topics": [
+        "工程费",
+        "工程建设其他费",
+        "预备费"
+      ],
+      "cited_standards": [
+        "财建〔2016〕504号"
+      ],
+      "table_schemas": [],
+      "role_mix": {
+        "可复用": 659
+      },
+      "writing_mode": "可复用",
+      "chars": 1296,
+      "chunk_id": "chk_ch07_3",
+      "char_budget": {
+        "chars": 1296,
+        "share_pct": 1.41
+      }
+    },
+    {
+      "section_id": "ch07.4",
+      "parent_id": "ch07",
+      "title": "投资估算表",
+      "level": 2,
+      "summary": "详见附表1。",
+      "coverage_topics": [
+        "详见附表1"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 29,
+      "chunk_id": "chk_ch07_4",
+      "char_budget": {
+        "chars": 29,
+        "share_pct": 0.03
+      }
+    },
+    {
+      "section_id": "ch08",
+      "parent_id": "",
+      "title": "影响效果分析",
+      "level": 1,
+      "summary": "社会影响分析",
+      "coverage_topics": [
+        "本项目的实施将有利于社会的和谐发展与民生改善",
+        "项目建设将引入名校品牌，促进区域教育结构布局的调",
+        "项目的建设有利于服务朝阳区发展定位，为区域经济社",
+        "标准规范与指导原则",
+        "项目场址环境现状",
+        "项目建设与运营对环境的影响",
+        "环境保护措施",
+        "环境影响初步结论",
+        "项目所在地能源供应情况",
+        "能源消耗分析",
+        "节能",
+        "节水"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {
+        "AI推理": 6,
+        "可复用": 173
+      },
+      "writing_mode": "可复用",
+      "chars": 6224,
+      "chunk_id": "chk_ch08",
+      "char_budget": {
+        "chars": 6224,
+        "share_pct": 6.79
+      }
+    },
+    {
+      "section_id": "ch08.1",
+      "parent_id": "ch08",
+      "title": "标准规范与指导原则",
+      "level": 2,
+      "summary": "环境保护标准规范",
+      "coverage_topics": [
+        "环境保护标准规范",
+        "环境保护指导原则",
+        "符合国家环境保护法律、法规和环境功能规划的要求。",
+        "坚持污染物排放总量控制和达标排放的要求。"
+      ],
+      "cited_standards": [
+        "GB12523-2011",
+        "GB12348-2008",
+        "GB18483-2001",
+        "GB3096-2008",
+        "GB3095-2012",
+        "GB/T14848-2017",
+        "GB10070",
+        "GB 3095-2012",
+        "GB3838-2002",
+        "GB3096-1993",
+        "GB8978-1996"
+      ],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "标准约束",
+      "chars": 674,
+      "chunk_id": "chk_ch08_1",
+      "char_budget": {
+        "chars": 674,
+        "share_pct": 0.74
+      }
+    },
+    {
+      "section_id": "ch08.2",
+      "parent_id": "ch08",
+      "title": "项目场址环境现状",
+      "level": 2,
+      "summary": "本项目位于[某地块/项目]地区，辖区四季分明，自然破坏力极低，周边亦没有污染源分布，环境质量较好。",
+      "coverage_topics": [
+        "位于地区"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 47,
+      "chunk_id": "chk_ch08_2",
+      "char_budget": {
+        "chars": 47,
+        "share_pct": 0.05
+      }
+    },
+    {
+      "section_id": "ch08.3",
+      "parent_id": "ch08",
+      "title": "项目建设与运营对环境的影响",
+      "level": 2,
+      "summary": "施工期对环境的影响",
+      "coverage_topics": [
+        "施工期对环境的影响",
+        "施工扬尘污染对环境的影响",
+        "施工噪声环境影响",
+        "施工水污染环境影响",
+        "施工固体废物环境影响",
+        "运营期对环境的影响",
+        "大气污染",
+        "污水排放",
+        "设备噪声",
+        "固体废弃物"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 906,
+      "chunk_id": "chk_ch08_3",
+      "char_budget": {
+        "chars": 906,
+        "share_pct": 0.99
+      }
+    },
+    {
+      "section_id": "ch08.4",
+      "parent_id": "ch08",
+      "title": "环境保护措施",
+      "level": 2,
+      "summary": "本项目建设将充分体现“以人为本”理念。构建 “绿色”的校园环境，严格执行国家和北京市颁布的各项有关环境保护的规定、标准，并采取以下环境保护措施：",
+      "coverage_topics": [
+        "施工期间的污染防治",
+        "施工扬尘防治措施",
+        "施工噪声防治措施",
+        "施工水污染防治措施",
+        "施工固体废物防治措施",
+        "运营期间的污染防治",
+        "其它环境保护措施",
+        "在项目的总体规划设计中，将校园内各建筑退用地红线"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 1344,
+      "chunk_id": "chk_ch08_4",
+      "char_budget": {
+        "chars": 1344,
+        "share_pct": 1.47
+      }
+    },
+    {
+      "section_id": "ch08.5",
+      "parent_id": "ch08",
+      "title": "环境影响初步结论",
+      "level": 2,
+      "summary": "本项目为学校，本身不对环境和周边公共建筑产生重大破坏影响。施工期间以及运营期间对环境产生的轻微污染只要采取相应措施处理后，不会对当地周边环境造成破坏。建议施工单位及建设单位在本工程项目建设过程中加强管理，尽量减少粉尘、噪",
+      "coverage_topics": [
+        "为学校"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 143,
+      "chunk_id": "chk_ch08_5",
+      "char_budget": {
+        "chars": 143,
+        "share_pct": 0.16
+      }
+    },
+    {
+      "section_id": "ch08.6",
+      "parent_id": "ch08",
+      "title": "项目所在地能源供应情况",
+      "level": 2,
+      "summary": "项目使用能源品种的选用原则",
+      "coverage_topics": [
+        "项目使用能源品种的选用原则",
+        "项目所在地能源供应条件",
+        "供水",
+        "供电",
+        "电力负荷",
+        "电源和电压",
+        "建筑配电",
+        "供热"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 637,
+      "chunk_id": "chk_ch08_6",
+      "char_budget": {
+        "chars": 637,
+        "share_pct": 0.69
+      }
+    },
+    {
+      "section_id": "ch08.7",
+      "parent_id": "ch08",
+      "title": "能源消耗分析",
+      "level": 2,
+      "summary": "1.本项目能源资源消费主要是电、新鲜水。",
+      "coverage_topics": [
+        "本项目能源资源消费主要是电、新鲜水。"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 248,
+      "chunk_id": "chk_ch08_7",
+      "char_budget": {
+        "chars": 248,
+        "share_pct": 0.27
+      }
+    },
+    {
+      "section_id": "ch08.8",
+      "parent_id": "ch08",
+      "title": "节能",
+      "level": 2,
+      "summary": "本项目照明、地源热泵、公用设备主要耗用电能，食堂耗用燃气。",
+      "coverage_topics": [
+        "照明、地源热泵、公用设备主要耗用电能"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 567,
+      "chunk_id": "chk_ch08_8",
+      "char_budget": {
+        "chars": 567,
+        "share_pct": 0.62
+      }
+    },
+    {
+      "section_id": "ch08.9",
+      "parent_id": "ch08",
+      "title": "节水",
+      "level": 2,
+      "summary": "1.项目用水分析",
+      "coverage_topics": [
+        "项目用水分析",
+        "使用低阻力阀门和倒流防止器，减少管道局部水头损失",
+        "卫生洁具采用一级节水能效。",
+        "加强计量，促进节约用水。"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 317,
+      "chunk_id": "chk_ch08_9",
+      "char_budget": {
+        "chars": 317,
+        "share_pct": 0.35
+      }
+    },
+    {
+      "section_id": "ch09",
+      "parent_id": "",
+      "title": "项目风险管控方案",
+      "level": 1,
+      "summary": "风险识别与评价",
+      "coverage_topics": [
+        "资金筹措风险",
+        "建设进度风险",
+        "工程质量风险",
+        "安全卫生风险",
+        "风险因素评价",
+        "风险综合评价",
+        "资金筹措风险",
+        "工程进度风险",
+        "工程质量风险",
+        "安全卫生风险"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 3278,
+      "chunk_id": "chk_ch09",
+      "char_budget": {
+        "chars": 3278,
+        "share_pct": 3.58
+      }
+    },
+    {
+      "section_id": "ch09.1",
+      "parent_id": "ch09",
+      "title": "资金筹措风险",
+      "level": 2,
+      "summary": "本项目所需建设资金约为XXXX万元，项目建设周期较长，在此期间存在原材料涨价、劳动力成本上升、技术升级等因素造成成本增加，导致项目投资超出预期的风险。",
+      "coverage_topics": [
+        "所需建设资金约为XXXX万元"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 75,
+      "chunk_id": "chk_ch09_1",
+      "char_budget": {
+        "chars": 75,
+        "share_pct": 0.08
+      }
+    },
+    {
+      "section_id": "ch09.2",
+      "parent_id": "ch09",
+      "title": "建设进度风险",
+      "level": 2,
+      "summary": "鉴于项目目前准备阶段和实施过程中尚有很多不确定问题存在。而工程的管理手段也将影响到项目本身的工期，如果工程管理效率不高、协调不利，也将制约项目的工期进展。",
+      "coverage_topics": [
+        "鉴于目前准备阶段和实施过程中尚有很多"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 77,
+      "chunk_id": "chk_ch09_2",
+      "char_budget": {
+        "chars": 77,
+        "share_pct": 0.08
+      }
+    },
+    {
+      "section_id": "ch09.3",
+      "parent_id": "ch09",
+      "title": "工程质量风险",
+      "level": 2,
+      "summary": "产生项目工程质量问题的原因主要来自于项目管理水平、设计任务书的条件深度、设计质量和施工企业的质量管理水平、技术手段和能力，也来自于工期紧张可能造成的非正常施工操作，以及项目所需各种材料的品质保证。",
+      "coverage_topics": [
+        "产生工程质量问题的原因主要来自于管理"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 98,
+      "chunk_id": "chk_ch09_3",
+      "char_budget": {
+        "chars": 98,
+        "share_pct": 0.11
+      }
+    },
+    {
+      "section_id": "ch09.4",
+      "parent_id": "ch09",
+      "title": "安全卫生风险",
+      "level": 2,
+      "summary": "1.危害因素及危害程度分析",
+      "coverage_topics": [
+        "危害因素及危害程度分析",
+        "安全与卫生措施",
+        "可采用先进的计算机IC出入管理系统，实现安全保卫",
+        "用专业保安公司做好安全保卫工作。",
+        "对新风系统设计足够的新风量（每人每小时不小于40",
+        "校园设置火灾自动报警系统和安全监控系统，提高安全",
+        "建筑抗震设防裂度高于本地区1度。",
+        "在园内设医务室、检查和隔离室。",
+        "设置专门的安全管理机构，建立必要、合理的安全卫生"
+      ],
+      "cited_standards": [
+        "GB50057"
+      ],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "标准约束",
+      "chars": 898,
+      "chunk_id": "chk_ch09_4",
+      "char_budget": {
+        "chars": 898,
+        "share_pct": 0.98
+      }
+    },
+    {
+      "section_id": "ch09.5",
+      "parent_id": "ch09",
+      "title": "风险因素评价",
+      "level": 2,
+      "summary": "按照风险因素发生的可能性，可将风险发生概率划分为很高、较高、中等、较低、很低五个等级，可依据经验或预测进行确定。按照风险发生后对项目的影响大小，将风险影响程度划分为严重、较大、中等、较小、可忽略五个等级。",
+      "coverage_topics": [
+        "按照风险因素发生的可能性"
+      ],
+      "cited_standards": [],
+      "table_schemas": [
+        {
+          "columns": [
+            "序号",
+            "风险因素",
+            "可能性分级",
+            "后果分级"
+          ],
+          "rows": 5
+        }
+      ],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 112,
+      "chunk_id": "chk_ch09_5",
+      "char_budget": {
+        "chars": 112,
+        "share_pct": 0.12
+      }
+    },
+    {
+      "section_id": "ch09.6",
+      "parent_id": "ch09",
+      "title": "风险综合评价",
+      "level": 2,
+      "summary": "在对单个风险因素进行评价的基础上，运用“风险矩阵”对项目风险进行综合评价。",
+      "coverage_topics": [
+        "在对单个风险因素进行评价的基础上"
+      ],
+      "cited_standards": [],
+      "table_schemas": [
+        {
+          "columns": [
+            "后果分级"
+          ],
+          "rows": 8
+        }
+      ],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 201,
+      "chunk_id": "chk_ch09_6",
+      "char_budget": {
+        "chars": 201,
+        "share_pct": 0.22
+      }
+    },
+    {
+      "section_id": "ch09.7",
+      "parent_id": "ch09",
+      "title": "资金筹措风险",
+      "level": 2,
+      "summary": "1.要尽可能控制项目的投资，特别是在设计阶段，因为设计阶段对投资控制的影响达到整个工程造价控制的[数值]，所以本项目投资控制的关键在设计阶段。设计阶段，要密切关注设计的建设规模、设备选型和装修标准，尽可能采用限额设计和标准",
+      "coverage_topics": [
+        "1.要尽可能控制的投资"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 326,
+      "chunk_id": "chk_ch09_7",
+      "char_budget": {
+        "chars": 326,
+        "share_pct": 0.36
+      }
+    },
+    {
+      "section_id": "ch09.8",
+      "parent_id": "ch09",
+      "title": "工程进度风险",
+      "level": 2,
+      "summary": "为了减少或降低影响项目工期正常进展的风险和因素，须针对不同影响因素制定相应的防范措施，准备相应的预案。重要的是在整个项目实施过程中的各个阶段，其工期安排应留有一定的弹性。其次是要安排好各个阶段的工作衔接问题。在本项目中要",
+      "coverage_topics": [
+        "为了减少或降低影响工期正常进展的风险"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 223,
+      "chunk_id": "chk_ch09_8",
+      "char_budget": {
+        "chars": 223,
+        "share_pct": 0.24
+      }
+    },
+    {
+      "section_id": "ch09.9",
+      "parent_id": "ch09",
+      "title": "工程质量风险",
+      "level": 2,
+      "summary": "1.应把好设计、施工、监理等队伍选择的各个环节，所有的合作和服务关系，均按市场经济条件下依法签订的合约加以控制，建立违约赔偿制度，从而将质量风险影响因素降到最小程度。",
+      "coverage_topics": [
+        "1.应把好设计、施工、监理等队伍选择"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 224,
+      "chunk_id": "chk_ch09_9",
+      "char_budget": {
+        "chars": 224,
+        "share_pct": 0.24
+      }
+    },
+    {
+      "section_id": "ch09.10",
+      "parent_id": "ch09",
+      "title": "安全卫生风险",
+      "level": 2,
+      "summary": "1.劳动用工",
+      "coverage_topics": [
+        "劳动用工",
+        "安全、卫生与职业健康",
+        "严格按照施工风险应急预案进行风险应急响应，避免风"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 813,
+      "chunk_id": "chk_ch09_10",
+      "char_budget": {
+        "chars": 813,
+        "share_pct": 0.89
+      }
+    },
+    {
+      "section_id": "ch10",
+      "parent_id": "",
+      "title": "研究结论及建议",
+      "level": 1,
+      "summary": "结论",
+      "coverage_topics": [
+        "项目建成后办学规模为24班完全中学，增加学位10"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 779,
+      "chunk_id": "chk_ch10",
+      "char_budget": {
+        "chars": 779,
+        "share_pct": 0.85
+      }
+    },
+    {
+      "section_id": "ch11",
+      "parent_id": "",
+      "title": "附表",
+      "level": 1,
+      "summary": "附表1：投资估算表",
+      "coverage_topics": [
+        "附表1：投资估算表"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 14,
+      "chunk_id": "chk_ch11",
+      "char_budget": {
+        "chars": 14,
+        "share_pct": 0.02
+      }
+    },
+    {
+      "section_id": "ch12",
+      "parent_id": "",
+      "title": "附图",
+      "level": 1,
+      "summary": "附图1 总平面图",
+      "coverage_topics": [
+        "附图1 总平面图"
+      ],
+      "cited_standards": [],
+      "table_schemas": [],
+      "role_mix": {},
+      "writing_mode": "可复用",
+      "chars": 83,
+      "chunk_id": "chk_ch12",
+      "char_budget": {
+        "chars": 83,
+        "share_pct": 0.09
+      }
+    }
+  ]
+}

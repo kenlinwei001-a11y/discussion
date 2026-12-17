@@ -374,13 +374,17 @@
         <svg class="ic ic-sm" style="opacity:0.55" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </div>
       <div class="app-switcher" id="appSwitcher">
-        <div class="sec-kicker" style="padding:4px 8px 6px;">可研智写套件 · 空间切换</div>
-        <div class="sw-item" onclick="closeSwitcher();showToast('前往「可研写作台」（12 个在途项目）')">
-          <div><div style="font-weight:650;font-size:13px;">可研写作台</div><div style="font-size:11px;color:var(--ink-3);">项目编制 · 12 个在途项目</div></div>
+        <div class="sec-kicker" style="padding:4px 8px 6px;">可研智写套件 · 独立系统切换</div>
+        <a class="sw-item" style="text-decoration:none;color:inherit;" href="../docs/writing-harness-workspace.html">
+          <div><div style="font-weight:650;font-size:13px;">可研写作台</div><div style="font-size:11px;color:var(--ink-3);">项目编制与推演写作</div></div>
           <span class="pill pill-slate-outline">写作端</span>
-        </div>
+        </a>
+        <a class="sw-item" style="text-decoration:none;color:inherit;" href="../pageindex/precedent-vault-workspace.html">
+          <div><div style="font-weight:650;font-size:13px;">历史判例库</div><div style="font-size:11px;color:var(--ink-3);">单篇过会终稿索引与跨篇检索</div></div>
+          <span class="pill pill-slate-outline">判例库</span>
+        </a>
         <div class="sw-item current" onclick="closeSwitcher()">
-          <div><div style="font-weight:650;font-size:13px;">知识工坊</div><div style="font-size:11px;color:var(--ink-3);">单人快速制作行业模板</div></div>
+          <div><div style="font-weight:650;font-size:13px;">知识工坊</div><div style="font-size:11px;color:var(--ink-3);">类别通用指标、算式与范例库</div></div>
           <span class="pill pill-slate">当前</span>
         </div>
       </div>

@@ -1,0 +1,115 @@
+{
+  "schema_version": "pageindex-case-manifest-v1",
+  "case_id": "case-jiangtai-202511",
+  "title": "朝阳区将台乡1016-031地块完全中学建设项目可研（过会终稿）",
+  "source_file": "media_1797491585482_0bd9efd6.docx",
+  "report_date": "2025-11",
+  "build_nature": "新建",
+  "sector_path": "教育 / 基础教育 / 完全中学",
+  "region_scope": "北京-朝阳",
+  "scale_metrics": {
+    "site_area_m2": 24000.0,
+    "total_area_m2": 27428.57,
+    "underground_area_m2": 8228.0,
+    "total_inv_wan": 22652.79,
+    "raw_indicators": {
+      "班级": {
+        "value": "24",
+        "unit": "个"
+      },
+      "招生人数": {
+        "value": "1080",
+        "unit": "人"
+      },
+      "总用地面积": {
+        "value": "24000",
+        "unit": "m2"
+      },
+      "总建筑面积": {
+        "value": "27428.57",
+        "unit": "m2"
+      },
+      "地上面积": {
+        "value": "19200",
+        "unit": "m2"
+      },
+      "地下面积": {
+        "value": "8228",
+        "unit": "m2"
+      },
+      "容积率": {
+        "value": "0.8",
+        "unit": ""
+      },
+      "基底占地面积": {
+        "value": "7200",
+        "unit": "m2"
+      },
+      "建筑密度": {
+        "value": "30",
+        "unit": "%"
+      },
+      "绿地面积": {
+        "value": "7200",
+        "unit": "m2"
+      },
+      "绿地率": {
+        "value": "30",
+        "unit": "%"
+      },
+      "建筑高度": {
+        "value": "18",
+        "unit": "m"
+      },
+      "人防停车位": {
+        "value": "45",
+        "unit": "个"
+      }
+    }
+  },
+  "cost_benchmark": {
+    "eng_unit_cost_yuan_m2": 7171,
+    "total_unit_cost_yuan_m2": 8259,
+    "underground_area_ratio_pct": 30.0,
+    "other_fee_rate_pct": 9.68,
+    "reserve_fee_rate_pct": 5.0,
+    "price_base_period": "2024年度北京市造价指导标准"
+  },
+  "category_tags": [
+    "建筑工程-教学楼",
+    "建筑工程-食堂",
+    "建筑工程-风雨操场",
+    "建筑工程-人防车库",
+    "建筑工程-实验室",
+    "建筑工程-宿舍",
+    "#绿建三星",
+    "#地源热泵",
+    "#用地紧缺集约论证",
+    "#海绵城市"
+  ],
+  "detected_case_entities": [
+    "1016-031地块",
+    "有限公司承担将台乡",
+    "项目团队围绕将台乡",
+    "北京市朝阳区将台乡",
+    "评估现有中小学",
+    "朝阳区将台乡",
+    "具备新建中学",
+    "地块完全中学",
+    "科学测算学校",
+    "公办完全中学",
+    "推动将台乡",
+    "酒仙桥南街",
+    "新建学校",
+    "注册城乡",
+    "将台东路",
+    "驼房营路",
+    "将台乡"
+  ],
+  "stats": {
+    "paragraphs": 1698,
+    "tree_nodes": 105,
+    "chunks": 105,
+    "index_elapsed_ms": 2415.9
+  }
+}
