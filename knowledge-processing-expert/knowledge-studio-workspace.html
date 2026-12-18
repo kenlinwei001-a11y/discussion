@@ -350,7 +350,24 @@
   }
   .meta-field input:focus, .meta-field select:focus, .meta-field textarea:focus { border-color: var(--tone-slate); background: #FFF; }
   .meta-field input[readonly] { background: rgba(20,21,21,0.035); color: var(--ink-3); font-family: var(--font-mono); font-size: 12px; }
-  .inline-inp { width: 100%; padding: 4px 7px; border-radius: 7px; border: 1px solid var(--tone-slate-bd); background: #FFF; font-family: inherit; font-size: 12px; color: var(--ink); outline: none; }
+  .inline-inp { width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--tone-slate-bd); background: #FFF; font-family: inherit; font-size: 12.5px; color: var(--ink); outline: none; }
+  .edit-wrap { position: relative; width: 100%; display: flex; align-items: stretch; }
+  .inline-area {
+    width: 100%; min-height: 62px; padding: 8px 30px 8px 10px; border-radius: 9px;
+    border: 1px solid var(--tone-slate-bd); background: #FFF; font-family: inherit;
+    font-size: 12.5px; line-height: 1.58; color: var(--ink); outline: none; resize: vertical;
+    box-shadow: inset 0 1px 2px rgba(20,21,21,0.03);
+  }
+  .inline-area:focus { border-color: var(--tone-slate-deep); box-shadow: 0 0 0 2px rgba(100,134,149,0.16); }
+  .inline-area.tall { min-height: 98px; }
+  .inline-area.compact { min-height: 44px; }
+  .exp-icon-btn {
+    position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 6px;
+    border: 1px solid rgba(100,134,149,0.22); background: rgba(248,250,252,0.92); color: var(--tone-slate-deep);
+    display: grid; place-items: center; cursor: pointer; opacity: 0.82; transition: all 0.15s;
+  }
+  .exp-icon-btn:hover { opacity: 1; background: var(--tone-slate-bg); border-color: var(--tone-slate); transform: scale(1.05); }
+  .exp-icon-btn svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .act-link { border: none; background: transparent; cursor: pointer; font-size: 11.5px; font-weight: 600; color: var(--tone-slate-deep); padding: 2px 5px; border-radius: 6px; }
   .act-link:hover { background: var(--tone-slate-bg); }
   .act-link.del { color: var(--tone-terra-deep); }
@@ -710,8 +727,11 @@
               <div id="metaStdList" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
             </div>
             <div class="meta-field" style="margin-top:10px;">
-              <label>适用范围与描述</label>
-              <textarea id="metaDesc" rows="2" oninput="onMetaChange()">适用于政府投资新建完全中学可研编制，定义必填提资指标、规模推导算式、工程选型规则与通用脱敏范例。</textarea>
+              <label style="display:flex;justify-content:space-between;align-items:center;"><span>适用范围与描述</span></label>
+              <div class="edit-wrap">
+                <textarea id="metaDesc" class="inline-area" rows="3" oninput="autoGrowEl(this);onMetaChange()">适用于政府投资新建完全中学可研编制，定义必填提资指标、规模推导算式、工程选型规则与通用脱敏范例。</textarea>
+                <button type="button" class="exp-icon-btn" title="放大编辑" onclick="openExpandEditor('metaDesc','适用范围与描述')"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+              </div>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--glass-border);font-size:11.5px;color:var(--ink-3);flex-wrap:wrap;gap:8px;">
               <span id="metaAuditLine">维护人：当前用户 · 最近同步：刚刚 · 13 项规则完整性校验通过</span>
@@ -822,6 +842,25 @@
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="btn btn-glass" onclick="closeStdModal()">取消</button>
       <button class="btn btn-obsidian" onclick="confirmStdScope()">确认并匹配</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPANDED FIELD EDITOR MODAL (UNIVERSAL FOR ALL EDIT INPUTS) -->
+<div class="modal-mask" id="fieldExpandModal">
+  <div class="modal-box" style="width:680px;max-width:94vw;display:flex;flex-direction:column;gap:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:15px;" id="expModalTitle">放大编辑</strong>
+      <button class="r-del" style="font-size:20px;" onclick="closeExpandEditor()">×</button>
+    </div>
+    <textarea id="expModalArea" style="width:100%;min-height:250px;padding:12px 14px;border-radius:12px;border:1px solid var(--tone-slate-bd);background:#FFF;font-family:inherit;font-size:13.5px;line-height:1.72;color:var(--ink);outline:none;resize:vertical;"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:11.5px;color:var(--ink-3);" id="expModalHint">支持多行换行输入，点击「完成回填」写回原编辑框</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-glass" onclick="closeExpandEditor()">取消</button>
+        <button class="btn btn-slate" id="expApplyOnlyBtn" onclick="applyExpandEditor(false)">完成回填</button>
+        <button class="btn btn-obsidian" id="expApplySaveBtn" onclick="applyExpandEditor(true)">回填并保存</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1266,16 +1305,76 @@
   // View 2 Tables & Cards — Full Manual Edit + Delete + Add (Auto-Synced to KB)
   let editFieldIdx = -1, editLogicIdx = -1, editRejIdx = -1, currentSnipCh = 'ch05';
 
+  // Universal Taller Multi-Line Edit Box + Corner Expand Icon + Expanded Modal
+  let activeExpandTargetId = '', activeExpandSaveFn = null;
+  function escAttr(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function editBox(id, val, label, opts = {}) {
+    const sizeCls = opts.tall ? 'tall' : (opts.compact ? 'compact' : '');
+    const styleW = opts.width ? `style="min-width:${opts.width};"` : '';
+    const ph = opts.placeholder ? `placeholder="${escAttr(opts.placeholder)}"` : '';
+    const saveExpr = opts.saveCall ? opts.saveCall.replace(/"/g, '&quot;') : '';
+    return `<div class="edit-wrap" ${styleW}>
+      <textarea id="${id}" class="inline-area ${sizeCls}" ${ph} oninput="autoGrowEl(this)">${escAttr(val)}</textarea>
+      <button type="button" class="exp-icon-btn" title="放大编辑「${escAttr(label)}」" onclick="event.stopPropagation();openExpandEditor('${id}','${escAttr(label).replace(/'/g,"\\'")}','${saveExpr}')">
+        <svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </button>
+    </div>`;
+  }
+  function autoGrowEl(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    const minH = el.classList.contains('tall') ? 98 : (el.classList.contains('compact') ? 44 : 62);
+    el.style.height = Math.max(minH, Math.min(el.scrollHeight + 4, 280)) + 'px';
+  }
+  function fitAllEditAreas() {
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.inline-area').forEach(autoGrowEl);
+    });
+  }
+  function openExpandEditor(targetId, label, saveCallStr) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    activeExpandTargetId = targetId;
+    activeExpandSaveFn = saveCallStr || '';
+    document.getElementById('expModalTitle').textContent = '放大编辑 · ' + (label || '内容');
+    const area = document.getElementById('expModalArea');
+    area.value = el.value || '';
+    document.getElementById('expApplySaveBtn').style.display = activeExpandSaveFn ? 'inline-flex' : 'none';
+    document.getElementById('fieldExpandModal').classList.add('open');
+    setTimeout(() => area.focus(), 40);
+  }
+  function closeExpandEditor() {
+    document.getElementById('fieldExpandModal').classList.remove('open');
+    activeExpandTargetId = '';
+    activeExpandSaveFn = '';
+  }
+  function applyExpandEditor(andSave) {
+    const el = document.getElementById(activeExpandTargetId);
+    const val = document.getElementById('expModalArea').value;
+    const saveCode = activeExpandSaveFn;
+    if (el) {
+      el.value = val;
+      autoGrowEl(el);
+      if (activeExpandTargetId === 'metaDesc') onMetaChange();
+    }
+    closeExpandEditor();
+    if (andSave && saveCode) {
+      try { Function(saveCode)(); } catch (err) { console.error(err); }
+    }
+  }
+
   function renderShapeTable() {
     document.getElementById('shapeTbody').innerHTML = shapeSlots.map((s,i)=>{
       if (i === editFieldIdx) {
         return `<tr onclick="event.stopPropagation()">
-          <td><div style="display:flex;gap:4px;"><input id="ef_name" class="inline-inp" value="${s.name}"/><input id="ef_unit" class="inline-inp" style="width:68px;" value="${s.unit}"/></div></td>
-          <td><strong>${s.value||'-'}</strong> <span style="font-size:11px;color:var(--ink-3)">${s.unit}</span></td>
-          <td><input id="ef_alias" class="inline-inp" value="${s.aliases.join('、')}"/></td>
-          <td><input id="ef_anti" class="inline-inp" value="${s.anti.join(' / ')}"/></td>
-          <td><button class="ios-toggle ${s.req?'on':''}" onclick="shapeSlots[${i}].req=!shapeSlots[${i}].req;renderShapeTable()"></button></td>
-          <td style="white-space:nowrap;"><button class="act-link" onclick="saveFieldEdit(${i})">保存</button><button class="act-link" onclick="editFieldIdx=-1;renderShapeTable()">取消</button></td>
+          <td><div style="display:flex;flex-direction:column;gap:6px;">${editBox('ef_name', s.name, '指标名称', {compact:true, saveCall:`saveFieldEdit(${i})`})}${editBox('ef_unit', s.unit, '计量单位', {compact:true, placeholder:'单位', saveCall:`saveFieldEdit(${i})`})}</div></td>
+          <td style="vertical-align:top;padding-top:14px;"><strong>${s.value||'-'}</strong> <span style="font-size:11px;color:var(--ink-3)">${s.unit}</span></td>
+          <td>${editBox('ef_alias', s.aliases.join('、'), '同义词（顿号或换行分隔）', {saveCall:`saveFieldEdit(${i})`})}</td>
+          <td>${editBox('ef_anti', s.anti.join(' / '), '排除词（斜杠或换行分隔）', {saveCall:`saveFieldEdit(${i})`})}</td>
+          <td style="vertical-align:top;padding-top:14px;"><button class="ios-toggle ${s.req?'on':''}" onclick="shapeSlots[${i}].req=!shapeSlots[${i}].req;renderShapeTable()"></button></td>
+          <td style="white-space:nowrap;vertical-align:top;padding-top:12px;"><button class="act-link" onclick="saveFieldEdit(${i})">保存</button><button class="act-link" onclick="editFieldIdx=-1;renderShapeTable()">取消</button></td>
         </tr>`;
       }
       return `<tr class="clickable ${i===selectedSlotIdx?'selected':''}" onclick="selectedSlotIdx=${i};renderShapeTable();openSourcePreview('${s.key}');">
@@ -1287,12 +1386,13 @@
         <td onclick="event.stopPropagation()" style="white-space:nowrap;"><button class="act-link" onclick="editFieldIdx=${i};renderShapeTable()">编辑</button><button class="act-link del" onclick="deleteFieldRow(${i})">删除</button></td>
       </tr>`;
     }).join('');
+    fitAllEditAreas();
   }
   function saveFieldEdit(i) {
     shapeSlots[i].name = document.getElementById('ef_name').value.trim() || shapeSlots[i].name;
     shapeSlots[i].unit = document.getElementById('ef_unit').value.trim() || '-';
-    shapeSlots[i].aliases = document.getElementById('ef_alias').value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
-    shapeSlots[i].anti = document.getElementById('ef_anti').value.split(/[/、,，]/).map(x=>x.trim()).filter(Boolean);
+    shapeSlots[i].aliases = document.getElementById('ef_alias').value.split(/[\n、,，]+/).map(x=>x.trim()).filter(Boolean);
+    shapeSlots[i].anti = document.getElementById('ef_anti').value.split(/[\n/、,，]+/).map(x=>x.trim()).filter(Boolean);
     editFieldIdx = -1; renderShapeTable(); markSynced('已保存指标修改');
   }
   function deleteFieldRow(i) {
@@ -1327,11 +1427,11 @@
     });
     const stdItemsHtml = matchedStds.length ? matchedStds.map(({ b, gi }) => {
       if (gi === editSecStdIdx) {
-        return `<div style="display:grid;grid-template-columns:130px 1.1fr 1.3fr auto;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.92);border:1px solid var(--tone-slate-bd);">
-          <input id="ess_disc" class="inline-inp" placeholder="专业/子节（如：结构抗震）" value="${b.discipline || ''}"/>
-          <input id="ess_codes" class="inline-inp" placeholder="标准编号（以 / 或 、分隔）" value="${(b.standards || []).join(' / ')}"/>
-          <input id="ess_role" class="inline-inp" placeholder="绑定约束范围与要求" value="${b.binding_role || ''}"/>
-          <div style="white-space:nowrap;display:flex;gap:4px;">
+        return `<div style="display:grid;grid-template-columns:150px 1.1fr 1.3fr auto;gap:8px;align-items:start;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.94);border:1px solid var(--tone-slate-bd);">
+          ${editBox('ess_disc', b.discipline || '', '专业或子节名称', {compact:true, placeholder:'如：结构抗震', saveCall:`saveChapterStdBind(${gi})`})}
+          ${editBox('ess_codes', (b.standards || []).join(' / '), '绑定标准编号（以 / 或换行分隔）', {saveCall:`saveChapterStdBind(${gi})`})}
+          ${editBox('ess_role', b.binding_role || '', '绑定约束范围与要求', {saveCall:`saveChapterStdBind(${gi})`})}
+          <div style="white-space:nowrap;display:flex;gap:4px;padding-top:4px;">
             <button class="btn btn-obsidian btn-sm" onclick="saveChapterStdBind(${gi})">保存</button>
             <button class="btn btn-glass btn-sm" onclick="cancelChapterStdBind(${gi})">取消</button>
           </div>
@@ -1363,11 +1463,11 @@
     const rowsHtml = (ch.subsections || []).map((sub, si) => {
       if (si === editSubsecIdx) {
         return `<tr onclick="event.stopPropagation()">
-          <td><input id="es_title" class="inline-inp" value="${sub.title}"/></td>
-          <td><input id="es_status" class="inline-inp" style="width:96px;" value="${sub.status}"/></td>
-          <td><input id="es_route" class="inline-inp" style="width:96px;" value="${sub.route}"/></td>
-          <td><input id="es_points" class="inline-inp" value="${(sub.points||[]).join('；')}"/></td>
-          <td style="white-space:nowrap;"><button class="act-link" onclick="saveSubsecEdit(${si})">保存</button><button class="act-link" onclick="editSubsecIdx=-1;renderStatutoryChapters()">取消</button></td>
+          <td style="vertical-align:top;min-width:170px;">${editBox('es_title', sub.title, '建议子章节名称', {saveCall:`saveSubsecEdit(${si})`})}</td>
+          <td style="vertical-align:top;min-width:120px;">${editBox('es_status', sub.status, '必选 / 裁剪属性', {compact:true, saveCall:`saveSubsecEdit(${si})`})}</td>
+          <td style="vertical-align:top;min-width:120px;">${editBox('es_route', sub.route, '执行路由', {compact:true, saveCall:`saveSubsecEdit(${si})`})}</td>
+          <td style="vertical-align:top;min-width:290px;">${editBox('es_points', (sub.points||[]).join('\n'), '覆盖内容要点（每行或分号分隔一条）', {tall:true, saveCall:`saveSubsecEdit(${si})`})}</td>
+          <td style="white-space:nowrap;vertical-align:top;padding-top:10px;"><button class="act-link" onclick="saveSubsecEdit(${si})">保存</button><button class="act-link" onclick="editSubsecIdx=-1;renderStatutoryChapters()">取消</button></td>
         </tr>`;
       }
       const condNote = sub.na_declaration ? `<div style="margin-top:4px;font-size:11px;color:var(--tone-terra-deep);">裁剪声明：${sub.na_declaration}</div>` : '';
@@ -1390,6 +1490,7 @@
         <thead><tr><th>建议子章节</th><th>必选 / 裁剪属性</th><th>执行路由</th><th>覆盖内容要点与产出表</th><th>操作</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>`;
+    fitAllEditAreas();
   }
   function saveSubsecEdit(si) {
     const ch = statutoryChaptersData[activeStatChIdx];
@@ -1397,7 +1498,7 @@
     sub.title = document.getElementById('es_title').value.trim() || sub.title;
     sub.status = document.getElementById('es_status').value.trim() || sub.status;
     sub.route = document.getElementById('es_route').value.trim() || sub.route;
-    sub.points = document.getElementById('es_points').value.split(/[；;]/).map(x=>x.trim()).filter(Boolean);
+    sub.points = document.getElementById('es_points').value.split(/[\n；;]+/).map(x=>x.trim()).filter(Boolean);
     editSubsecIdx = -1; renderStatutoryChapters(); markSynced('已保存子章节要点');
   }
   function deleteSubsec(si) {
@@ -1448,7 +1549,7 @@
     const item = sectionStdBindingsData[gi];
     if (!item) return;
     const disc = (document.getElementById('ess_disc')?.value || '').trim();
-    const codes = (document.getElementById('ess_codes')?.value || '').split(/[/、,，;；]/).map(s => s.trim()).filter(Boolean);
+    const codes = (document.getElementById('ess_codes')?.value || '').split(/[\n/、,，;；]+/).map(s => s.trim()).filter(Boolean);
     const role = (document.getElementById('ess_role')?.value || '').trim();
     if (!codes.length) { showToast('请至少填写 1 项标准编号或名称'); return; }
     item.discipline = disc || item.discipline || '专业标准';
@@ -1495,11 +1596,11 @@
     tb.innerHTML = crossChapterDagData.map((d, i) => {
       if (i === editDagIdx) {
         return `<tr onclick="event.stopPropagation()">
-          <td><input id="ed_type" class="inline-inp" style="width:92px;" value="${d.type_cn}"/></td>
-          <td><div style="display:flex;gap:4px;"><input id="ed_from" class="inline-inp" value="${d.from_sec}"/><input id="ed_to" class="inline-inp" value="${d.to_sec}"/></div></td>
-          <td><input id="ed_slots" class="inline-inp" value="${(d.slots||[]).join(', ')}"/></td>
-          <td><input id="ed_assert" class="inline-inp" value="${d.assertion}"/></td>
-          <td style="white-space:nowrap;"><button class="act-link" onclick="saveDagEdit(${i})">保存</button><button class="act-link" onclick="editDagIdx=-1;renderDagTable()">取消</button></td>
+          <td style="vertical-align:top;min-width:118px;">${editBox('ed_type', d.type_cn, '关联类型', {compact:true, saveCall:`saveDagEdit(${i})`})}</td>
+          <td style="vertical-align:top;min-width:190px;"><div style="display:flex;flex-direction:column;gap:6px;">${editBox('ed_from', d.from_sec, '源章节', {compact:true, saveCall:`saveDagEdit(${i})`})}${editBox('ed_to', d.to_sec, '目标章节', {compact:true, saveCall:`saveDagEdit(${i})`})}</div></td>
+          <td style="vertical-align:top;min-width:150px;">${editBox('ed_slots', (d.slots||[]).join(', '), '传递变量（逗号或换行分隔）', {saveCall:`saveDagEdit(${i})`})}</td>
+          <td style="vertical-align:top;min-width:250px;">${editBox('ed_assert', d.assertion, '跨章一致性规则', {tall:true, saveCall:`saveDagEdit(${i})`})}</td>
+          <td style="white-space:nowrap;vertical-align:top;padding-top:10px;"><button class="act-link" onclick="saveDagEdit(${i})">保存</button><button class="act-link" onclick="editDagIdx=-1;renderDagTable()">取消</button></td>
         </tr>`;
       }
       return `<tr class="clickable" onclick="openSourcePreview('${d.srcKey||'chp_0'}')">
@@ -1510,12 +1611,13 @@
         <td onclick="event.stopPropagation()" style="white-space:nowrap;"><button class="act-link" onclick="editDagIdx=${i};renderDagTable()">编辑</button><button class="act-link del" onclick="crossChapterDagData.splice(${i},1);renderDagTable();markSynced('已删除跨章关联')">删除</button></td>
       </tr>`;
     }).join('');
+    fitAllEditAreas();
   }
   function saveDagEdit(i) {
     crossChapterDagData[i].type_cn = document.getElementById('ed_type').value.trim() || crossChapterDagData[i].type_cn;
     crossChapterDagData[i].from_sec = document.getElementById('ed_from').value.trim() || crossChapterDagData[i].from_sec;
     crossChapterDagData[i].to_sec = document.getElementById('ed_to').value.trim() || crossChapterDagData[i].to_sec;
-    crossChapterDagData[i].slots = document.getElementById('ed_slots').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+    crossChapterDagData[i].slots = document.getElementById('ed_slots').value.split(/[\n,，、]+/).map(x=>x.trim()).filter(Boolean);
     crossChapterDagData[i].assertion = document.getElementById('ed_assert').value.trim();
     editDagIdx = -1; renderDagTable(); markSynced('已保存跨章关联关系');
   }
@@ -1530,11 +1632,11 @@
     tb.innerHTML = intakeGatesData.map((g, i) => {
       if (i === editIntakeIdx) {
         return `<tr onclick="event.stopPropagation()">
-          <td><input id="ei_name" class="inline-inp" value="${g.name}"/></td>
-          <td><input id="ei_sec" class="inline-inp" style="width:96px;" value="${g.target_sec}"/></td>
-          <td><input id="ei_miss" class="inline-inp" value="${g.if_missing}"/></td>
-          <td><input id="ei_ask" class="inline-inp" value="${g.agent_prompt}"/></td>
-          <td style="white-space:nowrap;"><button class="act-link" onclick="saveIntakeEdit(${i})">保存</button><button class="act-link" onclick="editIntakeIdx=-1;renderIntakeTable()">取消</button></td>
+          <td style="vertical-align:top;min-width:155px;">${editBox('ei_name', g.name, '提资要件 / 单体探针', {saveCall:`saveIntakeEdit(${i})`})}</td>
+          <td style="vertical-align:top;min-width:110px;">${editBox('ei_sec', g.target_sec, '作用章节', {compact:true, saveCall:`saveIntakeEdit(${i})`})}</td>
+          <td style="vertical-align:top;min-width:210px;">${editBox('ei_miss', g.if_missing, '缺件处置策略', {tall:true, saveCall:`saveIntakeEdit(${i})`})}</td>
+          <td style="vertical-align:top;min-width:220px;">${editBox('ei_ask', g.agent_prompt, '追问提示', {tall:true, saveCall:`saveIntakeEdit(${i})`})}</td>
+          <td style="white-space:nowrap;vertical-align:top;padding-top:10px;"><button class="act-link" onclick="saveIntakeEdit(${i})">保存</button><button class="act-link" onclick="editIntakeIdx=-1;renderIntakeTable()">取消</button></td>
         </tr>`;
       }
       return `<tr>
@@ -1545,6 +1647,7 @@
         <td style="white-space:nowrap;"><button class="act-link" onclick="editIntakeIdx=${i};renderIntakeTable()">编辑</button><button class="act-link del" onclick="intakeGatesData.splice(${i},1);renderIntakeTable();markSynced('已删除提资规则')">删除</button></td>
       </tr>`;
     }).join('');
+    fitAllEditAreas();
   }
   function saveIntakeEdit(i) {
     intakeGatesData[i].name = document.getElementById('ei_name').value.trim() || intakeGatesData[i].name;
@@ -1564,11 +1667,11 @@
     tb.innerHTML = policySlotsData.map((p, i) => {
       if (i === editPolicyIdx) {
         return `<tr onclick="event.stopPropagation()">
-          <td><input id="ep_arch" class="inline-inp" value="${p.archetype}"/></td>
-          <td><input id="ep_sec" class="inline-inp" style="width:98px;" value="${(p.bound_sections||[]).join(', ')}"/></td>
-          <td><input id="ep_role" class="inline-inp" value="${p.argument_role}（门槛：${p.relevance_gate}）"/></td>
-          <td><input id="ep_tpl" class="inline-inp" value="${p.agent_search_template}"/></td>
-          <td style="white-space:nowrap;"><button class="act-link" onclick="savePolicyEdit(${i})">保存</button><button class="act-link" onclick="editPolicyIdx=-1;renderPolicyTable()">取消</button></td>
+          <td style="vertical-align:top;min-width:160px;">${editBox('ep_arch', p.archetype, '政策类型名称', {saveCall:`savePolicyEdit(${i})`})}</td>
+          <td style="vertical-align:top;min-width:115px;">${editBox('ep_sec', (p.bound_sections||[]).join(', '), '绑定章节', {compact:true, saveCall:`savePolicyEdit(${i})`})}</td>
+          <td style="vertical-align:top;min-width:240px;">${editBox('ep_role', p.argument_role, '论证用途与准入门槛', {tall:true, saveCall:`savePolicyEdit(${i})`})}</td>
+          <td style="vertical-align:top;min-width:190px;">${editBox('ep_tpl', p.agent_search_template, '检索词模板', {saveCall:`savePolicyEdit(${i})`})}</td>
+          <td style="white-space:nowrap;vertical-align:top;padding-top:10px;"><button class="act-link" onclick="savePolicyEdit(${i})">保存</button><button class="act-link" onclick="editPolicyIdx=-1;renderPolicyTable()">取消</button></td>
         </tr>`;
       }
       const ex = (p.sample_instances_stripped||[]).length ? `<div style="margin-top:3px;font-size:11px;color:var(--ink-3);">样本已剥离个案名：${p.sample_instances_stripped.slice(0,2).join('、')}</div>` : '';
@@ -1580,10 +1683,11 @@
         <td style="white-space:nowrap;"><button class="act-link" onclick="editPolicyIdx=${i};renderPolicyTable()">编辑</button><button class="act-link del" onclick="policySlotsData.splice(${i},1);renderPolicyTable();markSynced('已删除政策类型')">删除</button></td>
       </tr>`;
     }).join('');
+    fitAllEditAreas();
   }
   function savePolicyEdit(i) {
     policySlotsData[i].archetype = document.getElementById('ep_arch').value.trim() || policySlotsData[i].archetype;
-    policySlotsData[i].bound_sections = document.getElementById('ep_sec').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+    policySlotsData[i].bound_sections = document.getElementById('ep_sec').value.split(/[\n,，、]+/).map(x=>x.trim()).filter(Boolean);
     policySlotsData[i].argument_role = document.getElementById('ep_role').value.trim();
     policySlotsData[i].agent_search_template = document.getElementById('ep_tpl').value.trim();
     editPolicyIdx = -1; renderPolicyTable(); markSynced('已保存抽象政策类型');
@@ -1639,12 +1743,12 @@
       if (activeLogicFam !== '全部' && (s.family || '引用标准') !== activeLogicFam) return '';
       if (i === editLogicIdx) {
         return `<tr onclick="event.stopPropagation()">
-          <td><input id="el_kind" class="inline-inp" style="width:76px;" value="${s.kind}"/></td>
-          <td><input id="el_content" class="inline-inp" value="${s.content}"/></td>
-          <td><input id="el_clause" class="inline-inp" value="${s.clause}"/></td>
-          <td style="font-size:11.5px;color:var(--ink-2);">${s.check}</td>
-          <td><button class="ios-toggle ${s.on?'on':''}" onclick="stdLinksData[${i}].on=!stdLinksData[${i}].on;renderStdLinks()"></button></td>
-          <td style="white-space:nowrap;"><button class="act-link" onclick="saveLogicEdit(${i})">保存</button><button class="act-link" onclick="editLogicIdx=-1;renderStdLinks()">取消</button></td>
+          <td style="vertical-align:top;min-width:106px;">${editBox('el_kind', s.kind, '规则类型', {compact:true, saveCall:`saveLogicEdit(${i})`})}</td>
+          <td style="vertical-align:top;min-width:260px;">${editBox('el_content', s.content, '表达式 / 约束条件', {tall:true, saveCall:`saveLogicEdit(${i})`})}</td>
+          <td style="vertical-align:top;min-width:170px;">${editBox('el_clause', s.clause, '依据标准条款', {saveCall:`saveLogicEdit(${i})`})}</td>
+          <td style="font-size:11.5px;color:var(--ink-2);vertical-align:top;padding-top:10px;">${s.check}</td>
+          <td style="vertical-align:top;padding-top:10px;"><button class="ios-toggle ${s.on?'on':''}" onclick="stdLinksData[${i}].on=!stdLinksData[${i}].on;renderStdLinks()"></button></td>
+          <td style="white-space:nowrap;vertical-align:top;padding-top:10px;"><button class="act-link" onclick="saveLogicEdit(${i})">保存</button><button class="act-link" onclick="editLogicIdx=-1;renderStdLinks()">取消</button></td>
         </tr>`;
       }
       return `<tr class="clickable ${i===selectedStdIdx?'selected':''}" onclick="selectedStdIdx=${i};renderStdLinks();openSourcePreview('${s.srcKey}');">
@@ -1656,6 +1760,7 @@
         <td onclick="event.stopPropagation()" style="white-space:nowrap;"><button class="act-link" onclick="editLogicIdx=${i};renderStdLinks()">编辑</button><button class="act-link del" onclick="deleteLogicRow(${i})">删除</button></td>
       </tr>`;
     }).join('');
+    fitAllEditAreas();
   }
   function saveLogicEdit(i) {
     stdLinksData[i].kind = document.getElementById('el_kind').value.trim() || '约束';
@@ -1677,9 +1782,12 @@
     document.getElementById('rejList').innerHTML = rejItems.map((r,i)=>{
       if (i === editRejIdx) {
         return `<div class="logic-card selected" onclick="event.stopPropagation()">
-          <div style="display:flex;gap:6px;"><input id="er_title" class="inline-inp" value="${r.title}"/><input id="er_ch" class="inline-inp" style="width:82px;" value="${r.ch}"/></div>
-          <input id="er_q" class="inline-inp" value="${r.q}" placeholder="批注内容"/>
-          <input id="er_a" class="inline-inp" value="${r.a}" placeholder="写作属性"/>
+          <div style="display:grid;grid-template-columns:1fr 120px;gap:6px;">
+            ${editBox('er_title', r.title, '要点标题', {compact:true, saveCall:`saveRejEdit(${i})`})}
+            ${editBox('er_ch', r.ch, '所属章节', {compact:true, saveCall:`saveRejEdit(${i})`})}
+          </div>
+          ${editBox('er_q', r.q, '批注内容', {tall:true, placeholder:'批注内容', saveCall:`saveRejEdit(${i})`})}
+          ${editBox('er_a', r.a, '写作属性与处置要求', {compact:true, placeholder:'写作属性', saveCall:`saveRejEdit(${i})`})}
           <div style="display:flex;justify-content:flex-end;gap:6px;"><button class="btn btn-glass btn-sm" onclick="editRejIdx=-1;renderRejList()">取消</button><button class="btn btn-obsidian btn-sm" onclick="saveRejEdit(${i})">保存</button></div>
         </div>`;
       }
@@ -1696,6 +1804,7 @@
         <div style="font-size:12px;color:var(--ink-2);">写作属性：<span class="pill pill-slate">${r.a}</span></div>
       </div>`;
     }).join('');
+    fitAllEditAreas();
   }
   function saveRejEdit(i) {
     rejItems[i].title = document.getElementById('er_title').value.trim() || rejItems[i].title;
@@ -1782,12 +1891,12 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn ${c.decision==='采纳 A'?'btn-slate':'btn-glass'} btn-sm" onclick="setConf(${i},'采纳 A')">采纳 A</button>
           <button class="btn ${c.decision==='采纳 B'?'btn-slate':'btn-glass'} btn-sm" onclick="setConf(${i},'采纳 B')">采纳 B</button>
-          <button class="btn btn-glass btn-sm" onclick="document.getElementById('custRow_${i}').classList.toggle('open')">自定义修正</button>
+          <button class="btn btn-glass btn-sm" onclick="const r=document.getElementById('custRow_${i}');r.classList.toggle('open');fitAllEditAreas();">自定义修正</button>
           <button class="btn ${c.decision==='个案忽略'?'btn-slate':'btn-terra'} btn-sm" onclick="setConf(${i},'个案忽略')">标记为个案并忽略</button>
         </div>
-        <div class="custom-edit-row" id="custRow_${i}">
-          <input id="custIn_${i}" placeholder="输入标准口径..." value="${c.customValue}" />
-          <button class="btn btn-obsidian btn-sm" onclick="saveCustomConf(${i})">保存</button>
+        <div class="custom-edit-row" id="custRow_${i}" style="align-items:flex-start;">
+          ${editBox('custIn_'+i, c.customValue, c.id + ' · 自定义标准口径', {placeholder:'输入标准口径...', saveCall:`saveCustomConf(${i})`})}
+          <button class="btn btn-obsidian btn-sm" style="margin-top:4px;" onclick="saveCustomConf(${i})">保存</button>
         </div>
       </div>`).join('');
   }
