@@ -133,8 +133,19 @@
     box-shadow: 0 8px 28px rgba(15, 23, 30, 0.06), var(--glass-rim);
     padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; z-index: 20;
   }
-  .bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.2px; white-space: nowrap; }
+  .bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; position: relative; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.2px; white-space: nowrap; cursor: pointer; padding: 5px 8px; border-radius: 10px; }
+  .brand:hover { background: rgba(20,21,21,0.045); }
+  .app-switcher {
+    position: absolute; top: 46px; left: 0; width: 296px; z-index: 95;
+    background: rgba(255,255,255,0.94); backdrop-filter: blur(40px) saturate(200%);
+    border: 1px solid var(--glass-border-strong); border-radius: 16px;
+    box-shadow: 0 24px 56px rgba(15,23,30,0.16), var(--glass-rim); padding: 8px; display: none;
+  }
+  .app-switcher.open { display: block; }
+  .sw-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px; border-radius: 11px; cursor: pointer; text-decoration: none; color: inherit; }
+  .sw-item:hover { background: rgba(100,134,149,0.10); }
+  .sw-item.current { background: rgba(100,134,149,0.14); }
   .brand-icon {
     width: 26px; height: 26px; border-radius: 8px;
     background: linear-gradient(145deg, #27292B, #141515); color: #FFF;
@@ -484,9 +495,25 @@
   <!-- TOP BAR -->
   <header class="global-bar">
     <div class="bar-left">
-      <div class="brand">
+      <div class="brand" onclick="toggleAppSwitcher(event)">
         <div class="brand-icon">III</div>
         <span>可研智写</span>
+        <span style="font-size:11px;opacity:0.55;">▾</span>
+      </div>
+      <div class="app-switcher" id="appSwitcher">
+        <div style="font-size:11px;font-weight:700;color:var(--ink-3);padding:4px 8px 6px;">可研智写套件 · 独立系统切换</div>
+        <div class="sw-item current" onclick="document.getElementById('appSwitcher').classList.remove('open')">
+          <div><div style="font-weight:650;font-size:13px;">可研写作台</div><div style="font-size:11px;color:var(--ink-3);">项目编制与推演写作</div></div>
+          <span class="pill ok">当前</span>
+        </div>
+        <a class="sw-item" href="../pageindex/precedent-vault-workspace.html">
+          <div><div style="font-weight:650;font-size:13px;">历史判例库</div><div style="font-size:11px;color:var(--ink-3);">子章节关键内容、字数与文体参考库</div></div>
+          <span class="pill neutral">判例库</span>
+        </a>
+        <a class="sw-item" href="../knowledge-processing-expert/knowledge-studio-workspace.html">
+          <div><div style="font-weight:650;font-size:13px;">报告模版</div><div style="font-size:11px;color:var(--ink-3);">类别通用章节、算式与规则模版</div></div>
+          <span class="pill neutral">模版库</span>
+        </a>
       </div>
       <span class="sep">/</span>
       <span class="proj-name" title="朝阳区将台乡亮马J新建学校项目">朝阳区将台乡亮马J新建学校</span>
@@ -541,6 +568,7 @@
           <button class="btn btn-sm" id="btn-ribbon-toggle" onclick="toggleWordRibbon()" title="展开/收起排版工具栏（选中文字也会自动浮现格式条）">Aa 格式</button>
           <button class="btn btn-sm" id="btn-lens-toggle" onclick="toggleLensBar()" title="按不同规范与政策高亮对应正文段落">§ 依据透镜</button>
           <button class="btn btn-sm" id="btn-fact-strip" onclick="toggleFactStrip()">⊞ 参数对照</button>
+          <button class="btn btn-sm btn-slate" id="btn-precedent-mode" onclick="togglePrecedentSourceMode()" title="点击切换：有匹配判例时优先按子章节动态检索；未建库或无匹配判例时自动回退内置静态基准">判例源：动态判例库（已匹配）</button>
         </div>
         <div class="ws-tools-right">
           <button class="btn btn-sm" onclick="openSlashMenuAtBtn(event)" title="敲 / 也可随时呼出 12 个快捷命令">/ 命令</button>
@@ -2004,7 +2032,28 @@
   function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
   function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => t.classList.remove('show'), 2400); }
 
+  let useDynamicPrecedentVault = true;
+  function toggleAppSwitcher(e) {
+    e.stopPropagation();
+    document.getElementById('appSwitcher').classList.toggle('open');
+  }
+  function togglePrecedentSourceMode() {
+    useDynamicPrecedentVault = !useDynamicPrecedentVault;
+    const btn = document.getElementById('btn-precedent-mode');
+    if (useDynamicPrecedentVault) {
+      btn.className = 'btn btn-sm btn-slate';
+      btn.textContent = '判例源：动态判例库（已匹配）';
+      toast('已切换为「动态判例库优先」：按最小子章节检索覆盖要点、字数区间与文体措辞');
+    } else {
+      btn.className = 'btn btn-sm';
+      btn.textContent = '判例源：静态预置基准（冷启动兜底）';
+      toast('未选定/未匹配动态判例库：已自动无缝回退至插件内置静态参考树与章节标杆切片');
+    }
+  }
+
   document.addEventListener('click', (e) => {
+    const sw = document.getElementById('appSwitcher');
+    if (sw) sw.classList.remove('open');
     const pop = document.getElementById('slot-popover');
     if (pop.classList.contains('open') && !pop.contains(e.target) && !e.target.classList.contains('slot-chip')) closePopover();
     const sm = document.getElementById('slash-menu');

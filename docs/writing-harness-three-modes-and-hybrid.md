@@ -46,7 +46,7 @@
 | :--- | :---: | :--- |
 | **1. 物理存储统一为 `project.db`** | **🟢 零改动（0 天）** | 纯后端内部收口，所有 REST API 路径与返回 JSON 结构保持 100% 不变。 |
 | **2. `adapters/model_runtime/` 隔离 + `gate_cli.py` 双宿主门禁** | **🟢 零改动（0 天）** | 纯后端与 Agent 运行时改造，前端无感知。 |
-| **3. 垂类插件化（`plugins/<vertical-id>/`）** | **🟢 极小（<1 小时）** | 仅在「新建项目」表单增加 1 个 `vertical_id` 下拉传参（MVP 默认填 `feasibility-k12-school` 或 `feasibility-edu-research` 即可）；**选定垂类模板时，后端自动同步挂载该插件内置的 PageIndex 脱敏参考树 `ref_tree.json`（前端零额外改动）**。 |
+| **3. 垂类插件化与判例参考双轨挂载（`plugins/<vertical-id>/` + 动态判例库 MCP）** | **🟢 极小（<1 小时）** | 仅在「新建项目」表单提供 `vertical_id` 下拉与可选的 `selected_case_ids[]`（历史判例选择）：① **有选定/命中动态判例库时**，写作 Agent 优先通过 MCP 按最小子章节颗粒度检索动态判例（参考关键内容、字数区间与文体措辞）；② **未建好判例库、未选择判例或无匹配判例时**，自动无缝回退挂载插件内置的静态 `ref_tree.json` 与整章 300 字静态标杆切片 `gold_snippets/chXX.md`（前端零破坏性改动，详见 §13.7）。 |
 | **4. V2 延后项（情景沙盘 / 免登录审阅页 / 软占用锁）** | **🟡 仅隐藏入口（<1 小时）** | 若前端已画了相关占位按钮，用 Feature Flag（`ENABLE_V2_FEATURES=false`）默认隐藏；后端 `/state/commit` 仍默认走 `active_scenario="base"`，并发冲突直接返回 `HTTP 409` 由前端弹窗提示刷新即可。 |
 | **5. 新增「📤 生成甲方变更后果确认单」** | **🟡 增量增强（0.5 天，非阻塞）** | **不改现有页面骨架，无需新后端接口**：在现有「差异确认台」与「改数预览弹窗」里加 1 个按钮，直接消费现有 `/state/simulate` 返回的 `blast_radius` 渲染 1 页 Markdown/长图供发微信给甲方确认。 |
 | **6. 新增 `rejections.yaml` 退审雷区预警 & 2 轮止损状态** | **🟡 增量增强（0.5 天，非阻塞）** | **零新增状态色**：① 退审预警直接复用右侧「审校清单」列表，仅加 1 个 `🎯 历史高发退审` 徽章；② `post_submit_gate` 触发 2 轮止损或断言翻红的段落，直接映射到现有极简二态的 **🟠 待处理**（橙色边栏 + 展示报错原因）。 |
@@ -285,7 +285,7 @@ DeepSeek Flash 上下文过长时会注意力稀释、忘记规则，因此 `con
 | 2. 项目事实与派生值 | `facts.yaml` + `build/computed.json` | ≤ 3,500 | 唯一真相源 |
 | 3. 跨章方案契约 | `section_contract.yaml` | ≤ 1,500 | 锁定与其他章节的接口口径 |
 | 4. **本章强条原文（强制预注入）** | `pack.yaml` 指定条款的 `standards/*.md` | ≤ 6,500 | **直接喂给 Flash，彻底消除漏查强条** |
-| 5. 本章脱敏范例 | `packs/<id>/examples/chXX.md` | ≤ 6,000 | 模仿论证结构、语气与表格样式 |
+| 5. **本节判例 Few-Shot 参考（动态 MCP 优先 → 静态内置兜底）** | 优先调动态判例库 MCP（最小子节三维契约）；未连接/未命中时自动回退插件内置 `ref_tree.json` + `gold_snippets/chXX.md` | ≤ 6,000 | **动态有判例用子节精准 Few-Shot（关键内容+字数+文体），无判例用静态预置切片保底** |
 | 6. 本章已清洗外部证据 | `sources/web_evidence.yaml` + `kb_evidence.yaml` | ≤ 3,000 | 仅注入与本章相关的 Tier 2–4 摘录 |
 | 7. 预留工作区 | 模型输出 + ≤3 轮 `verify` 报错自愈 | ~ 6,300 | 保证整章执行始终在 32K 黄金窗口内 |
 
@@ -936,11 +936,12 @@ assertions:                            # 硬红线断言（由 True 翻转为 Fa
      }
      ```
    - 所有章节 Writer 启动时注入 `core_theses` + 本章 `chapter_contracts`，**事前定调比事后盲审返工便宜 10 倍**，根除车轱辘话重复。
-2. **板斧 2：每章挂载「1 段 300 字脱敏过会标杆切片」（Few-Shot Style Transfer · 与现有 `writing-core` 无缝复用）**
-   - **现状复用，绝不重造轮子**：现有 `writing-core` 已具备两个成熟组件——① `references/think-tank-style.md`（单句「定调 / 定形 / 定策」提法与禁用绝对化词）；② `references/reference-handoff.yaml` + `shape/reference_pack.py` + `shape/reference_guard.py`（客户指定历史参考报告的按节读取与防串数守卫）。本方案直接在其上建立**三级路由**：
-     1. **客户已选定历史参考报告（触发 `reference.selected`）**：优先走现有 `reference-handoff.yaml`（`mode: structure+wording`）+ `reference_guard.py` 防串数；
-     2. **未选定参考报告 / 默认冷启动**：自动加载对应行业包内置的 **`packs/<行业>/gold_snippets/chXX.md`**（每章仅 1 段 ~300 字脱敏过会标杆正文，所有数值/专名已替换为 `[SLOT]` 占位符，零串数风险、上下文 ≤400 Token）；
-     3. **文体与禁词统一收敛**：无论走路由 1 还是路由 2，均叠加现有 `think-tank-style.md` 的单句提法规范，且 `verify.py` 的 `V11` 黑名单直接合并 `think-tank-style.md` 第 4 节语域禁词（“真正、完美、领先、颠覆、一流”等），一处维护、全篇生效。
+2. **板斧 2：「动态判例库 MCP 最小子节 Few-Shot 优先 + 插件内置静态预配置兜底」三级瀑布路由（与现有 `writing-core` 无缝复用）**
+   - **设计原则（保留全部静态预置资产，动态库就绪即自动跃升）**：在判例库尚未建成、用户未选择判例或冷门子节未命中时，**100% 保留并启用插件内置的 `ref_tree.json` 与 `gold_snippets/ch01.md ~ ch10.md`（整章 1 段 300 字死切片）作为零依赖冷启动保底**；一旦连接动态「历史判例库（PageIndex MCP）」且存在匹配判例，自动优先走最小子章节颗粒度的动态 Few-Shot：
+     1. **优先级 1 —— 动态「历史判例库」PageIndex MCP（已选定判例或自动匹配相似度达标判例）**：子章节开写前，自动通过 MCP `precedent_locate_sections` 在选定判例的 PageIndex 索引目录树上定位最小颗粒度节点，再调 `precedent_read_section(mode="skeleton_only")` 拉取**子节三维参考契约（①覆盖的关键内容要点与表头结构 + ②实写字数与建议字数区间 + ③工程咨询语体、标志性句式与脱敏文体骨架）**注入槽位 5；若写复合子节需跨节参考，Agent 可按 PageIndex 目录树自主点读其他最小节点，并叠加 `reference_guard.py` 防旧项目实体串台；
+     2. **优先级 2 —— 客户单次上传指定参考报告（触发 `reference.selected`）**：走现有 `reference-handoff.yaml`（`mode: structure+wording`）+ `reference_guard.py` 防串数；
+     3. **优先级 3 —— 未建好判例库 / 未选择判例 / 无合适判例时的「插件内置静态兜底」（必留保底）**：自动回退加载对应垂类插件内置的静态脱敏参考树 **`plugins/<vertical-id>/ref_tree.json`**（按 `section_id` 0ms 取静态覆盖要点与政策提示）+ **`packs/<行业>/gold_snippets/ch01.md ~ ch10.md`**（每章 1 段 ~300 字 `[SLOT]` 脱敏过会死切片，上下文 ≤400 Token，零外部依赖即可冷启动开写）；
+     4. **文体与禁词统一收敛**：无论命中动态判例还是回退静态切片，均叠加现有 `think-tank-style.md` 的单句提法规范，且 `verify.py` 的 `V11` 黑名单统一拦截互联网/网文套话，一处维护、全篇生效。
    - **标杆切片生产与注入步骤（具体怎么做）**：
      - **离线制作（每行业只需做 1 次，约 1 小时）**：从 1 份已过会标杆报告第 1–10 章各截 1 段论证最密的核心段 → 跑脱敏脚本将数字、项目名、地名替换为 `[SLOT]` → 存为 `packs/<行业>/gold_snippets/ch01.md`～`ch10.md`；
      - **运行期注入**：`chapter-writer` 启动时按 `chapter` 编号自动读取对应 `chXX.md`，拼入系统 Prompt 的 `## 风格示范（仅学因果转折与论证密度，严禁照抄内容）` 块，Flash 即可直接迁移老总工行文质感。
@@ -1364,7 +1365,7 @@ CREATE INDEX IF NOT EXISTS idx_spans_file_page ON source_spans(file_id, page_no)
    - **蓝军（挂载 `rejections.yaml`）**：基于本节事实与历史退审库，先生成 **3 条最刁钻的发改委/财政局退审拷问**；
    - **红军（Reasoner 写稿）**：强制在正文中用政策条款、量化对比与边界前置条件逐条封堵这 3 条拷问，并将 `defended_challenges[]` 随 `submit_draft` 写入审校清单（前端零改动，直接在右侧显示 `🎯 本节已提前封堵 3 个高危退审质疑`）；
 4. **LCCA 专用算账器（如 20 年供热全生命周期比选 `lcca_calc.py`）与各行业过会论证骨架库**留待 Phase II 按真实项目滚动沉淀；
-5. **PageIndex 脱敏历史参考树自动挂载（`plugins/<vertical-id>/ref_tree.json`）**：新建项目选定垂类模板时自动同步挂载；`section_pack_builder.py` 写任意节时 **90% 按 `section_id` 0ms 确定性直取**该节 `coverage_topics`（覆盖要点）与 `cited_policies`（历史引用政策文号，零老项目数字），仅在跨章 `/查参考` 时按 PageIndex 目录树导航。
+5. **判例参考树「动态 MCP 优先 + 静态内置 `ref_tree.json` 兜底」**：当未接入动态历史判例库或无匹配判例时，新建项目选定垂类模板自动挂载插件内置的静态 `plugins/<vertical-id>/ref_tree.json`（0ms 按 `section_id` 取静态 `coverage_topics` 与 `cited_policies`）；一旦接入并选定动态历史判例库，则优先通过 PageIndex MCP 动态检索最小子章节三维 Few-Shot（详见 §13.7）。
 
 ---
 
@@ -1380,5 +1381,71 @@ CREATE INDEX IF NOT EXISTS idx_spans_file_page ON source_spans(file_id, page_no)
 3. **铁律 B：表内守恒定律触发局部重抽（Constraint-Guided Re-Extraction）**：
    - 表格抽取完成后立即跑确定性守恒校验（如 `sum(分项建面) == total_area`、`eng_cost + other_cost + reserve_cost == total_inv`，容差 `≤ 0.5%`）；
    - 一旦失衡，自动构造精准纠偏提示（*“分项之和比总计少 3,200 m²，请复查原表漏行”*）回传原表触发局部重抽（最多 **2 轮止损**，仍不平则标 `🟠 conflict` 交人工确认）。
+
+---
+
+### <span style="color:#D83B2D"><u>🔴 13.7 三大外部知识源（判例库 / 报告模版库 / 标准库）的「动态 MCP 优先 + 内置静态预配置兜底」双轨工程规范（2026-12-18 新增）</u></span>
+
+> **背景与核心工程约束**：在产品交付演进期，外部独立的 **「历史判例库（`vault_db` · PageIndex MCP）」**、**「报告模版库（`foundry_db`）」** 与 **「标准规范库（`standards.db` · Standard MCP）」** 处于逐步建设与数据扩充状态。因此，方案 C **100% 保留所有本地垂类插件内置的静态预配置资产（`ref_tree.json`、`gold_snippets/ch01~ch10.md` 整章 300 字死切片、`pack.yaml`、`norms.yaml`）**，统一采用 **「动态库可用且命中时优先走动态 MCP 精准检索，未建好/未选择/未命中时毫秒级无缝回退本地静态预配置」** 的双轨架构。
+
+#### 1. 三大知识源双轨回退矩阵（支持单子章节细粒度自动降级）
+
+| 知识维度 | 优先级 1：动态库 / MCP 模式（已建库且选定/匹配成功） | 优先级 2：插件内置静态预配置兜底（库未建好 / 未选判例 / 该子节未命中） |
+| :--- | :--- | :--- |
+| **判例参考（Few-Shot）** | 调 **PageIndex 判例库 MCP**（`precedent_locate_sections` → `precedent_read_section(mode="skeleton_only")`）：按索引目录树的**最小子章节颗粒度**注入三维参考契约（**①覆盖关键内容与表头 + ②判例字数与建议区间 + ③文体措辞句式与脱敏骨架**） | **100% 保留现有静态预置**：自动挂载插件内置 `plugins/<id>/ref_tree.json`（静态目录要点树）+ `gold_snippets/ch01.md ~ ch10.md`（整章 1 段 ~300 字 `[SLOT]` 脱敏死切片）+ `think-tank-style.md` |
+| **行业规则（模版）** | 从 **报告模版库（`foundry_db`）** 拉取最新维护的 11 章固定结构、建议子节、跨章传导 DAG、专业公式链与抽象政策槽 | 自动加载本地插件目录预置的静态 `plugins/<id>/pack.yaml` + `outline.yaml` + `rules.yaml` |
+| **技术规范（标准）** | 调 **标准库 MCP**（`std_search` / `std_get_clause`）：按子节拉取现行强条原文，并**自动检测替换动态判例中引用的已废止旧标** | 自动注入本地插件预置的静态 L1 高频强条（`norms.yaml` / `standards/*.md`）；对未查到条文原文的标准仅允许引用标准书名、严禁编造具体条号 |
+
+#### 2. `context_assembler.py` 槽位 5 子章节参考解析器标准实现（`< 40 行确定性代码`）
+
+```python
+def resolve_subsection_reference(project_ctx, chapter_id: str, sub_sec_id: str, sub_title: str) -> dict:
+    """写每个章节/子章节时自动触发：动态 PageIndex 判例库 MCP 优先 -> 内置静态 ref_tree / gold_snippets 兜底。"""
+    # Tier 1: 动态历史判例库 MCP（用户已选判例，或自动检索到相似度 >= 65 的同性质判例）
+    if project_ctx.vault_mcp_client and project_ctx.use_dynamic_precedent:
+        case_ids = project_ctx.selected_case_ids or project_ctx.auto_paired_case_ids
+        hits = project_ctx.vault_mcp_client.locate_sections(
+            query=f"{sub_title} {' '.join(project_ctx.subtypes)}",
+            case_ids=case_ids,
+            top_k=2,
+        )
+        if hits and hits[0]["score"] >= 8.0:
+            sec_ref = project_ctx.vault_mcp_client.read_section(
+                case_id=hits[0]["case_id"],
+                section_id=hits[0]["section_id"],
+                mode="skeleton_only",
+            )
+            # 若标准库 MCP 在线，顺手清洗判例中的废止旧标（如 GBJ50015-2003 -> GB 50015-2019）
+            cited_stds = sanitize_standards_via_std_mcp(project_ctx.std_mcp_client, sec_ref.get("cited_standards", []))
+            return {
+                "source_mode": "dynamic_precedent_mcp",
+                "case_id": hits[0]["case_id"],
+                "matched_section": sec_ref["title"],
+                "agent_reference_contract": sec_ref["agent_reference_contract"],  # 1_key_content_points, 2_length_guide, 3_style_and_diction
+                "table_schemas": sec_ref.get("table_schemas", []),
+                "cited_standards": cited_stds,
+                "fewshot_skeleton": sec_ref["skeleton_text"],
+            }
+
+    # Tier 2 & Tier 3: 无判例库 / 未选择判例 / 该子节无匹配判例 -> 回退插件内置静态 ref_tree.json + 整章 300 字死切片
+    static_node = lookup_builtin_ref_tree(project_ctx.plugin_dir / "ref_tree.json", sub_sec_id)
+    static_snippet = read_builtin_gold_snippet(project_ctx.plugin_dir / "gold_snippets" / f"{chapter_id}.md")
+    return {
+        "source_mode": "static_builtin_fallback",
+        "matched_section": static_node.get("title", chapter_id),
+        "agent_reference_contract": {
+            "1_key_content_points": static_node.get("coverage_topics", []),
+            "2_length_guide": static_node.get("char_budget", {"recommended_char_range": [400, 1200]}),
+            "3_style_and_diction": {"register": "内置工程咨询标准语体（think-tank-style.md）"},
+        },
+        "table_schemas": static_node.get("table_schemas", []),
+        "cited_standards": static_node.get("cited_policies", []),
+        "fewshot_skeleton": static_snippet,
+    }
+```
+
+#### 3. Agent 自主按 PageIndex 目录树二次下钻（处理合章/跨节参考）
+- 当处于 `dynamic_precedent_mcp` 模式时，系统同时将主参考判例的**极轻量 PageIndex 索引目录摘要**（仅 `section_id + 层级标题 + 字数 + 表数量`，整本 105 节仅 `~2KB`）挂载给推演写作 Agent，并开放只读 MCP 工具 `precedent_read_section(case_id, section_id, mode="skeleton_only")`；
+- 若当前项目将两个子节合并撰写（如“节能与双碳合写为一节”），Agent 可像真人专家翻目录一样，按 PageIndex 最小颗粒度自主点读判例中的第二个相关子节补充 Few-Shot，而无需加载整篇历史报告。
 
 </div>
