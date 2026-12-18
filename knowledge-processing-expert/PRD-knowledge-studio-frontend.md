@@ -1,13 +1,13 @@
-# 「行业规则工坊（形包系统）」产品需求与研发规格说明书（PRD）
+# 「报告模版（形包系统）」产品需求与研发规格说明书（PRD）
 
 > **文档版本**：`v6.0（Agent 消费优先 · 12 大类可复用工程逻辑全量契约版）`  
 > **编制日期**：`2026-12-18`  
 > **第一性原理与双系统边界声明**：
 > - **核心消费者是「可研写作 Agent」（而非人类阅读者）**：无论是本系统产出的**行业规则包（形包 · `foundry_db`）**，还是兄弟系统产出的**历史判例库（`vault_db`）**，最终消费者均为写作 Agent。前端界面的定位是**「面向总工的 Agent 知识包编译、验真与微调控制台」**；底层落库资产必须具备严格的节点 ID、拓扑依赖有向无环图（DAG）、动作路由指令（`ASK / SEARCH / COMPUTE / REUSE / WITHHOLD`）与 AST 可执行算式。
-> - **本系统（`foundry_db` · 行业规则工坊）**：`1 个行业+建设性质类别 = 1 套机器可执行的类别规则包（pack.yaml v3.0）`，零个案数值、零具体城市过时政策名、零单篇判例目录检索耦合。
+> - **本系统（`foundry_db` · 报告模版）**：`1 个行业+建设性质类别 = 1 套机器可执行的类别规则包（pack.yaml v3.0）`，零个案数值、零具体城市过时政策名、零单篇判例目录检索耦合。
 > - **兄弟系统（`vault_db` · 历史判例库）**：见 [../pageindex/PRD-pageindex-precedent-vault.md](../pageindex/PRD-pageindex-precedent-vault.md)，`1 份过会终稿 = 1 条单篇层次树判例档案`，供写作 Agent 在具体章节按需调用 4 个只读工具动态检索相似案例、跨报告借建筑单体、对标净单方造价包络线。
 > - **配套交付物**：
->   - 行业规则工坊前端控制台：[knowledge-studio-workspace.html](./knowledge-studio-workspace.html)
+>   - 报告模版前端控制台：[knowledge-studio-workspace.html](./knowledge-studio-workspace.html)
 >   - 纯形包知识处理专家包（`13/13` 回归满分，零单篇判例耦合）：[知识处理专家-方案C重构版-v2.9.zip](./知识处理专家-方案C重构版-v2.9.zip)
 
 ---

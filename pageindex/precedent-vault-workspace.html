@@ -188,8 +188,8 @@
           <span class="pill pill-slate">当前</span>
         </div>
         <a class="sw-item" href="../knowledge-processing-expert/knowledge-studio-workspace.html">
-          <div><div style="font-weight:650;font-size:13px;">行业规则工坊</div><div style="font-size:11px;color:var(--ink-3);">类别通用指标、算式与范例库</div></div>
-          <span class="pill pill-slate-outline">规则库</span>
+          <div><div style="font-weight:650;font-size:13px;">报告模版</div><div style="font-size:11px;color:var(--ink-3);">类别通用章节、算式与规则模版</div></div>
+          <span class="pill pill-slate-outline">模版库</span>
         </a>
       </div>
       <span class="sep">/</span>
@@ -231,7 +231,7 @@
         <div id="caseList" style="display:flex;flex-direction:column;gap:8px;"></div>
         <div id="exportBar" style="margin-top:auto;padding:10px 11px;border-radius:12px;background:rgba(255,255,255,0.82);border:1px solid var(--tone-slate-bd);display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <span style="font-size:11.5px;font-weight:600;color:var(--tone-slate-deep);" id="checkedInfo">已勾选 2 篇终稿</span>
-          <button class="btn btn-slate btn-sm" onclick="exportToFoundry()">推送至规则工坊</button>
+          <button class="btn btn-slate btn-sm" onclick="exportToFoundry()">推送至报告模版</button>
         </div>
       </div>
     </aside>
@@ -592,7 +592,7 @@
   function exportToFoundry() {
     const cnt = vaultCases.filter(c=>c.checked).length;
     if (cnt < 2) { showToast('请至少勾选 2 篇同行业终稿以求交集生成规则模板'); return; }
-    showToast(`已将 ${cnt} 篇终稿推送至「行业规则工坊」生成共性模板`);
+    showToast(`已将 ${cnt} 篇终稿推送至「报告模版」生成共性模版`);
   }
   function simulateBatchIngest() {
     document.getElementById('uploadModal').classList.remove('open');
