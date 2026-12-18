@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inject the COMPLETE 105-node, 41-table real Jiangtai precedent archive (with 3-pillar Agent reference contract) into precedent-vault-workspace.html."""
+"""Inject the multi-level (4-level, L2-protected + key_items folded) real Jiangtai precedent archive into precedent-vault-workspace.html."""
 import json
 import pathlib
 import re
@@ -19,8 +19,10 @@ chunks = [
 node_map = {n["section_id"]: n for n in tree["nodes"]}
 cb = manifest.get("cost_benchmark") or {}
 sm = manifest.get("scale_metrics") or {}
+st = manifest.get("stats") or {}
 
-total_tbls = sum(c.get("tables_count", 0) for c in chunks)
+unique_tbls = sum(c.get("own_tables_count", 0) for c in chunks)
+l2_count = sum(1 for n in tree["nodes"] if n.get("level") == 2)
 
 vault_cases = [
     {
@@ -40,7 +42,9 @@ vault_cases = [
         "raw_indicators": sm.get("raw_indicators") or {},
         "tags": manifest.get("category_tags") or [],
         "nodes_count": len(chunks),
-        "tables_total": total_tbls,
+        "l2_count": l2_count,
+        "level_breakdown": st.get("level_breakdown") or {},
+        "tables_total": unique_tbls,
         "is_real_full": True,
         "enabled_for_agent": True,
         "checked": True,
@@ -93,6 +97,11 @@ for nd in tree["nodes"]:
         "level": nd["level"],
         "chars": nd.get("chars", 0),
         "tables_count": nd.get("tables_count", 0),
+        "own_tables_count": nd.get("own_tables_count", 0),
+        "has_children": nd.get("has_children", False),
+        "children_ids": nd.get("children_ids") or [],
+        "folded_items": nd.get("key_items") or [],
+        "is_sparse": nd.get("is_sparse", False),
     })
 
 all_sections_ui = []
@@ -108,25 +117,31 @@ for chk in chunks:
         "section_id": chk["section_id"],
         "parent_id": chk.get("parent_id", ""),
         "parent_title": chk.get("parent_title", ""),
+        "path_titles": chk.get("path_titles") or [chk["title"]],
         "level": chk.get("level", 2),
+        "has_children": chk.get("has_children", False),
+        "children_ids": chk.get("children_ids") or [],
+        "child_titles": chk.get("child_titles") or [],
+        "folded_items": chk.get("key_items") or [],
+        "is_sparse": chk.get("is_sparse", False),
         "title": chk["title"],
         "wmode": chk.get("writing_mode", "可复用"),
         "chars": chk.get("chars", 0),
         "share_pct": chk.get("share_pct", 0),
         "tables_count": chk.get("tables_count", 0),
+        "own_tables_count": chk.get("own_tables_count", 0),
         "length_guide": chk.get("length_guide") or {},
         "style_diction": chk.get("style_diction") or {},
         "summary": nd.get("summary", ""),
         "topics": chk.get("coverage_topics") or [],
         "standards": chk.get("cited_standards") or [],
         "tables": tbl_strs,
-        "keywords": " ".join((chk.get("coverage_topics") or []) + tbl_strs),
+        "keywords": " ".join((chk.get("coverage_topics") or []) + (chk.get("key_items") or []) + tbl_strs),
         "masked_html": chk.get("masked_html", ""),
         "skeleton_text": chk.get("skeleton_text", ""),
         "skeleton_tables_html": chk.get("skeleton_tables_html", ""),
     })
 
-# Append 2 peer cross-report sections for cross-sector sub-building retrieval demo
 all_sections_ui.extend([
     {
         "case_id": "case-haidian-202506",
@@ -134,12 +149,19 @@ all_sections_ui.extend([
         "section_id": "peer.ch05.6",
         "parent_id": "ch05",
         "parent_title": "项目建设方案",
+        "path_titles": ["项目建设方案", "学生食堂厨房排油烟与隔油池专项（跨案例单体参考）"],
         "level": 2,
+        "has_children": False,
+        "children_ids": [],
+        "child_titles": [],
+        "folded_items": [],
+        "is_sparse": False,
         "title": "学生食堂厨房排油烟与隔油池专项（跨案例单体参考）",
         "wmode": "标准约束",
         "chars": 860,
         "share_pct": 0.95,
         "tables_count": 1,
+        "own_tables_count": 1,
         "length_guide": {
             "actual_chars": 860,
             "recommended_char_range": [730, 990],
@@ -172,12 +194,19 @@ all_sections_ui.extend([
         "section_id": "peer.ch05.3",
         "parent_id": "ch05",
         "parent_title": "项目建设方案",
+        "path_titles": ["项目建设方案", "理化生湿实验室变风量排风与实验废液分类预处理（跨领域单体参考）"],
         "level": 2,
+        "has_children": False,
+        "children_ids": [],
+        "child_titles": [],
+        "folded_items": [],
+        "is_sparse": False,
         "title": "理化生湿实验室变风量排风与实验废液分类预处理（跨领域单体参考）",
         "wmode": "标准+计算",
         "chars": 940,
         "share_pct": 1.12,
         "tables_count": 1,
+        "own_tables_count": 1,
         "length_guide": {
             "actual_chars": 940,
             "recommended_char_range": [800, 1080],
@@ -221,5 +250,5 @@ H = sub_const("jiangtaiTreeNodes", tree_nodes_ui, H)
 H = sub_const("allSections", all_sections_ui, H)
 html_p.write_text(H, encoding="utf-8")
 print(
-    f"VAULT-3PILLAR-PATCH-OK cases={len(vault_cases)} tree_nodes={len(tree_nodes_ui)} sections={len(all_sections_ui)} real_tables={total_tbls} html_kb={html_p.stat().st_size // 1024}KB"
+    f"VAULT-MULTILEVEL-PATCH-OK cases={len(vault_cases)} tree_nodes={len(tree_nodes_ui)} l2_nodes={l2_count} sections={len(all_sections_ui)} unique_tables={unique_tbls} html_kb={html_p.stat().st_size // 1024}KB"
 )

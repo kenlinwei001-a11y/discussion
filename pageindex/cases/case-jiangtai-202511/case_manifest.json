@@ -1,5 +1,5 @@
 {
-  "schema_version": "pageindex-case-manifest-v1",
+  "schema_version": "pageindex-case-manifest-v2",
   "case_id": "case-jiangtai-202511",
   "title": "朝阳区将台乡1016-031地块完全中学建设项目可研（过会终稿）",
   "source_file": "media_1797491585482_0bd9efd6.docx",
@@ -88,28 +88,39 @@
     "#海绵城市"
   ],
   "detected_case_entities": [
+    "进市域内高中阶段学校",
+    "居住区教育配套中小学",
     "1016-031地块",
-    "北京市朝阳区将台乡",
+    "划普通高中和中职学校",
     "项目团队围绕将台乡",
+    "新建和改扩建中小学",
     "有限公司承担将台乡",
+    "北京市朝阳区将台乡",
+    "将显著提升将台乡",
+    "及周边片区中学",
     "评估现有中小学",
-    "朝阳区将台乡",
     "科学测算学校",
-    "地块完全中学",
+    "朝阳区将台乡",
     "公办完全中学",
     "具备新建中学",
-    "推动将台乡",
-    "酒仙桥南街",
-    "注册城乡",
-    "新建学校",
-    "驼房营路",
-    "将台东路",
-    "将台乡"
+    "地块完全中学",
+    "是完善将台乡",
+    "班完全中学",
+    "紧盯高中学",
+    "现代化中学"
   ],
   "stats": {
-    "paragraphs": 1698,
-    "tree_nodes": 105,
-    "chunks": 105,
-    "index_elapsed_ms": 981.7
+    "paragraphs": 1697,
+    "tree_nodes": 95,
+    "level_breakdown": {
+      "L1": 12,
+      "L2": 40,
+      "L3": 34,
+      "L4": 9
+    },
+    "tables_total": 41,
+    "chunks": 95,
+    "min_sub_chars_threshold": 2200,
+    "index_elapsed_ms": 531.1
   }
 }

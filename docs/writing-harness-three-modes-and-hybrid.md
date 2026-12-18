@@ -1392,47 +1392,57 @@ CREATE INDEX IF NOT EXISTS idx_spans_file_page ON source_spans(file_id, page_no)
 
 | 知识维度 | 优先级 1：动态库 / MCP 模式（已建库且选定/匹配成功） | 优先级 2：插件内置静态预配置兜底（库未建好 / 未选判例 / 该子节未命中） |
 | :--- | :--- | :--- |
-| **判例参考（Few-Shot）** | 调 **PageIndex 判例库 MCP**（`precedent_locate_sections` → `precedent_read_section(mode="skeleton_only")`）：按索引目录树的**最小子章节颗粒度**注入三维参考契约（**①覆盖关键内容与表头 + ②判例字数与建议区间 + ③文体措辞句式与脱敏骨架**） | **100% 保留现有静态预置**：自动挂载插件内置 `plugins/<id>/ref_tree.json`（静态目录要点树）+ `gold_snippets/ch01.md ~ ch10.md`（整章 1 段 ~300 字 `[SLOT]` 脱敏死切片）+ `think-tank-style.md` |
+| **判例参考（Few-Shot）** | 调 **PageIndex 判例库 MCP**（纯无向量多级树 ReAct 导航：`browse_directory` 逐层浏览 `章 → 子章节 → 三级/四级` + 未命中回退上级目录/跨章扫描 `key_items` → `read_section(mode="skeleton_only")`）：按恰当写作颗粒度注入三维参考契约（**①覆盖关键内容与表头 + ②判例字数与建议区间 + ③文体措辞句式与脱敏骨架**） | **100% 保留现有静态预置**：当未建判例库、未选判例、跨级回退后仍无匹配子节，或命中的动态判例该节**不足 100 字（`is_sparse=true`）**时，0ms 自动挂载插件内置 `plugins/<id>/ref_tree.json` + `gold_snippets/ch01.md ~ ch10.md`（整章 ~300 字脱敏死切片） |
 | **行业规则（模版）** | 从 **报告模版库（`foundry_db`）** 拉取最新维护的 11 章固定结构、建议子节、跨章传导 DAG、专业公式链与抽象政策槽 | 自动加载本地插件目录预置的静态 `plugins/<id>/pack.yaml` + `outline.yaml` + `rules.yaml` |
 | **技术规范（标准）** | 调 **标准库 MCP**（`std_search` / `std_get_clause`）：按子节拉取现行强条原文，并**自动检测替换动态判例中引用的已废止旧标** | 自动注入本地插件预置的静态 L1 高频强条（`norms.yaml` / `standards/*.md`）；对未查到条文原文的标准仅允许引用标准书名、严禁编造具体条号 |
 
-#### 2. `context_assembler.py` 槽位 5 子章节参考解析器标准实现（`< 40 行确定性代码`）
+#### 2. PageIndex 多级目录树粒度治理与 ReAct「下钻 + 回退」协议（基于真实 221 页终稿实测固化）
+
+1. **建库侧粒度治理（`L1/L2` 骨架保护 + `L2` 以下代价合并保留 `key_items`）**：
+   - 解析 Word 原生 `w:outlineLvl`（`0..3 → L1..L4`）完整还原 4 级树，**第 1~10 章的 `L1`（一级章）与 `L2`（二级标准子章节，全书约 40 节）100% 保护不向上塌缩**（避免通用 QA 树合并把整章吞成一个大节点导致写作 Agent 丢失子章节独立字数配比）；
+   - **`L2` 以下自适应收放**：若子树总字数 `< 2,200 字`（如 `1.1 项目概况` 下属 9 个十几字属性条目、`9.2 风险分析` 下属 4 类风险），自动将碎子节点收拢回 `L2` 父节点，并将原三级/四级标题完整保存在父节点的 **`key_items`** 数组中（既消灭碎块与同名冲突，又零丢失目录路由线索）；仅当子树 `≥ 2,200 字`（如第 5 章 6.2 万字《项目建设方案》、2.2 万字《初步能源系统》）时保留 `L3 / L4` 深层专业节点。
+2. **检索侧 ReAct 状态机（零向量、零关键词盲猜，上限 `max_hops = 4` 跳）**：
+   - **Hop 1~2（章 → 子章节停靠或深钻）**：调用 `browse_directory("root")` 定位目标 `L1` 章，再 `browse_directory(ch_id)` 浏览 `L2` 子章节卡片（含标题、字数、表数、`key_items`、`child_titles`）。若命中 `L2` 粒度适中（`≤ 3,500 字` 或无下级），直接停靠整节读取；若命中超大专业节（`> 3,500 字` 且有 `L3/L4`），继续逐级下钻；
+   - **纵向回退（Backtrack-Up）**：若新项目大纲设了三级节（如 `7.2.1 财政资金年度安排`），而下钻判例 `7.2 资金筹措` 发现 `children = []`（或下一级无对应细分），自动回退至父节点 `7.2` 整节读取；
+   - **横向跨章回退（Backtrack-Root）**：若预期章下所有 `L2` 均未覆盖目标主题（如在 `第4章 市政配套` 找“所在地能源供应条件”未果），自动回退至 `root` 扫描全书各章 `L2` 的 `key_items`，跨章重定位至实际承载节（如 `第8章 → 8.3 资源和能源利用效果分析`）；
+   - **过简节点二次降级（`< 100 字` Sparse Guard）**：若命中的动态判例子节原文 `< 100 字`（如某判例 `7.2 资金筹措` 仅一句话 19 字），自动尝试次选判例，仍不足则无缝叠加本地内置静态 `gold_snippets/chXX.md` 兜底。
+
+#### 3. `context_assembler.py` 槽位 5 子章节参考解析器标准实现（ReAct 树导航 + 静态兜底）
 
 ```python
-def resolve_subsection_reference(project_ctx, chapter_id: str, sub_sec_id: str, sub_title: str) -> dict:
-    """写每个章节/子章节时自动触发：动态 PageIndex 判例库 MCP 优先 -> 内置静态 ref_tree / gold_snippets 兜底。"""
-    # Tier 1: 动态历史判例库 MCP（用户已选判例，或自动检索到相似度 >= 65 的同性质判例）
+def resolve_subsection_reference(project_ctx, chapter_id: str, chapter_title: str, sub_sec_id: str, sub_title: str) -> dict:
+    """写每个章节/子章节时自动触发：PageIndex 多级树 ReAct 导航优先 -> 过简/未命中回退内置静态 ref_tree + gold_snippets。"""
     if project_ctx.vault_mcp_client and project_ctx.use_dynamic_precedent:
-        case_ids = project_ctx.selected_case_ids or project_ctx.auto_paired_case_ids
-        hits = project_ctx.vault_mcp_client.locate_sections(
-            query=f"{sub_title} {' '.join(project_ctx.subtypes)}",
-            case_ids=case_ids,
-            top_k=2,
-        )
-        if hits and hits[0]["score"] >= 8.0:
-            sec_ref = project_ctx.vault_mcp_client.read_section(
-                case_id=hits[0]["case_id"],
-                section_id=hits[0]["section_id"],
-                mode="skeleton_only",
+        candidate_cases = project_ctx.selected_case_ids or project_ctx.auto_paired_case_ids
+        for cid in candidate_cases:
+            nav = project_ctx.vault_mcp_client.react_tree_retrieve(
+                case_id=cid,
+                chapter_hint=chapter_title,
+                target_topic=f"{sub_title} {' '.join(project_ctx.subtypes)}",
+                max_hops=4,
             )
-            # 若标准库 MCP 在线，顺手清洗判例中的废止旧标（如 GBJ50015-2003 -> GB 50015-2019）
-            cited_stds = sanitize_standards_via_std_mcp(project_ctx.std_mcp_client, sec_ref.get("cited_standards", []))
-            return {
-                "source_mode": "dynamic_precedent_mcp",
-                "case_id": hits[0]["case_id"],
-                "matched_section": sec_ref["title"],
-                "agent_reference_contract": sec_ref["agent_reference_contract"],  # 1_key_content_points, 2_length_guide, 3_style_and_diction
-                "table_schemas": sec_ref.get("table_schemas", []),
-                "cited_standards": cited_stds,
-                "fewshot_skeleton": sec_ref["skeleton_text"],
-            }
+            if nav.get("status") == "hit_dynamic_precedent":
+                sec_ref = nav["reference"]
+                cited_stds = sanitize_standards_via_std_mcp(project_ctx.std_mcp_client, sec_ref.get("cited_standards", []))
+                return {
+                    "source_mode": "dynamic_precedent_mcp",
+                    "case_id": cid,
+                    "matched_section_id": nav["selected_section_id"],
+                    "matched_section": sec_ref["title"],
+                    "react_hops": nav["hops_used"],
+                    "agent_reference_contract": sec_ref["agent_reference_contract"],
+                    "table_schemas": sec_ref.get("table_schemas", []),
+                    "cited_standards": cited_stds,
+                    "fewshot_skeleton": sec_ref["skeleton_text"],
+                }
+            # 若 status == "hit_sparse_need_secondary_fallback" (<100字)，自动继续循环尝试下一本判例，均不满足则落入下方静态保底
 
-    # Tier 2 & Tier 3: 无判例库 / 未选择判例 / 该子节无匹配判例 -> 回退插件内置静态 ref_tree.json + 整章 300 字死切片
+    # 无判例库 / 未选择判例 / 跨级回退未命中 / 判例该节过简(<100字) -> 100% 回退插件内置静态 ref_tree.json + 整章 300 字死切片
     static_node = lookup_builtin_ref_tree(project_ctx.plugin_dir / "ref_tree.json", sub_sec_id)
     static_snippet = read_builtin_gold_snippet(project_ctx.plugin_dir / "gold_snippets" / f"{chapter_id}.md")
     return {
         "source_mode": "static_builtin_fallback",
-        "matched_section": static_node.get("title", chapter_id),
+        "matched_section": static_node.get("title", chapter_title),
         "agent_reference_contract": {
             "1_key_content_points": static_node.get("coverage_topics", []),
             "2_length_guide": static_node.get("char_budget", {"recommended_char_range": [400, 1200]}),
@@ -1443,9 +1453,5 @@ def resolve_subsection_reference(project_ctx, chapter_id: str, sub_sec_id: str, 
         "fewshot_skeleton": static_snippet,
     }
 ```
-
-#### 3. Agent 自主按 PageIndex 目录树二次下钻（处理合章/跨节参考）
-- 当处于 `dynamic_precedent_mcp` 模式时，系统同时将主参考判例的**极轻量 PageIndex 索引目录摘要**（仅 `section_id + 层级标题 + 字数 + 表数量`，整本 105 节仅 `~2KB`）挂载给推演写作 Agent，并开放只读 MCP 工具 `precedent_read_section(case_id, section_id, mode="skeleton_only")`；
-- 若当前项目将两个子节合并撰写（如“节能与双碳合写为一节”），Agent 可像真人专家翻目录一样，按 PageIndex 最小颗粒度自主点读判例中的第二个相关子节补充 Few-Shot，而无需加载整篇历史报告。
 
 </div>
