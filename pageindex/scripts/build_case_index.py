@@ -235,16 +235,71 @@ def build_single_case(docx_path: Path, out_dir: Path, override_meta: Dict[str, A
     l1_total_chars = sum(n["chars"] for n in nodes if n["level"] == 1) or sum(n["chars"] for n in nodes) or 1
     chunks: List[Dict[str, Any]] = []
 
+    def _render_tables_pair(tbl_list: List[List[List[str]]]) -> Tuple[str, str]:
+        """返回 (带 <case_val> 标记的原表 HTML, 挖空个案数值后的骨架表 HTML)。"""
+        if not tbl_list:
+            return "", ""
+        raw_parts: List[str] = []
+        skel_parts: List[str] = []
+        for ti, rows in enumerate(tbl_list[:6]):
+            if not rows:
+                continue
+            ncol = max(len(rows[0]), 2)
+            hdr_html = "".join(
+                f"<th>{c.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')}</th>"
+                for c in rows[0][:ncol]
+            )
+            r_body = []
+            s_body = []
+            # 最多展示前 16 行（长表附带总行数说明）
+            for r in rows[1:17]:
+                r_cells = []
+                s_cells = []
+                for ci, cell in enumerate(r[:ncol]):
+                    c_str = cell.strip()
+                    if not c_str:
+                        r_cells.append("<td></td>")
+                        s_cells.append("<td></td>")
+                    elif ci > 0 and re.match(r"^-?\d[\d,]*(?:\.\d+)?%?$", c_str):
+                        c_esc = c_str.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                        r_cells.append(f"<td><case_val>{c_esc}</case_val></td>")
+                        s_cells.append('<td><span class="slot-token">[数值]</span></td>')
+                    else:
+                        m_c, sk_c = _mask_case_values(c_str, proper_nouns)
+                        sk_c_esc = sk_c.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                        r_cells.append(f"<td>{m_c}</td>")
+                        s_cells.append(f"<td>{sk_c_esc}</td>")
+                r_body.append("<tr>" + "".join(r_cells) + "</tr>")
+                s_body.append("<tr>" + "".join(s_cells) + "</tr>")
+            tail = (
+                f'<div style="font-size:11px;color:#6E767D;margin:4px 0 8px;">（原表共 {len(rows)} 行，已展示前 16 行）</div>'
+                if len(rows) > 17
+                else ""
+            )
+            raw_parts.append(f'<table class="sp-tbl"><thead><tr>{hdr_html}</tr></thead><tbody>{"".join(r_body)}</tbody></table>{tail}')
+            skel_parts.append(f'<table class="sp-tbl"><thead><tr>{hdr_html}</tr></thead><tbody>{"".join(s_body)}</tbody></table>{tail}')
+        return "".join(raw_parts), "".join(skel_parts)
+
     for nd in nodes:
         sid = nd["section_id"]
-        sec_paras = paras_by_sec.get(sid, [])
-        # 若为一级章且直属段为空，汇总其前 3 个子节首段供章节级快速预览
+        parent_title = node_by_id[nd["parent_id"]]["title"] if (nd["parent_id"] and nd["parent_id"] in node_by_id) else ""
+        nd["parent_title"] = parent_title
+        sec_paras = list(paras_by_sec.get(sid, []))
+        sec_tbls = list(tables_by_sec.get(sid, []))
+        # 若为一级章且直属段为空，汇总其子节首段与首表供章节级总览
         if nd["level"] == 1 and not sec_paras:
             for child in nodes:
-                if child["parent_id"] == sid and paras_by_sec.get(child["section_id"]):
-                    sec_paras.append(f"【{child['title']}】" + paras_by_sec[child["section_id"]][0])
-                if len(sec_paras) >= 3:
+                if child["parent_id"] == sid:
+                    c_ps = paras_by_sec.get(child["section_id"], [])
+                    if c_ps:
+                        sec_paras.append(f"【{child['title']}】" + c_ps[0])
+                    if not sec_tbls and tables_by_sec.get(child["section_id"]):
+                        sec_tbls.extend(tables_by_sec[child["section_id"]][:1])
+                if len(sec_paras) >= 5:
                     break
+
+        nd["tables_count"] = len(tables_by_sec.get(sid, []))
+        nd["paras_count"] = len(paras_by_sec.get(sid, []))
 
         if not nd["coverage_topics"] and sec_paras:
             s0 = re.split(r"[。；;]", sec_paras[0])[0]
@@ -273,21 +328,39 @@ def build_single_case(docx_path: Path, out_dir: Path, override_meta: Dict[str, A
         lead_preview = CASE_NUM_RE.sub("[数值]", lead_preview)
         nd["summary"] = lead_preview or f"含 {len(nd['coverage_topics'])} 项要点、{len(nd['table_schemas'])} 张附表"
 
-        raw_joined = "\n".join(sec_paras[:18])
-        masked_html, skel_text = _mask_case_values(raw_joined, proper_nouns)
+        shown_paras = sec_paras[:28]
+        raw_joined = "\n\n".join(shown_paras)
+        p_html_list = []
+        p_skel_list = []
+        for p_txt in shown_paras:
+            mh, sk = _mask_case_values(p_txt, proper_nouns)
+            p_html_list.append(f"<p>{mh}</p>")
+            p_skel_list.append(sk)
+        tbl_raw_html, tbl_skel_html = _render_tables_pair(sec_tbls)
+        masked_html = "".join(p_html_list) + tbl_raw_html
+        skel_text = "\n\n".join(p_skel_list)
+        if not masked_html:
+            masked_html = "<p>（本节为目录或附图占位节，无正文段落）</p>"
+
         chunks.append({
             "chunk_id": nd["chunk_id"],
             "section_id": sid,
             "parent_id": nd["parent_id"],
+            "parent_title": parent_title,
             "title": nd["title"],
             "level": nd["level"],
             "writing_mode": nd["writing_mode"],
+            "paras_count": nd["paras_count"],
+            "tables_count": nd["tables_count"],
+            "chars": nd["chars"],
+            "share_pct": nd["char_budget"]["share_pct"],
             "coverage_topics": nd["coverage_topics"],
             "cited_standards": nd["cited_standards"],
             "table_schemas": nd["table_schemas"],
             "raw_text": raw_joined,
             "masked_html": masked_html,
             "skeleton_text": skel_text,
+            "skeleton_tables_html": tbl_skel_html,
         })
 
     # 提取单篇判例头（时间、建设性质、规模、净口径造价四件套、难点与单体标签）

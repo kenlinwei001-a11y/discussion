@@ -20,6 +20,9 @@
       "writing_mode": "可复用",
       "chars": 310,
       "chunk_id": "chk_ch00",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 31,
       "char_budget": {
         "chars": 310,
         "share_pct": 0.34
@@ -51,6 +54,9 @@
       "writing_mode": "可复用",
       "chars": 3961,
       "chunk_id": "chk_ch01",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 3961,
         "share_pct": 4.32
@@ -71,6 +77,9 @@
       "writing_mode": "可复用",
       "chars": 16,
       "chunk_id": "chk_ch01_1",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 16,
         "share_pct": 0.02
@@ -91,6 +100,9 @@
       "writing_mode": "可复用",
       "chars": 14,
       "chunk_id": "chk_ch01_2",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 14,
         "share_pct": 0.02
@@ -111,6 +123,9 @@
       "writing_mode": "可复用",
       "chars": 127,
       "chunk_id": "chk_ch01_3",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 127,
         "share_pct": 0.14
@@ -131,6 +146,9 @@
       "writing_mode": "可复用",
       "chars": 83,
       "chunk_id": "chk_ch01_4",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 83,
         "share_pct": 0.09
@@ -151,6 +169,9 @@
       "writing_mode": "可复用",
       "chars": 192,
       "chunk_id": "chk_ch01_5",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 192,
         "share_pct": 0.21
@@ -171,6 +192,9 @@
       "writing_mode": "可复用",
       "chars": 209,
       "chunk_id": "chk_ch01_6",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 6,
       "char_budget": {
         "chars": 209,
         "share_pct": 0.23
@@ -191,6 +215,9 @@
       "writing_mode": "可复用",
       "chars": 87,
       "chunk_id": "chk_ch01_7",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 87,
         "share_pct": 0.09
@@ -211,6 +238,9 @@
       "writing_mode": "可复用",
       "chars": 49,
       "chunk_id": "chk_ch01_8",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 49,
         "share_pct": 0.05
@@ -251,6 +281,9 @@
       "writing_mode": "标准+计算",
       "chars": 416,
       "chunk_id": "chk_ch01_9",
+      "parent_title": "概述",
+      "tables_count": 1,
+      "paras_count": 13,
       "char_budget": {
         "chars": 416,
         "share_pct": 0.45
@@ -271,6 +304,9 @@
       "writing_mode": "可复用",
       "chars": 175,
       "chunk_id": "chk_ch01_10",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 175,
         "share_pct": 0.19
@@ -291,6 +327,9 @@
       "writing_mode": "可复用",
       "chars": 2111,
       "chunk_id": "chk_ch01_11",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 10,
       "char_budget": {
         "chars": 2111,
         "share_pct": 2.3
@@ -311,6 +350,9 @@
       "writing_mode": "可复用",
       "chars": 346,
       "chunk_id": "chk_ch01_12",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 4,
       "char_budget": {
         "chars": 346,
         "share_pct": 0.38
@@ -331,6 +373,9 @@
       "writing_mode": "可复用",
       "chars": 132,
       "chunk_id": "chk_ch01_13",
+      "parent_title": "概述",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 132,
         "share_pct": 0.14
@@ -359,6 +404,9 @@
       "writing_mode": "可复用",
       "chars": 8773,
       "chunk_id": "chk_ch02",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 8773,
         "share_pct": 9.57
@@ -379,6 +427,9 @@
       "writing_mode": "可复用",
       "chars": 1574,
       "chunk_id": "chk_ch02_1",
+      "parent_title": "项目背景和建设必要性",
+      "tables_count": 0,
+      "paras_count": 10,
       "char_budget": {
         "chars": 1574,
         "share_pct": 1.72
@@ -399,6 +450,9 @@
       "writing_mode": "可复用",
       "chars": 570,
       "chunk_id": "chk_ch02_2",
+      "parent_title": "项目背景和建设必要性",
+      "tables_count": 0,
+      "paras_count": 5,
       "char_budget": {
         "chars": 570,
         "share_pct": 0.62
@@ -419,6 +473,9 @@
       "writing_mode": "可复用",
       "chars": 322,
       "chunk_id": "chk_ch02_3",
+      "parent_title": "项目背景和建设必要性",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 322,
         "share_pct": 0.35
@@ -439,6 +496,9 @@
       "writing_mode": "可复用",
       "chars": 958,
       "chunk_id": "chk_ch02_4",
+      "parent_title": "项目背景和建设必要性",
+      "tables_count": 0,
+      "paras_count": 6,
       "char_budget": {
         "chars": 958,
         "share_pct": 1.04
@@ -461,6 +521,9 @@
       "writing_mode": "可复用",
       "chars": 2213,
       "chunk_id": "chk_ch02_5",
+      "parent_title": "项目背景和建设必要性",
+      "tables_count": 0,
+      "paras_count": 18,
       "char_budget": {
         "chars": 2213,
         "share_pct": 2.41
@@ -481,6 +544,9 @@
       "writing_mode": "可复用",
       "chars": 451,
       "chunk_id": "chk_ch02_6",
+      "parent_title": "项目背景和建设必要性",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 451,
         "share_pct": 0.49
@@ -501,6 +567,9 @@
       "writing_mode": "可复用",
       "chars": 1113,
       "chunk_id": "chk_ch02_7",
+      "parent_title": "项目背景和建设必要性",
+      "tables_count": 0,
+      "paras_count": 5,
       "char_budget": {
         "chars": 1113,
         "share_pct": 1.21
@@ -521,6 +590,9 @@
       "writing_mode": "可复用",
       "chars": 844,
       "chunk_id": "chk_ch02_8",
+      "parent_title": "项目背景和建设必要性",
+      "tables_count": 0,
+      "paras_count": 4,
       "char_budget": {
         "chars": 844,
         "share_pct": 0.92
@@ -541,6 +613,9 @@
       "writing_mode": "可复用",
       "chars": 722,
       "chunk_id": "chk_ch02_9",
+      "parent_title": "项目背景和建设必要性",
+      "tables_count": 0,
+      "paras_count": 6,
       "char_budget": {
         "chars": 722,
         "share_pct": 0.79
@@ -577,6 +652,9 @@
       "writing_mode": "标准",
       "chars": 4476,
       "chunk_id": "chk_ch03",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 4,
       "char_budget": {
         "chars": 4476,
         "share_pct": 4.88
@@ -612,6 +690,9 @@
       "writing_mode": "标准",
       "chars": 345,
       "chunk_id": "chk_ch03_1",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 1,
+      "paras_count": 7,
       "char_budget": {
         "chars": 345,
         "share_pct": 0.38
@@ -633,6 +714,9 @@
       "writing_mode": "可复用",
       "chars": 166,
       "chunk_id": "chk_ch03_2",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 0,
+      "paras_count": 6,
       "char_budget": {
         "chars": 166,
         "share_pct": 0.18
@@ -653,6 +737,9 @@
       "writing_mode": "可复用",
       "chars": 209,
       "chunk_id": "chk_ch03_3",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 209,
         "share_pct": 0.23
@@ -678,6 +765,9 @@
       "writing_mode": "AI推理",
       "chars": 338,
       "chunk_id": "chk_ch03_4",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 338,
         "share_pct": 0.37
@@ -704,6 +794,9 @@
       "writing_mode": "标准",
       "chars": 474,
       "chunk_id": "chk_ch03_5",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 0,
+      "paras_count": 12,
       "char_budget": {
         "chars": 474,
         "share_pct": 0.52
@@ -752,6 +845,9 @@
       "writing_mode": "可复用",
       "chars": 185,
       "chunk_id": "chk_ch03_6",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 3,
+      "paras_count": 5,
       "char_budget": {
         "chars": 185,
         "share_pct": 0.2
@@ -774,6 +870,9 @@
       "writing_mode": "标准约束",
       "chars": 581,
       "chunk_id": "chk_ch03_7",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 581,
         "share_pct": 0.63
@@ -796,6 +895,9 @@
       "writing_mode": "标准约束",
       "chars": 278,
       "chunk_id": "chk_ch03_8",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 278,
         "share_pct": 0.3
@@ -818,6 +920,9 @@
       "writing_mode": "标准约束",
       "chars": 131,
       "chunk_id": "chk_ch03_9",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 0,
+      "paras_count": 3,
       "char_budget": {
         "chars": 131,
         "share_pct": 0.14
@@ -844,6 +949,9 @@
       "writing_mode": "可复用",
       "chars": 945,
       "chunk_id": "chk_ch03_10",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 0,
+      "paras_count": 18,
       "char_budget": {
         "chars": 945,
         "share_pct": 1.03
@@ -866,6 +974,9 @@
       "writing_mode": "可复用",
       "chars": 677,
       "chunk_id": "chk_ch03_11",
+      "parent_title": "项目需求分析与产出方案",
+      "tables_count": 0,
+      "paras_count": 14,
       "char_budget": {
         "chars": 677,
         "share_pct": 0.74
@@ -900,6 +1011,9 @@
       "writing_mode": "AI推理",
       "chars": 3299,
       "chunk_id": "chk_ch04",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 3299,
         "share_pct": 3.6
@@ -923,6 +1037,9 @@
       "writing_mode": "可复用",
       "chars": 163,
       "chunk_id": "chk_ch04_1",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 5,
       "char_budget": {
         "chars": 163,
         "share_pct": 0.18
@@ -943,6 +1060,9 @@
       "writing_mode": "可复用",
       "chars": 208,
       "chunk_id": "chk_ch04_2",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 3,
       "char_budget": {
         "chars": 208,
         "share_pct": 0.23
@@ -963,6 +1083,9 @@
       "writing_mode": "可复用",
       "chars": 29,
       "chunk_id": "chk_ch04_3",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 29,
         "share_pct": 0.03
@@ -999,6 +1122,9 @@
       "writing_mode": "输入",
       "chars": 555,
       "chunk_id": "chk_ch04_4",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 1,
+      "paras_count": 6,
       "char_budget": {
         "chars": 555,
         "share_pct": 0.61
@@ -1021,6 +1147,9 @@
       "writing_mode": "输入",
       "chars": 344,
       "chunk_id": "chk_ch04_5",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 6,
       "char_budget": {
         "chars": 344,
         "share_pct": 0.38
@@ -1043,6 +1172,9 @@
       "writing_mode": "AI推理",
       "chars": 456,
       "chunk_id": "chk_ch04_6",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 3,
       "char_budget": {
         "chars": 456,
         "share_pct": 0.5
@@ -1065,6 +1197,9 @@
       "writing_mode": "标准约束",
       "chars": 131,
       "chunk_id": "chk_ch04_7",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 131,
         "share_pct": 0.14
@@ -1087,6 +1222,9 @@
       "writing_mode": "标准约束",
       "chars": 387,
       "chunk_id": "chk_ch04_8",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 4,
       "char_budget": {
         "chars": 387,
         "share_pct": 0.42
@@ -1107,6 +1245,9 @@
       "writing_mode": "可复用",
       "chars": 357,
       "chunk_id": "chk_ch04_9",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 3,
       "char_budget": {
         "chars": 357,
         "share_pct": 0.39
@@ -1131,6 +1272,9 @@
       "writing_mode": "可复用",
       "chars": 388,
       "chunk_id": "chk_ch04_10",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 13,
       "char_budget": {
         "chars": 388,
         "share_pct": 0.42
@@ -1151,6 +1295,9 @@
       "writing_mode": "可复用",
       "chars": 78,
       "chunk_id": "chk_ch04_11",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 78,
         "share_pct": 0.09
@@ -1171,6 +1318,9 @@
       "writing_mode": "可复用",
       "chars": 73,
       "chunk_id": "chk_ch04_12",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 73,
         "share_pct": 0.08
@@ -1191,6 +1341,9 @@
       "writing_mode": "可复用",
       "chars": 61,
       "chunk_id": "chk_ch04_13",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 61,
         "share_pct": 0.07
@@ -1211,6 +1364,9 @@
       "writing_mode": "可复用",
       "chars": 65,
       "chunk_id": "chk_ch04_14",
+      "parent_title": "项目选址与要素保障",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 65,
         "share_pct": 0.07
@@ -1247,6 +1403,9 @@
       "writing_mode": "输入",
       "chars": 52156,
       "chunk_id": "chk_ch05",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 4,
       "char_budget": {
         "chars": 52156,
         "share_pct": 56.89
@@ -1278,6 +1437,9 @@
       "writing_mode": "输入",
       "chars": 1787,
       "chunk_id": "chk_ch05_1",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 33,
       "char_budget": {
         "chars": 1787,
         "share_pct": 1.95
@@ -1298,6 +1460,9 @@
       "writing_mode": "可复用",
       "chars": 1744,
       "chunk_id": "chk_ch05_2",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 23,
       "char_budget": {
         "chars": 1744,
         "share_pct": 1.9
@@ -1343,6 +1508,9 @@
       "writing_mode": "标准+计算",
       "chars": 3109,
       "chunk_id": "chk_ch05_3",
+      "parent_title": "项目建设方案",
+      "tables_count": 1,
+      "paras_count": 67,
       "char_budget": {
         "chars": 3109,
         "share_pct": 3.39
@@ -1403,6 +1571,9 @@
       "writing_mode": "标准+计算",
       "chars": 3204,
       "chunk_id": "chk_ch05_4",
+      "parent_title": "项目建设方案",
+      "tables_count": 3,
+      "paras_count": 86,
       "char_budget": {
         "chars": 3204,
         "share_pct": 3.49
@@ -1515,6 +1686,9 @@
       "writing_mode": "输入",
       "chars": 8056,
       "chunk_id": "chk_ch05_5",
+      "parent_title": "项目建设方案",
+      "tables_count": 7,
+      "paras_count": 138,
       "char_budget": {
         "chars": 8056,
         "share_pct": 8.79
@@ -1580,6 +1754,9 @@
       "writing_mode": "标准+计算",
       "chars": 2467,
       "chunk_id": "chk_ch05_6",
+      "parent_title": "项目建设方案",
+      "tables_count": 3,
+      "paras_count": 75,
       "char_budget": {
         "chars": 2467,
         "share_pct": 2.69
@@ -1676,6 +1853,9 @@
       "writing_mode": "标准+计算",
       "chars": 16701,
       "chunk_id": "chk_ch05_7",
+      "parent_title": "项目建设方案",
+      "tables_count": 15,
+      "paras_count": 304,
       "char_budget": {
         "chars": 16701,
         "share_pct": 18.22
@@ -1727,6 +1907,9 @@
       "writing_mode": "标准+计算",
       "chars": 11094,
       "chunk_id": "chk_ch05_8",
+      "parent_title": "项目建设方案",
+      "tables_count": 1,
+      "paras_count": 181,
       "char_budget": {
         "chars": 11094,
         "share_pct": 12.1
@@ -1750,6 +1933,9 @@
       "writing_mode": "输入",
       "chars": 563,
       "chunk_id": "chk_ch05_9",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 8,
       "char_budget": {
         "chars": 563,
         "share_pct": 0.61
@@ -1770,6 +1956,9 @@
       "writing_mode": "可复用",
       "chars": 513,
       "chunk_id": "chk_ch05_10",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 5,
       "char_budget": {
         "chars": 513,
         "share_pct": 0.56
@@ -1790,6 +1979,9 @@
       "writing_mode": "可复用",
       "chars": 475,
       "chunk_id": "chk_ch05_11",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 7,
       "char_budget": {
         "chars": 475,
         "share_pct": 0.52
@@ -1812,6 +2004,9 @@
       "writing_mode": "可复用",
       "chars": 242,
       "chunk_id": "chk_ch05_12",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 6,
       "char_budget": {
         "chars": 242,
         "share_pct": 0.26
@@ -1838,6 +2033,9 @@
       "writing_mode": "可复用",
       "chars": 643,
       "chunk_id": "chk_ch05_13",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 14,
       "char_budget": {
         "chars": 643,
         "share_pct": 0.7
@@ -1859,6 +2057,9 @@
       "writing_mode": "可复用",
       "chars": 377,
       "chunk_id": "chk_ch05_14",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 10,
       "char_budget": {
         "chars": 377,
         "share_pct": 0.41
@@ -1881,6 +2082,9 @@
       "writing_mode": "标准",
       "chars": 255,
       "chunk_id": "chk_ch05_15",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 5,
       "char_budget": {
         "chars": 255,
         "share_pct": 0.28
@@ -1903,6 +2107,9 @@
       "writing_mode": "可复用",
       "chars": 156,
       "chunk_id": "chk_ch05_16",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 156,
         "share_pct": 0.17
@@ -1923,6 +2130,9 @@
       "writing_mode": "可复用",
       "chars": 81,
       "chunk_id": "chk_ch05_17",
+      "parent_title": "项目建设方案",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 81,
         "share_pct": 0.09
@@ -1957,6 +2167,9 @@
       "writing_mode": "标准",
       "chars": 541,
       "chunk_id": "chk_ch05_18",
+      "parent_title": "项目建设方案",
+      "tables_count": 1,
+      "paras_count": 13,
       "char_budget": {
         "chars": 541,
         "share_pct": 0.59
@@ -1982,6 +2195,9 @@
       "writing_mode": "输入",
       "chars": 6595,
       "chunk_id": "chk_ch06",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 3,
       "char_budget": {
         "chars": 6595,
         "share_pct": 7.19
@@ -2002,6 +2218,9 @@
       "writing_mode": "可复用",
       "chars": 73,
       "chunk_id": "chk_ch06_1",
+      "parent_title": "项目运营方案",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 73,
         "share_pct": 0.08
@@ -2022,6 +2241,9 @@
       "writing_mode": "可复用",
       "chars": 125,
       "chunk_id": "chk_ch06_2",
+      "parent_title": "项目运营方案",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 125,
         "share_pct": 0.14
@@ -2076,6 +2298,9 @@
       "writing_mode": "标准+计算",
       "chars": 2797,
       "chunk_id": "chk_ch06_3",
+      "parent_title": "项目运营方案",
+      "tables_count": 2,
+      "paras_count": 37,
       "char_budget": {
         "chars": 2797,
         "share_pct": 3.05
@@ -2105,6 +2330,9 @@
       "writing_mode": "可复用",
       "chars": 3557,
       "chunk_id": "chk_ch06_4",
+      "parent_title": "项目运营方案",
+      "tables_count": 0,
+      "paras_count": 80,
       "char_budget": {
         "chars": 3557,
         "share_pct": 3.88
@@ -2130,6 +2358,9 @@
       "writing_mode": "可复用",
       "chars": 1727,
       "chunk_id": "chk_ch07",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 1727,
         "share_pct": 1.88
@@ -2159,6 +2390,9 @@
       "writing_mode": "标准约束",
       "chars": 318,
       "chunk_id": "chk_ch07_1",
+      "parent_title": "项目投融资与财务方案",
+      "tables_count": 0,
+      "paras_count": 9,
       "char_budget": {
         "chars": 318,
         "share_pct": 0.35
@@ -2181,6 +2415,9 @@
       "writing_mode": "可复用",
       "chars": 80,
       "chunk_id": "chk_ch07_2",
+      "parent_title": "项目投融资与财务方案",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 80,
         "share_pct": 0.09
@@ -2207,6 +2444,9 @@
       "writing_mode": "可复用",
       "chars": 1296,
       "chunk_id": "chk_ch07_3",
+      "parent_title": "项目投融资与财务方案",
+      "tables_count": 0,
+      "paras_count": 19,
       "char_budget": {
         "chars": 1296,
         "share_pct": 1.41
@@ -2227,6 +2467,9 @@
       "writing_mode": "可复用",
       "chars": 29,
       "chunk_id": "chk_ch07_4",
+      "parent_title": "项目投融资与财务方案",
+      "tables_count": 0,
+      "paras_count": 3,
       "char_budget": {
         "chars": 29,
         "share_pct": 0.03
@@ -2261,6 +2504,9 @@
       "writing_mode": "可复用",
       "chars": 6224,
       "chunk_id": "chk_ch08",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 14,
       "char_budget": {
         "chars": 6224,
         "share_pct": 6.79
@@ -2296,6 +2542,9 @@
       "writing_mode": "标准约束",
       "chars": 674,
       "chunk_id": "chk_ch08_1",
+      "parent_title": "影响效果分析",
+      "tables_count": 0,
+      "paras_count": 27,
       "char_budget": {
         "chars": 674,
         "share_pct": 0.74
@@ -2316,6 +2565,9 @@
       "writing_mode": "可复用",
       "chars": 47,
       "chunk_id": "chk_ch08_2",
+      "parent_title": "影响效果分析",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 47,
         "share_pct": 0.05
@@ -2345,6 +2597,9 @@
       "writing_mode": "可复用",
       "chars": 906,
       "chunk_id": "chk_ch08_3",
+      "parent_title": "影响效果分析",
+      "tables_count": 0,
+      "paras_count": 22,
       "char_budget": {
         "chars": 906,
         "share_pct": 0.99
@@ -2372,6 +2627,9 @@
       "writing_mode": "可复用",
       "chars": 1344,
       "chunk_id": "chk_ch08_4",
+      "parent_title": "影响效果分析",
+      "tables_count": 0,
+      "paras_count": 20,
       "char_budget": {
         "chars": 1344,
         "share_pct": 1.47
@@ -2392,6 +2650,9 @@
       "writing_mode": "可复用",
       "chars": 143,
       "chunk_id": "chk_ch08_5",
+      "parent_title": "影响效果分析",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 143,
         "share_pct": 0.16
@@ -2419,6 +2680,9 @@
       "writing_mode": "可复用",
       "chars": 637,
       "chunk_id": "chk_ch08_6",
+      "parent_title": "影响效果分析",
+      "tables_count": 0,
+      "paras_count": 18,
       "char_budget": {
         "chars": 637,
         "share_pct": 0.69
@@ -2439,6 +2703,9 @@
       "writing_mode": "可复用",
       "chars": 248,
       "chunk_id": "chk_ch08_7",
+      "parent_title": "影响效果分析",
+      "tables_count": 0,
+      "paras_count": 5,
       "char_budget": {
         "chars": 248,
         "share_pct": 0.27
@@ -2459,6 +2726,9 @@
       "writing_mode": "可复用",
       "chars": 567,
       "chunk_id": "chk_ch08_8",
+      "parent_title": "影响效果分析",
+      "tables_count": 0,
+      "paras_count": 6,
       "char_budget": {
         "chars": 567,
         "share_pct": 0.62
@@ -2482,6 +2752,9 @@
       "writing_mode": "可复用",
       "chars": 317,
       "chunk_id": "chk_ch08_9",
+      "parent_title": "影响效果分析",
+      "tables_count": 0,
+      "paras_count": 9,
       "char_budget": {
         "chars": 317,
         "share_pct": 0.35
@@ -2511,6 +2784,9 @@
       "writing_mode": "可复用",
       "chars": 3278,
       "chunk_id": "chk_ch09",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 4,
       "char_budget": {
         "chars": 3278,
         "share_pct": 3.58
@@ -2531,6 +2807,9 @@
       "writing_mode": "可复用",
       "chars": 75,
       "chunk_id": "chk_ch09_1",
+      "parent_title": "项目风险管控方案",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 75,
         "share_pct": 0.08
@@ -2551,6 +2830,9 @@
       "writing_mode": "可复用",
       "chars": 77,
       "chunk_id": "chk_ch09_2",
+      "parent_title": "项目风险管控方案",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 77,
         "share_pct": 0.08
@@ -2571,6 +2853,9 @@
       "writing_mode": "可复用",
       "chars": 98,
       "chunk_id": "chk_ch09_3",
+      "parent_title": "项目风险管控方案",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 98,
         "share_pct": 0.11
@@ -2601,6 +2886,9 @@
       "writing_mode": "标准约束",
       "chars": 898,
       "chunk_id": "chk_ch09_4",
+      "parent_title": "项目风险管控方案",
+      "tables_count": 0,
+      "paras_count": 19,
       "char_budget": {
         "chars": 898,
         "share_pct": 0.98
@@ -2631,6 +2919,9 @@
       "writing_mode": "可复用",
       "chars": 112,
       "chunk_id": "chk_ch09_5",
+      "parent_title": "项目风险管控方案",
+      "tables_count": 1,
+      "paras_count": 2,
       "char_budget": {
         "chars": 112,
         "share_pct": 0.12
@@ -2658,6 +2949,9 @@
       "writing_mode": "可复用",
       "chars": 201,
       "chunk_id": "chk_ch09_6",
+      "parent_title": "项目风险管控方案",
+      "tables_count": 1,
+      "paras_count": 4,
       "char_budget": {
         "chars": 201,
         "share_pct": 0.22
@@ -2678,6 +2972,9 @@
       "writing_mode": "可复用",
       "chars": 326,
       "chunk_id": "chk_ch09_7",
+      "parent_title": "项目风险管控方案",
+      "tables_count": 0,
+      "paras_count": 3,
       "char_budget": {
         "chars": 326,
         "share_pct": 0.36
@@ -2698,6 +2995,9 @@
       "writing_mode": "可复用",
       "chars": 223,
       "chunk_id": "chk_ch09_8",
+      "parent_title": "项目风险管控方案",
+      "tables_count": 0,
+      "paras_count": 1,
       "char_budget": {
         "chars": 223,
         "share_pct": 0.24
@@ -2718,6 +3018,9 @@
       "writing_mode": "可复用",
       "chars": 224,
       "chunk_id": "chk_ch09_9",
+      "parent_title": "项目风险管控方案",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 224,
         "share_pct": 0.24
@@ -2740,6 +3043,9 @@
       "writing_mode": "可复用",
       "chars": 813,
       "chunk_id": "chk_ch09_10",
+      "parent_title": "项目风险管控方案",
+      "tables_count": 0,
+      "paras_count": 11,
       "char_budget": {
         "chars": 813,
         "share_pct": 0.89
@@ -2760,6 +3066,9 @@
       "writing_mode": "可复用",
       "chars": 779,
       "chunk_id": "chk_ch10",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 11,
       "char_budget": {
         "chars": 779,
         "share_pct": 0.85
@@ -2780,6 +3089,9 @@
       "writing_mode": "可复用",
       "chars": 14,
       "chunk_id": "chk_ch11",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 2,
       "char_budget": {
         "chars": 14,
         "share_pct": 0.02
@@ -2800,6 +3112,9 @@
       "writing_mode": "可复用",
       "chars": 83,
       "chunk_id": "chk_ch12",
+      "parent_title": "",
+      "tables_count": 0,
+      "paras_count": 10,
       "char_budget": {
         "chars": 83,
         "share_pct": 0.09
