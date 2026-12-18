@@ -40,6 +40,127 @@ CASE_NUM_RE = re.compile(
 )
 
 
+# Domain collocations & administrative/engineering formal verbs characteristic of vetted feasibility reports
+DOMAIN_TERM_RE = re.compile(
+    r"(?:贯彻落实|统筹配置|优化配置|均衡发展|集约高效|综合利用|复合利用|划拨方式|钉桩成果|服务半径|"
+    r"用地性质|规划指标|容积率|建筑密度|绿地率|地下空间|风雨操场|发展用地|功能分区|交通流线|"
+    r"学位缺口|生均用地|生均建筑面积|重点设防类|耐火等级|防水等级|无机活性保温|绿建三星|海绵城市|"
+    r"雨水调蓄|日用水定额|时变化系数|火灾延续时间|一次灭火用水量|有效容积|一用一备|两用一备|"
+    r"放射式|树干式|干式变压器|功率密度|地源热泵|空气源热泵|土壤热平衡|分项计量|达标排放|隔油池|"
+    r"公开招标|委托招标|低于招标限额|工程建设其他费|基本预备费|限额设计|资金筹措|财政拨款|风险可控)"
+)
+
+SENT_PATTERN_TRIGGERS = [
+    r"^根据《[^》]+》[^。]{6,95}。",
+    r"^按照[^，。]{3,35}的要求，[^。]{8,95}。",
+    r"^由上表[^。]{6,95}。",
+    r"^本项目(?:采用|拟建|规划|设置|配置|按照|位于)[^。]{8,95}。",
+    r"^本工程(?:采用|最大|设|配置)[^。]{8,95}。",
+    r"^为(?:满足|落实|缓解|保障|提升)[^。]{8,95}。",
+    r"^经(?:测算|分析|核定|比选)[^。]{8,95}。",
+]
+
+
+def _extract_key_content_points(sec_paras: List[str], tbl_schemas: List[Dict[str, Any]], proper_nouns: List[str]) -> List[str]:
+    """按段落推进顺序提取本子节覆盖的全部关键内容要点（跳过过渡虚词前缀、去专有名词与个案数值）。"""
+    pts: List[str] = []
+    connector_prefix = re.compile(r"^(?:由上表可以看出|由表可知|按照建设方案|基于现有条件|综上|综上所述|因此|此外|同时|根据实际情况)[，、：\s]*")
+    for p in sec_paras:
+        t = re.sub(r"\s+", " ", p.strip())
+        if not t:
+            continue
+        if re.match(r"^表\s*\d+[-—]?\d*\s+\S+", t) and len(t) <= 36:
+            t_name = re.sub(r"^表\s*\d+[-—]?\d*\s+", "内嵌表：", t)
+            if t_name not in pts:
+                pts.append(t_name)
+            continue
+        m_br = re.match(r"^【([^】]{2,24})】", t)
+        if m_br:
+            cand = m_br.group(1).strip()
+        elif len(t) <= 46 and re.match(r"^(?:[（(][一二三四五六七八九十0-9]+[)）]|\d+[、.．])\s*\S", t):
+            cand = re.sub(r"^(?:[（(][一二三四五六七八九十0-9]+[)）]|\d+[、.．])\s*", "", t)
+        else:
+            s0 = re.split(r"[。；;]", t)[0]
+            s0 = re.sub(r"^(?:[（(]?[一二三四五六七八九十0-9]+[)）、.．]\s*)", "", s0)
+            s0 = connector_prefix.sub("", s0)
+            s0 = re.sub(r"《([^》]{4,22})[^》]*》", r"《\1》", s0)
+            for pn in proper_nouns:
+                s0 = s0.replace(pn, "")
+            s0 = CASE_NUM_RE.sub("", s0)
+            s0 = re.sub(r"(?:容积率)\s*\d+(?:\.\d+)?", "容积率控制", s0)
+            s0 = re.sub(r"本项目|项目|北京市|朝阳区|该校", "", s0)
+            clauses = [c.strip(" ：:、，,（）()") for c in s0.split("，") if len(c.strip(" ：:、，,（）()")) >= 4]
+            # 过滤纯引语前半句（如“根据《…》的要求”），拼上实质动作分句
+            if len(clauses) >= 2 and re.match(r"^(?:根据|按照|依据|参照)《", clauses[0]):
+                cand = f"{clauses[0]} → {clauses[1]}"
+            elif clauses:
+                cand = clauses[0] if len(clauses[0]) >= 7 else "，".join(clauses[:2])
+            else:
+                cand = ""
+        cand = cand[:36].strip(" →，、")
+        if len(cand) >= 4 and cand not in pts:
+            pts.append(cand)
+        if len(pts) >= 7:
+            break
+    for ts in tbl_schemas[:3]:
+        cols = "·".join(re.sub(r"\d+班", "[N]班", c) for c in ts.get("columns", [])[:4])
+        if cols:
+            t_pt = f"表头结构（{cols}）"
+            if t_pt not in pts and len(pts) < 9:
+                pts.append(t_pt)
+    return pts
+
+
+def _extract_style_diction(title: str, parent_title: str, sec_paras: List[str], proper_nouns: List[str]) -> Dict[str, Any]:
+    """提取本子节的文体语体分类、标志性公文/工程句式骨架与高频专业措辞搭配，供推演写作 Agent 模仿行文。"""
+    ctx = f"{parent_title} {title}"
+    joined = "\n".join(sec_paras)
+    if any(k in ctx for k in ("背景", "必要性", "政策", "战略")):
+        register = "政务宏观立论语体（上位规划引证 + 区域紧迫性递进）"
+    elif any(k in ctx for k in ("需求", "人口", "规模", "标准", "合理性")):
+        register = "定量测算推演语体（规划系数引据 + 算式推导 + 偏差补偿说明）"
+    elif any(k in ctx for k in ("投资", "融资", "资金", "财务", "招标")):
+        register = "造价取费与合规核定语体（计价依据枚举 + 分项守恒陈述）"
+    elif any(k in ctx for k in ("风险", "安全", "应急", "稳定")):
+        register = "风险分级与管控承诺语体（识别因子 + 等级判定 + 针对性缓释措施）"
+    elif any(k in ctx for k in ("结论", "概述", "建议")):
+        register = "总括派生收口语体（凝练定性判断 + 单源核心指标复述）"
+    else:
+        register = "工程技术方案说明语体（设计规范前置 + 选型参数定量陈述 + 达标结论）"
+
+    # 提取 2~4 条真实标志性句式模板（挖空专有名词与数值）
+    patterns: List[str] = []
+    sentences = [s.strip() + "。" for p in sec_paras for s in p.split("。") if 14 <= len(s.strip()) <= 115]
+    for s in sentences:
+        matched = any(re.search(pat, s) for pat in SENT_PATTERN_TRIGGERS) or ("《" in s and "要求" in s)
+        if not matched:
+            continue
+        sk = s
+        for pn in proper_nouns:
+            sk = sk.replace(pn, "[项目/区域]")
+        sk = CASE_NUM_RE.sub("[数值]", sk)
+        sk = re.sub(r"(容积率)\s*\d+(?:\.\d+)?", r"\1[数值]", sk)
+        sk = re.sub(r"《[^》]{4,40}》", "《[相关规范/规划]》", sk)
+        if sk not in patterns:
+            patterns.append(sk)
+        if len(patterns) >= 3:
+            break
+    if not patterns and sentences:
+        sk = sentences[0]
+        for pn in proper_nouns:
+            sk = sk.replace(pn, "[项目/区域]")
+        sk = CASE_NUM_RE.sub("[数值]", sk)
+        patterns.append(sk)
+
+    terms = list(dict.fromkeys(DOMAIN_TERM_RE.findall(joined)))[:10]
+    return {
+        "register": register,
+        "sentence_patterns": patterns,
+        "domain_collocations": terms,
+        "anti_cliche_rule": "严禁使用『赋能、抓手、闭环、总而言之、显而易见』等互联网或网文套话；保持客观、定量、有据的工程咨询陈述句式。",
+    }
+
+
 def _heading_level(p: ET.Element) -> int:
     st = p.find("./w:pPr/w:pStyle", NS)
     style = st.attrib.get(f"{{{W}}}val", "") if st is not None else ""
@@ -301,13 +422,10 @@ def build_single_case(docx_path: Path, out_dir: Path, override_meta: Dict[str, A
         nd["tables_count"] = len(tables_by_sec.get(sid, []))
         nd["paras_count"] = len(paras_by_sec.get(sid, []))
 
-        if not nd["coverage_topics"] and sec_paras:
-            s0 = re.split(r"[。；;]", sec_paras[0])[0]
-            for pn in proper_nouns:
-                s0 = s0.replace(pn, "")
-            tp = re.sub(r"本项目|项目|\d[\d,.]*\s*(?:万元|平方米|m2|公顷|%)", "", s0).split("，")[0].strip(" ：:、，,")[:18]
-            if len(tp) >= 3:
-                nd["coverage_topics"] = [tp]
+        key_pts = _extract_key_content_points(sec_paras, nd["table_schemas"], proper_nouns)
+        for kp in key_pts:
+            if kp not in nd["coverage_topics"] and len(nd["coverage_topics"]) < 10:
+                nd["coverage_topics"].append(kp)
 
         if nd["role_mix"]:
             nd["writing_mode"] = max(nd["role_mix"].items(), key=lambda x: x[1])[0]
@@ -318,10 +436,27 @@ def build_single_case(docx_path: Path, out_dir: Path, override_meta: Dict[str, A
         else:
             nd["writing_mode"] = "可复用"
 
-        nd["char_budget"] = {
-            "chars": nd["chars"],
-            "share_pct": round(nd["chars"] * 100.0 / l1_total_chars, 2),
+        c_cnt = nd["chars"]
+        p_cnt = max(nd["paras_count"], len(sec_paras))
+        rec_low = max(80, int(round(c_cnt * 0.85, -1))) if c_cnt > 0 else 100
+        rec_high = max(200, int(round(c_cnt * 1.15, -1))) if c_cnt > 0 else 260
+        length_guide = {
+            "actual_chars": c_cnt,
+            "recommended_char_range": [rec_low, rec_high],
+            "paras_count": p_cnt,
+            "avg_para_chars": round(c_cnt / p_cnt) if p_cnt > 0 else 0,
+            "tables_count": nd["tables_count"],
+            "share_pct": round(c_cnt * 100.0 / l1_total_chars, 2),
         }
+        nd["char_budget"] = {
+            "chars": c_cnt,
+            "share_pct": length_guide["share_pct"],
+            "recommended_range": length_guide["recommended_char_range"],
+            "paras_count": p_cnt,
+        }
+        style_diction = _extract_style_diction(nd["title"], parent_title, sec_paras, proper_nouns)
+        nd["style_diction"] = style_diction
+
         lead_preview = sec_paras[0][:110] if sec_paras else ""
         for pn in proper_nouns:
             lead_preview = lead_preview.replace(pn, "[某地块/项目]")
@@ -350,11 +485,13 @@ def build_single_case(docx_path: Path, out_dir: Path, override_meta: Dict[str, A
             "title": nd["title"],
             "level": nd["level"],
             "writing_mode": nd["writing_mode"],
-            "paras_count": nd["paras_count"],
+            "paras_count": p_cnt,
             "tables_count": nd["tables_count"],
-            "chars": nd["chars"],
-            "share_pct": nd["char_budget"]["share_pct"],
+            "chars": c_cnt,
+            "share_pct": length_guide["share_pct"],
+            "length_guide": length_guide,
             "coverage_topics": nd["coverage_topics"],
+            "style_diction": style_diction,
             "cited_standards": nd["cited_standards"],
             "table_schemas": nd["table_schemas"],
             "raw_text": raw_joined,

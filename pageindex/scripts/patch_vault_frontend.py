@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inject the COMPLETE 105-node, 41-table real Jiangtai precedent archive into precedent-vault-workspace.html."""
+"""Inject the COMPLETE 105-node, 41-table real Jiangtai precedent archive (with 3-pillar Agent reference contract) into precedent-vault-workspace.html."""
 import json
 import pathlib
 import re
@@ -42,6 +42,7 @@ vault_cases = [
         "nodes_count": len(chunks),
         "tables_total": total_tbls,
         "is_real_full": True,
+        "enabled_for_agent": True,
         "checked": True,
     },
     {
@@ -59,6 +60,7 @@ vault_cases = [
         "res_rate": 5.0,
         "price_period": "2025年第2期北京工程造价信息",
         "tags": ["建筑工程-教学楼", "建筑工程-食堂", "建筑工程-人防车库", "#绿建三星"],
+        "enabled_for_agent": True,
         "checked": True,
     },
     {
@@ -76,6 +78,7 @@ vault_cases = [
         "res_rate": 5.0,
         "price_period": "2024年第3期北京工程造价信息",
         "tags": ["建筑工程-实验室", "建筑工程-人防车库", "#地源热泵"],
+        "enabled_for_agent": True,
         "checked": False,
     },
 ]
@@ -111,6 +114,8 @@ for chk in chunks:
         "chars": chk.get("chars", 0),
         "share_pct": chk.get("share_pct", 0),
         "tables_count": chk.get("tables_count", 0),
+        "length_guide": chk.get("length_guide") or {},
+        "style_diction": chk.get("style_diction") or {},
         "summary": nd.get("summary", ""),
         "topics": chk.get("coverage_topics") or [],
         "standards": chk.get("cited_standards") or [],
@@ -130,13 +135,30 @@ all_sections_ui.extend([
         "parent_id": "ch05",
         "parent_title": "项目建设方案",
         "level": 2,
-        "title": "学生食堂厨房排油烟与隔油池专项（跨案例单体对照）",
+        "title": "学生食堂厨房排油烟与隔油池专项（跨案例单体参考）",
         "wmode": "标准约束",
         "chars": 860,
-        "share_pct": 1.1,
+        "share_pct": 0.95,
         "tables_count": 1,
+        "length_guide": {
+            "actual_chars": 860,
+            "recommended_char_range": [730, 990],
+            "paras_count": 4,
+            "avg_para_chars": 215,
+            "tables_count": 1,
+            "share_pct": 0.95,
+        },
+        "style_diction": {
+            "register": "工程技术方案说明语体（设计规范前置 + 选型参数定量陈述 + 达标结论）",
+            "sentence_patterns": [
+                "[项目/区域]设独立师生食堂（建筑面积[数值]，满足[数值]分批就餐）。",
+                "厨房操作间排油烟设静电复合式高效油烟净化机组（净化效率≥[数值]），经专用竖井引至屋顶高空排放，满足《[相关规范/规划]》限值。",
+            ],
+            "domain_collocations": ["分批就餐", "高效油烟净化", "专用竖井", "高空排放", "隔油池", "达标排放"],
+            "anti_cliche_rule": "严禁使用『赋能、抓手、闭环、总而言之』等互联网或网文套话；保持客观、定量、有据的工程咨询陈述句式。",
+        },
         "summary": "设独立师生食堂，厨房操作间排油烟设静电复合式高效油烟净化机组经专用竖井屋顶高空排放，含油废水经自动刮油隔油一体化设备预处理。",
-        "topics": ["厨房排油烟净化", "自动隔油提升一体化", "餐饮大气达标排放"],
+        "topics": ["师生食堂就餐规模与分区定位", "厨房静电复合油烟净化（效率≥95%）与屋顶竖井高空排放", "含油废水自动刮油隔油提升一体化预处理", "表头结构（厨房功能区·换气次数·净化效率·排放井位置）"],
         "standards": ["GB 50099-2011", "DB11/ 1488-2018"],
         "tables": ["[厨房功能区 · 换气次数 · 油烟净化效率 · 排放井位置]（5行）"],
         "keywords": "食堂 排油烟 隔油 厨房 单体",
@@ -151,13 +173,30 @@ all_sections_ui.extend([
         "parent_id": "ch05",
         "parent_title": "项目建设方案",
         "level": 2,
-        "title": "理化生湿实验室变风量排风与实验废液分类预处理（跨领域借单体）",
+        "title": "理化生湿实验室变风量排风与实验废液分类预处理（跨领域单体参考）",
         "wmode": "标准+计算",
         "chars": 940,
-        "share_pct": 1.4,
+        "share_pct": 1.12,
         "tables_count": 1,
+        "length_guide": {
+            "actual_chars": 940,
+            "recommended_char_range": [800, 1080],
+            "paras_count": 5,
+            "avg_para_chars": 188,
+            "tables_count": 1,
+            "share_pct": 1.12,
+        },
+        "style_diction": {
+            "register": "工程技术方案说明语体（设计规范前置 + 选型参数定量陈述 + 达标结论）",
+            "sentence_patterns": [
+                "[项目/区域]实验区配置通风柜[数值]，排风按实验工况采用变风量控制（无人值守[数值]、正常实验[数值]）。",
+                "无机酸碱实验废水经地下酸碱中和池调节 pH 至 6~9 后达标纳管；高浓度有机废液由危废暂存间分类收集委托资质单位清运。",
+            ],
+            "domain_collocations": ["通风柜", "变风量控制", "换气次数", "酸碱中和", "达标纳管", "危废暂存间"],
+            "anti_cliche_rule": "严禁使用『赋能、抓手、闭环、总而言之』等互联网或网文套话；保持客观、定量、有据的工程咨询陈述句式。",
+        },
         "summary": "理化生实验室通风柜采用变风量控制（6~12次/h），酸碱实验废水经中和沉淀预处理达标后排入市政污水管网。",
-        "topics": ["通风柜变风量排风", "实验废水中和预处理", "危化品试剂暂存间"],
+        "topics": ["实验室通风柜配置与分工况变风量换气次数控制", "无机酸碱实验废水地下中和池pH调节达标纳管", "高浓度有机废液危废暂存与资质单位委托清运", "表头结构（实验房间类型·换气次数·最小新风补风·废液收集方式）"],
         "standards": ["JGJ 91-2019", "GB 55037-2022"],
         "tables": ["[实验房间类型 · 换气次数(次/h) · 最小新风补风 · 废液收集方式]（4行）"],
         "keywords": "实验室 通风柜 换气次数 实验废液 中和",
@@ -182,5 +221,5 @@ H = sub_const("jiangtaiTreeNodes", tree_nodes_ui, H)
 H = sub_const("allSections", all_sections_ui, H)
 html_p.write_text(H, encoding="utf-8")
 print(
-    f"VAULT-PATCH-OK cases={len(vault_cases)} tree_nodes={len(tree_nodes_ui)} sections={len(all_sections_ui)} real_tables={total_tbls} html_kb={html_p.stat().st_size // 1024}KB"
+    f"VAULT-3PILLAR-PATCH-OK cases={len(vault_cases)} tree_nodes={len(tree_nodes_ui)} sections={len(all_sections_ui)} real_tables={total_tbls} html_kb={html_p.stat().st_size // 1024}KB"
 )
