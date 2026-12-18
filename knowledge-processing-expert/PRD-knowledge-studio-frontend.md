@@ -1,50 +1,53 @@
 # 「行业规则工坊（形包系统）」产品需求与研发规格说明书（PRD）
 
-> **文档版本**：`v5.0（已彻底剥离单篇判例检索系统 · 纯类别级形包工坊研发开工版）`  
-> **编制日期**：`2026-12-17`  
-> **双系统解耦边界声明**：
-> - **本系统（`foundry_db` · 行业规则工坊）**：专职 **「1 个行业类别 = 1 套共性规则模板（形包）」**——从 `2～3` 份样本终稿横向求交集，提炼通用核心指标、同义/排除词、规模推导链、汇总/比值算式、工程选型规则、关联标准库与 `[SLOT]` 脱敏范例。**不包含任何单篇章节目录树管理、单篇报告时间检索或单篇净造价对标**。
-> - **独立兄弟系统（`vault_db` · 历史判例库）**：已完全拆分至独立目录 [../pageindex/PRD-pageindex-precedent-vault.md](../pageindex/PRD-pageindex-precedent-vault.md)，专职 **「1 份过会终稿 = 1 条单篇层次树判例档案」** 的批量入库、报告时间筛选、跨行业借单体检索与净单方造价横向对标。
+> **文档版本**：`v6.0（Agent 消费优先 · 12 大类可复用工程逻辑全量契约版）`  
+> **编制日期**：`2026-12-18`  
+> **第一性原理与双系统边界声明**：
+> - **核心消费者是「可研写作 Agent」（而非人类阅读者）**：无论是本系统产出的**行业规则包（形包 · `foundry_db`）**，还是兄弟系统产出的**历史判例库（`vault_db`）**，最终消费者均为写作 Agent。前端界面的定位是**「面向总工的 Agent 知识包编译、验真与微调控制台」**；底层落库资产必须具备严格的节点 ID、拓扑依赖有向无环图（DAG）、动作路由指令（`ASK / SEARCH / COMPUTE / REUSE / WITHHOLD`）与 AST 可执行算式。
+> - **本系统（`foundry_db` · 行业规则工坊）**：`1 个行业+建设性质类别 = 1 套机器可执行的类别规则包（pack.yaml v3.0）`，零个案数值、零具体城市过时政策名、零单篇判例目录检索耦合。
+> - **兄弟系统（`vault_db` · 历史判例库）**：见 [../pageindex/PRD-pageindex-precedent-vault.md](../pageindex/PRD-pageindex-precedent-vault.md)，`1 份过会终稿 = 1 条单篇层次树判例档案`，供写作 Agent 在具体章节按需调用 4 个只读工具动态检索相似案例、跨报告借建筑单体、对标净单方造价包络线。
 > - **配套交付物**：
->   - 纯形包前端原型：[knowledge-studio-workspace.html](./knowledge-studio-workspace.html)
->   - 纯形包专家包（已 100% 移除目录树与判例检索代码，`13/13` 回归满分）：[知识处理专家-方案C重构版-v2.8.zip](./知识处理专家-方案C重构版-v2.8.zip)
+>   - 行业规则工坊前端控制台：[knowledge-studio-workspace.html](./knowledge-studio-workspace.html)
+>   - 纯形包知识处理专家包（`13/13` 回归满分，零单篇判例耦合）：[知识处理专家-方案C重构版-v2.9.zip](./知识处理专家-方案C重构版-v2.9.zip)
 
 ---
 
-## 1. 产品定位与四条硬设计铁律
+## 1. 面向写作 Agent 的 12 大类可复用资产契约（Shape Pack v3.0）
 
-1. **一类一包、求交集定规矩**：每个行业及建设性质大类（如 `完全中学-新建`、`高校科研用房-新建`）维护 **1 套** 共性规则包，供「可研写作台」立项时静态挂载，负责客户提资抽取、DAG 自动算账与强条红线校验。
-2. **上游样本直接复用判例库**：用户可在 [历史判例库](../pageindex/precedent-vault-workspace.html) 勾选 `2～3` 篇标杆终稿一键推送至本工坊求交集（也支持本地临时导入样本），无需重复上传管理全院历史报告。
-3. **无「发布」与「退回待审」，全自动实时落库**：单人总工操作台，所有行内新增/编辑/删除、划词补录、冲突确认与模板属性修改经 `400ms` 防抖后直接 `PATCH` 写入 `foundry_db`，顶栏实时刷新 `已自动入库 · HH:MM:SS`。
-4. **工业级界面文案铁律**：标题限定 2～6 字中性业务名词；可见界面严禁出现技术黑话/路径（`.json`、`.yaml`、`.py`、`形值`、`形包`、`瘦插件`、`E2E`、`MCP`）及口语化说明文字。
+从 `2～3` 份历史过会终稿与发改投资规〔2023〕304 号法定基准中，系统确定性提炼并编译以下 **12 类 Agent 强依赖资产**：
+
+| 序号 | 资产模块（`foundry_pack_assets` 字段） | 解决写作 Agent 的什么核心痛点 | 221页《将台乡完全中学》实测提取规模 |
+| :--- | :--- | :--- | :--- |
+| **1** | **11 章固定法定结构与建议子章节** (`statutory_11_chapters`) | 锁定 `CH1 概述 ~ CH11 附表附图附件` 11 个固定一级章（`CH1/CH10` 标记 `derived_only: true` 严禁自由编数）；挂载行业推荐二级/三级子节、条件裁剪谓词（如净地新建对 `CH5.4 征收安置`、非经营公益项目对 `CH7.2/7.4` 自动生成**显式不适用声明**，防静默漏项）及每节必填论证要点清单与篇幅权重 | `11` 个固定一级章 · `39` 个建议子节 · `3` 条法定条件豁免声明 |
+| **2** | **跨章节关联与传播有向无环图** (`cross_chapter_dag`) | 显式定义 `6` 类跨章传导边：①法定前置（`CH3.1 需求 → CH3.2 规模`）；②单源复述（`CH3/4/7 → CH1 & CH10`）；③跨章计算输入（`CH3 规模 → CH5 水暖电负荷 / CH6 师资定员 / CH7 单方分母 / CH8 单位能耗分母`）；④要素供需互校（`CH5/8 负荷 ↔ CH4.3 市政可供量`）；⑤产出-绩效勾稽（`CH3.3 ↔ CH6.4`）；⑥缺件转风险与第11章附件归档（`CH4 缺口 → CH9 风险 + CH10.2 建议 + CH11.3 附件`） | `10` 条跨章传导边（实测直接揪出样本内第4/8/10章 **3 套不同总建面**与 **3 套总投资**串台事故） |
+| **3** | **章节 ↔ 标准规范固定绑定表** (`section_standard_bindings`) | 同一垂类下各子章节与国标/行标的对应关系高度固定（如 `CH3→GB50099`、`CH5结构→GB55001+GB50223乙类抗震`、`CH5消防水→GB50974`、`CH5照明→GB50034 LPD限值`），附带标准检索词与**易错书名/设防类别退审防错守卫** | `9` 组专业节固定标准族（关联全文 `154` 处规范引用） |
+| **4** | **跨城市通用的抽象政策类型槽位** (`policy_type_slots`) | 剥离具体城市与年份，泛化为 `7` 类抽象政策槽（国家宏观五年规划、省市区行业专项规划、国土空间总规与街区控规、地方千人配建指标、事业单位编制标准、地方绿建与可再生能源强制政策、法定招标限额与政府投资办法），内嵌 `{province}/{city}/{sector}` 检索模板与 F6 条款针对性准入门槛 | `7` 类抽象政策槽（自动剥离具体样本政策名） |
+| **5** | **核心提资指标、同义词与伪同义互斥** (`core_slots`) | 供 Agent 从业主提资表中精准抽取标量节点，内置 `anti_aliases` 硬排除（如 `人防停车位 ≠ 地面机动车位`、`总用地 ≠ 代征道路用地`） | `13` 项核心指标槽位 |
+| **6** | **表内与跨章算术守恒恒等式** (`conservation_rules`) | 面积加和守恒、规划四率（容积率/建筑密度/绿地率）比值恒等式、生均面积派生式、总投资三分项闭合恒等式 | `8` 条守恒验真算式 |
+| **7** | **第 3 章需求→人口→学位→编制→空间偏差链** (`demand_scale_chains`) | 小区户数×双口径户均人口(`2.16/2.45`) → 服务人口×学龄系数(`4.2%`) → 学位缺口÷标准班额(`45人`) → `(教师2.9+职工0.6)×班数` 编制公式 → 办学标准应设 vs 实设偏差及**集约用地立体补偿反驳触发器** | `4` 条完整规模与定员推导链 |
+| **8** | **第 5/6/8 章水暖电消防负荷与热平衡能量守恒链** (`mep_energy_rules`) | 日用水定额算式、消防一次灭火水量 `=流量(L/s)×延续时间(h)×3.6` 及水池容积下限(`≥612m³`)、冷热负荷面积指标式、地源热泵可再生供热占比(`≥60%`)、**泵类一用一备工作功率计入规则**、五档分负荷率季节积分能耗、**地源热泵全年土壤排热(`Q冷+W冷`)与取热(`Q热-W热`)热力学守恒式**、单位面积年电耗强度式 | `8` 条机电与热力学实算闭合公式 |
+| **9** | **条件触发式工程选型与房间参数标准限值表** (`engineering_rules`) | 乙类抗震结构选型、耐火/防水一级设定、绿建三星+光伏+雨水调蓄、`2×630kVA` 干式变压器配电，以及房间活荷载(`kN/m²`)、新风噪声(`m³/h·人`)、照度与功率密度(`Lx / ≤W/m²`)双控查表契约 | `9` 条工程选型与空间限值契约 |
+| **10** | **二类费/预备费率、法定招标限额与风险矩阵** (`bidding_risk_rules`) | 二类费率与基本预备费取费基数、按 16 号令法定限额判定公开招标/免招规则、`5×5` 风险概率-后果矩阵及限额设计防“三超”规则 | `3` 组商务与风控决策规则 |
+| **11** | **前置提资门禁、单体追问探针与缺件路由** (`intake_probes_and_gates`) | 明确 `M1~M5` 前置资料与功能单体子类（食堂/实验室/地源热泵/人防/拆除）追问探针；严格区分 **`BLOCK`（缺面积/控规阻断成稿）** 与 **`WITHHOLD`（缺钉桩/地勘/市政函严禁 AI 编数，启用合规过渡语句并自动推入第9章风险与第10章建议）** | `6` 组提资门禁与防幻觉探针 |
+| **12** | **零字面数字变量模板、通用空表与第11章附图边界** (`ssot_templates` + `reusable_table_schemas` + `figure_contract`) | `{{slot.path}}` 变量绑定模板；剥离个案数字后的通用业务空表表头；严格区分**允许由节点数据自动生成的示意图（面积/投资/缺口/进度图）**与**严禁 AI 伪造的设计院工程图纸（总平/平立剖/管综图，缺图强制走第11章待挂接槽位）** | `33` 类去重业务空表 + `7` 项图表边界 + `CH11` 三单目录 |
 
 ---
 
-## 2. 黄金双栏与纯规则 3-Tab 组件交互规格
+## 2. 前端控制台黄金双栏与 3-Tab 交互规格
 
-### 2.1 顶栏与黄金双栏栅格
-- **顶栏（`56px`）**：
-  - 左区：三空间切换菜单（`可研写作台` ↔ `历史判例库` ↔ `知识工坊 [当前]`）+ 当前规则模板切换下拉（`<模板名称> ▾`，含 `+ 新建行业规则模板`）；
-  - 中区：纯规则 3-Tab 导航 —— **`① 样本与指标`** ｜ **`② 公式、范例与批注`** ｜ **`③ 冲突与模板属性`**；
-  - 右区：待处理状态灵动岛（`N 项待确认` / `已同步知识库`）+ `已自动入库` 时间戳胶囊。
-- **双栏主体（`grid-template-columns: minmax(340px, 38%) 1fr`）**：
-  - **左栏（常驻「样本原件对照 · 划词补录」）**：点击右栏任意指标、公式、选型规则、批注或冲突来源时自动滚动脉冲高亮对应原句/表行；在原件内划选 `≥2` 字弹出 **3 动作纯形包补录气泡**（`+ 补录为指标` ｜ `+ 补录为公式/约束` ｜ `+ 补录为批注要点`），选中文本持久化蓝色 `<mark>` 标记并自动落库。
-  - **右栏（3-Tab 规则精修画布）**。
-
-### 2.2 右栏 3-Tab 全组件规格（全部列表均支持新增 + 行内编辑 + 删除）
-
-| 工作面 | 包含卡片与字段定义 | 核心交互规格 |
-| :--- | :--- | :--- |
-| **Tab ①：`样本与指标`** | 1. **`提炼样本源`**（可收起折叠）：展示参与本次求交集的 `1～3` 份样本终稿卡片，提供 `从判例库选取`、`标签配置`、`本地导入`（支持增量融合模式）；<br>2. **`核心指标与同义词`**：`指标名称(单位)` · `样本取值 / 多篇共有度` · `同义词` · `排除词` · `启用(Toggle)` · `操作(编辑/删除)` | 打开工坊首屏直达核心指标表（已彻底移除单篇目录树浏览与单篇时间检索栏）；点击任意指标行，左栏同步定位《主要技术经济指标表》并展示快捷同义词增删卡。 |
-| **Tab ②：`公式、范例与批注`** | 3 个子页签：<br>• **`公式与标准约束`**：收纳 `规模推导链`（第3章需求→规模）、`汇总公式`、`比值公式`、`选型规则`（第5章抗震/耐火/防水/绿建）与 `引用标准`；支持 `关联标准库（N）` 范围选择（默认开启 `仅限现行有效版本`）、`匹配标准条款` 与 `超标试算`；<br>• **`脱敏范例`**：双栏原稿/脱敏对照（含通用片段与 **`要件过渡表述`**），右栏 `contenteditable="true"` 失焦自动保存，支持一键清理残留、划词转占位符与点击还原法定常数；<br>• **`批注要点`**：提炼样本 Word 批注及 9 类写作属性路由标签（`可复用 / 待外部输入 / AI可调研 / 需计算 / AI推理` 等）。 | 三个子页签均完整支持顶部 `新增`、行内原地 `编辑` 与 `删除`，每次变更自动刷新入库时间戳。 |
-| **Tab ③：`冲突与模板属性`** | 1. **`口径冲突`**：拦截样本内/跨样本的数字冲突、旧项目残留、分项不守恒与建设性质串台；提供个人四态按钮（`采纳 A` / `采纳 B` / `自定义修正` / `标记为个案并忽略`）；<br>2. **`规则模板元数据`**（纯类别级字段）：`模板名称`、`模板编号(只读)`、`适用建设性质(新建/改扩建/装修改造/拆除重建)`、`行业分类`、`适用区域`、`提炼样本终稿`、`分类标签`、`关联标准库`、`适用范围与描述`、`13 项规则完整性校验明细`；<br>3. **`样板校验`**：一键运行指标命中率、总投资闭合与标准约束校验。 | 已物理移除单篇判例专属的 `报告时间` 与 `净口径造价基准`（归入 `历史判例库`）。 |
+- **视觉与文案铁律**：100% 对齐 `writing-harness-workspace.html`（Obsidian `#141515` + Slate Steel Blue `#648695` + Terracotta `#D86843`，液态毛玻璃，1.5px 线性 SVG 图标，零彩色 Emoji，零开发黑话/文件后缀，全自动实时落库无“发布/退回待审”）。
+- **左栏（样本原件对照 + 划词补录）**：点击右栏任意章节、跨章关联、指标、公式、限值表、批注或冲突，左栏自动渲染对应真实原表/原段并滚动居中高亮；划选原文弹出 `+ 补录为指标 / + 补录为公式/约束 / + 补录为批注要点`。
+- **右栏 3-Tab 架构**：
+  1. **`① 章节与指标`**：可折叠 `提炼样本源` + 3 个子页签（`11章结构与要点` ｜ `跨章关联关系` ｜ `核心指标与提资`）；
+  2. **`② 公式、政策与范例`**：4 个子页签（`公式与标准约束`［支持按 7 大逻辑族胶囊筛选］ ｜ `抽象政策类型` ｜ `变量范例与图表` ｜ `批注要点`）；
+  3. **`③ 冲突与模板属性`**：`口径冲突`（含跨章总投资冲突、分项不守恒、新建/改扩建串台、**跨章总建面不一致**四态裁决） + `规则模板元数据` + `样板校验`。
+  - **全量人工可编辑**：所有表格与卡片均提供顶部 `新增`、行内 `编辑` 与 `删除`。
 
 ---
 
 ## 3. 独立形包数据库设计（`foundry_db` · PostgreSQL 15+ DDL）
 
 ```sql
--- 1. 全局共享标签分类与字典表（与 vault_db 同步或通过共享字典服务读取）
 CREATE TABLE foundry_tag_taxonomy (
     category_id     VARCHAR(40) PRIMARY KEY,
     category_name   VARCHAR(64) NOT NULL UNIQUE,
@@ -53,17 +56,18 @@ CREATE TABLE foundry_tag_taxonomy (
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 2. 类别级行业规则包（形包）主表（1 个行业+建设性质类别 = 1 套规则包）
 CREATE TABLE foundry_shape_packs (
     pack_id                 VARCHAR(36) PRIMARY KEY, -- 如 SP-EDU-K12-NEW-001
     pack_name               VARCHAR(160) NOT NULL,
+    schema_version          VARCHAR(24) NOT NULL DEFAULT '3.0.0',
+    target_consumer         VARCHAR(32) NOT NULL DEFAULT 'plan-c-writing-agent',
     build_nature            VARCHAR(24) NOT NULL CHECK (build_nature IN ('新建', '改扩建', '装修改造', '拆除重建')),
-    sector_path             VARCHAR(160) NOT NULL,   -- 如 教育 / 基础教育 / 完全中学
-    region_scope            VARCHAR(64) NOT NULL,    -- 如 北京 / 全国通用
+    sector_path             VARCHAR(160) NOT NULL,
+    region_scope            VARCHAR(64) NOT NULL,
     category_tags           JSONB NOT NULL DEFAULT '[]'::jsonb,
     linked_standard_sets    JSONB NOT NULL DEFAULT '[]'::jsonb,
     active_standards_only   BOOLEAN NOT NULL DEFAULT TRUE,
-    sample_case_refs        JSONB NOT NULL DEFAULT '[]'::jsonb, -- 引用自历史判例库的样本 case_id 列表
+    sample_case_refs        JSONB NOT NULL DEFAULT '[]'::jsonb,
     description             TEXT NOT NULL DEFAULT '',
     unresolved_conflicts    INT NOT NULL DEFAULT 0,
     desensitize_leaks       INT NOT NULL DEFAULT 0,
@@ -74,42 +78,33 @@ CREATE TABLE foundry_shape_packs (
     updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_foundry_packs_match ON foundry_shape_packs (build_nature, sector_path, region_scope);
-CREATE INDEX idx_foundry_packs_tags_gin ON foundry_shape_packs USING GIN (category_tags);
-
--- 3. 形包核心规则资产表（零单篇目录树 ref_tree、零个案数字）
 CREATE TABLE foundry_pack_assets (
-    pack_id                 VARCHAR(36) PRIMARY KEY REFERENCES foundry_shape_packs(pack_id) ON DELETE CASCADE,
-    core_slots              JSONB NOT NULL DEFAULT '[]'::jsonb, -- 必填指标、单位、同义词 aliases、排除词 anti_aliases
-    formulas_and_rules      JSONB NOT NULL DEFAULT '[]'::jsonb, -- 第3章规模推导链 + 汇总/比值算式 + 第5章工程选型规则 + 标准条款绑定
-    desensitized_snippets   JSONB NOT NULL DEFAULT '{}'::jsonb, -- 通用 [SLOT] 脱敏范例 + 前置要件过渡合规表述
-    annotation_routes       JSONB NOT NULL DEFAULT '[]'::jsonb, -- 批注提炼的写作属性路由规则
-    conflicts               JSONB NOT NULL DEFAULT '[]'::jsonb, -- 样本口径冲突及四态确认结果
-    manual_extractions      JSONB NOT NULL DEFAULT '[]'::jsonb, -- 划词人工补录溯源记录
-    sample_preview_chunks   JSONB NOT NULL DEFAULT '{}'::jsonb, -- 仅供本工坊左栏对照样本原句使用
-    updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    pack_id                     VARCHAR(36) PRIMARY KEY REFERENCES foundry_shape_packs(pack_id) ON DELETE CASCADE,
+    statutory_11_chapters       JSONB NOT NULL DEFAULT '[]'::jsonb, -- CH1~CH11 固定章 + 建议子节 + 条件裁剪 + 每节要点 + 判例唤醒钩子
+    cross_chapter_dag           JSONB NOT NULL DEFAULT '[]'::jsonb, -- 跨章引用/复述/计算/供需/绩效/缺件转风险传导图
+    section_standard_bindings   JSONB NOT NULL DEFAULT '[]'::jsonb, -- 子章节 ↔ 国标/行标固定映射与防错守卫
+    policy_type_slots           JSONB NOT NULL DEFAULT '[]'::jsonb, -- 跨城市/跨年度抽象政策类型与 Agent 检索模板
+    core_slots                  JSONB NOT NULL DEFAULT '[]'::jsonb, -- 核心指标、单位、aliases、anti_aliases
+    intake_probes_and_gates     JSONB NOT NULL DEFAULT '[]'::jsonb, -- M1~M5 前置提资门禁、单体子类探针与 BLOCK/WITHHOLD 策略
+    formulas_and_rules          JSONB NOT NULL DEFAULT '[]'::jsonb, -- 守恒式 + 规模编制链 + 水暖电消防热平衡链 + 选型限值 + 招投标风控
+    reusable_table_schemas      JSONB NOT NULL DEFAULT '[]'::jsonb, -- 去重后的通用业务空表表头契约
+    figure_attachment_contract  JSONB NOT NULL DEFAULT '{}'::jsonb, -- 可生成数据示意图 vs 禁伪造设计图边界 + CH11 目录
+    ssot_slot_templates         JSONB NOT NULL DEFAULT '{}'::jsonb, -- {{slot.path}} 变量绑定正文模板与过渡/反驳表述
+    annotation_routes           JSONB NOT NULL DEFAULT '[]'::jsonb, -- 批注写作属性路由
+    conflicts                   JSONB NOT NULL DEFAULT '[]'::jsonb, -- 样本冲突裁决记录
+    compiled_pack_yaml          TEXT  NOT NULL DEFAULT '',          -- shape_to_pack.py 编译出的写作 Agent 运行时 pack.yaml v3.0
+    updated_at                  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
 
 ---
 
-## 4. 独立 REST + SSE 接口契约（`foundry` 服务）
+## 4. 写作 Agent 运行时双库协同调用协议
 
-1. **`POST /api/v1/foundry/packs/from-vault`**：接收从「历史判例库」勾选推送的 `case_ids: [id1, id2, id3]`（或 `POST /api/v1/foundry/packs/{pack_id}/samples` 本地上传样本），启动 `fast_extract_orchestrator.py`（跳过 `≥50%` 套话 + 多样本锚点 Diff 增量），`<1.2s` 返回 Stage-0 核心指标、算式与冲突草案；
-2. **`GET /api/v1/foundry/jobs/{job_id}/events`（SSE）**：异步流式回填限定标准库内的逆向条款匹配结果与漏脱敏扫描结果；
-3. **`PATCH /api/v1/foundry/packs/{pack_id}`**：带 `If-Match: <sync_version>` 乐观锁的自动保存接口，同步重编底层 `shape-extraction.yaml` 与 `pack.yaml`；
-4. **`POST /api/v1/foundry/packs/{pack_id}/manual-extractions`**：左栏划词补录接口（强制执行 `Quote-Before-Value` 原文逐字存在性校验，只接受 `field | logic | annotation` 三类目标）；
-5. **`GET /api/v1/foundry/packs/match`**：供「可研写作台」在新建项目立项时按 `build_nature + sector_path + region_scope` 静态匹配并加载 **1 套** 对应形包。
-
----
-
-## 5. 专家底座脚本清单（`v2.8.zip` · 已彻底剥离目录树逻辑）
-
-| 脚本 | 职责 | 回归门禁 |
-| :--- | :--- | :--- |
-| `fast_extract_orchestrator.py` | 五刀提速编排（XML 确定性预抽取 + 套话跳过 + 段落决策窗口切片 + 多样本锚点 Diff 增量） | 单样本省去 `53.6%` 重型推理输入，多样本缩短 `80%+` 耗时 |
-| `cross_doc_aligner.py` | 多份样本指标横向求交集、最长同义词匹配、`ANTI_ALIASES` 伪同义互斥、形值物理分离 | 零 `ref_tree` 耦合，`E5` 通过 |
-| `table_formula_miner.py` | 直读 `.docx` 或对齐 JSON，反推加和、比值与百分比（`pct_ratio`）确定性 AST 公式 | `E6` 挖出总建面/容积率/建筑密度/绿地率/总投资 |
-| `extract_docx_comments.py` | 按 Word 样式归属章节（跳过 TOC），提取批注并做 9 类写作属性分类 | `E7` 通过 |
-| `docx_role_miner.py` | 提取四色写作属性、第3章规模推导链、第5章工程选型规则、要件过渡表述、投资守恒与建设性质串台检测 | `Quote-Before-Value` 硬校验 |
-| `eval_plugin_e2e.py` | 纯形包 `P1–P6` + `E1–E7` 共 **13 项** 端到端完整性门禁 | **`13/13`（`score: 100`）** |
+1. **项目立项静态挂载（读 `foundry_db` 形包 1 次）**：
+   - `GET /api/v1/foundry/packs/match?sector=...&build_nature=...&region=...` 加载完整 `Shape Pack v3.0`；
+   - Agent 依据 `statutory_11_chapters` 冻结 `CH1~CH11` 目录（自动执行 `conditional_rules` 显式不适用声明），依据 `intake_probes_and_gates` 生成业主提资追问单，依据 `policy_type_slots` 按新项目所在省市区检索现行有效政策。
+2. **逐节推演与跨章自动传播（跑 `pack.yaml` DAG）**：
+   - 按 `cross_chapter_dag` 拓扑序：先算 `CH3.1→CH3.2`，触发负偏差时自动套用 `ch03_rebuttal_compact` 补偿论证；将 `total_area / student_capacity / class_count` 自动喂给 `CH5 水暖电消防`、`CH6 编制`、`CH7 造价`、`CH8 能耗`；最后由 SSOT 节点纯派生渲染 `CH1` 与 `CH10`。
+3. **按需唤醒历史判例库（调 `vault_db` 4 个只读 Tool）**：
+   - 当某子节定义了 `vault_hook`（如 `CH5` 特殊单体、`CH7.1` 净单方造价对标），Agent 动态调用 `precedent_locate_sections` / `precedent_read_section`（获取 `<case_val>` 掩码骨架防抄数）与 `precedent_benchmark_cost`。

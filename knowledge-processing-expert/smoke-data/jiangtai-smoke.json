@@ -1,7 +1,1206 @@
 {
+ "schema_version": "agent-shape-pack-miner-v3",
+ "target_consumer": "plan-c-writing-agent",
  "source": "朝阳区将台乡1016-031地块完全中学建设项目可行性研究报告（会上标注版·无图版）",
  "paragraphs": 1853,
  "tables": 41,
+ "logic_families_summary": {
+  "F1_indicator_slots": 13,
+  "F2_conservation_rules": 8,
+  "F3_demand_scale_chains": 4,
+  "F4_mep_energy_formulas": 8,
+  "F5_engineering_selection_limits": 9,
+  "F6_bidding_fee_risk_rules": 3,
+  "F7_reusable_table_schemas": 33,
+  "F8_statutory_11_chapters": 11,
+  "F9_cross_chapter_dag_edges": 10,
+  "F10_section_standard_bindings": 9,
+  "F11_policy_type_slots": 7,
+  "F12_intake_gates_and_figure_contracts": 10,
+  "standards_cited": 154,
+  "conflicts_caught": 8
+ },
+ "statutory_11_chapters": [
+  {
+   "chapter_id": "CH1",
+   "order": 1,
+   "title": "概述",
+   "statutory_required": true,
+   "derived_only": true,
+   "weight": 1.0,
+   "agent_mode": "DERIVED_SSOT_ONLY（纯派生复述章，严禁引入下游未定义的新数字）",
+   "mapped_sample_sections": [
+    "概述",
+    "编制依据"
+   ],
+   "subsections": [
+    {
+     "id": "CH1.1",
+     "title": "项目概况",
+     "status": "必选",
+     "route": "COMPUTE+REUSE",
+     "tables": [
+      "TS-01 主要技术经济指标总表"
+     ],
+     "points": [
+      "建设地点与四至边界（未钉桩时挂过渡语句）",
+      "建设性质、班数与招生规模 {{scale.*}}",
+      "总用地、总建面（地上/地下）及规划四率",
+      "估算总投资（工程费/二类费/预备费）及资金渠道 {{cost.*}}"
+     ]
+    },
+    {
+     "id": "CH1.2",
+     "title": "项目单位概况",
+     "status": "必选",
+     "route": "ASK",
+     "tables": [],
+     "points": [
+      "建设单位/办学主体法定名称、性质、职能与既往建设管理经验"
+     ]
+    },
+    {
+     "id": "CH1.3",
+     "title": "编制依据",
+     "status": "必选",
+     "route": "SEARCH+STANDARD_BIND",
+     "tables": [],
+     "points": [
+      "全文 Mandate 集中建账：上位五年规划、行业规划、控规批复、7大专业国标地标（他处只引用不重列）"
+     ]
+    },
+    {
+     "id": "CH1.4",
+     "title": "主要结论和建议",
+     "status": "必选",
+     "route": "DERIVED_FROM_CH10",
+     "tables": [],
+     "points": [
+      "镜像同步 CH10 核心可行性结论与前置手续推进建议"
+     ]
+    }
+   ],
+   "vault_hook": null
+  },
+  {
+   "chapter_id": "CH2",
+   "order": 2,
+   "title": "项目建设背景和必要性",
+   "statutory_required": true,
+   "derived_only": false,
+   "weight": 1.3,
+   "agent_mode": "POLICY_SEARCH + ASK_BASELINE（政策槽检索 + 现状痛点提资，严禁凭空编造现状）",
+   "mapped_sample_sections": [
+    "项目背景和建设必要性"
+   ],
+   "subsections": [
+    {
+     "id": "CH2.1",
+     "title": "项目建设背景",
+     "status": "必选",
+     "route": "SEARCH",
+     "tables": [],
+     "points": [
+      "国家宏观教育扩容战略（POL_NATIONAL_MACRO）",
+      "省市区教育布局与片区人口导入态势（POL_SECTOR_SPECIAL_PLAN）"
+     ]
+    },
+    {
+     "id": "CH2.2",
+     "title": "规划政策符合性",
+     "status": "必选（2023新增法定节）",
+     "route": "SEARCH+ASK",
+     "tables": [
+      "政策规划符合性对照表"
+     ],
+     "points": [
+      "逐条对照行业五年规划、分区规划及街区控规图则，建立『政策条款→本项目响应』闭环边"
+     ]
+    },
+    {
+     "id": "CH2.3",
+     "title": "项目建设必要性",
+     "status": "必选",
+     "route": "ASK+COMPUTE",
+     "tables": [],
+     "points": [
+      "片区现状学位供给缺口实证（引用 CH3.1 缺口数据）",
+      "完善街区公共服务配套、促进优质教育均衡发展 Toulmin 论证"
+     ]
+    }
+   ],
+   "vault_hook": "precedent_locate_sections(chapter='CH2', query='规划政策符合性 学位缺口必要性')"
+  },
+  {
+   "chapter_id": "CH3",
+   "order": 3,
+   "title": "项目需求分析与产出方案",
+   "statutory_required": true,
+   "derived_only": false,
+   "weight": 1.8,
+   "agent_mode": "DEMAND_FIRST_COMPUTE（法定前置：必须先算需求缺口 CH3.1，再定建设规模 CH3.2，违者触发倒置退审）",
+   "mapped_sample_sections": [
+    "项目需求分析与产出方案",
+    "周边居住人口情况",
+    "项目建设规模"
+   ],
+   "subsections": [
+    {
+     "id": "CH3.1",
+     "title": "需求分析（片区人口与学位缺口测算）",
+     "status": "必选·行业深化",
+     "route": "SEARCH+ASK+COMPUTE",
+     "tables": [
+      "周边居住小区户数与双口径人口推算表"
+     ],
+     "points": [
+      "服务半径内现状及在建小区户数×双口径户均人口(2.16/2.45)",
+      "服务总人口×学龄系数(4.2%)→理论应配学位与班数",
+      "扣除片区既有学位存量→得出净学位缺口"
+     ]
+    },
+    {
+     "id": "CH3.2",
+     "title": "建设内容和规模（课程配比与标准偏差比对）",
+     "status": "必选·行业深化",
+     "route": "COMPUTE+REBUTTAL",
+     "tables": [
+      "课程驱动专用教室间数与面积配置表",
+      "办学标准应设与本项目实设面积/用地偏差对比表"
+     ],
+     "points": [
+      "结合地块控规核定实际班数与在校生规模(班数×45)",
+      "教学及辅助/办公/生活服务/地下车库人防分项建面",
+      "实设指标 vs 办学标准应设值逐项比对；存在负偏差时自动触发『风雨操场叠建+地下复合利用』反驳补偿论证"
+     ]
+    },
+    {
+     "id": "CH3.3",
+     "title": "项目产出方案",
+     "status": "必选（2023新增法定节）",
+     "route": "COMPUTE",
+     "tables": [],
+     "points": [
+      "建成后交付班级数、新增学位数、各功能建筑单体、绿建星级目标（与 CH6.4 绩效指标严格勾稽）"
+     ]
+    }
+   ],
+   "vault_hook": "precedent_locate_sections(chapter='CH3', query='学位需求测算 办学标准应设与实设对比')"
+  },
+  {
+   "chapter_id": "CH4",
+   "order": 4,
+   "title": "项目选址与要素保障",
+   "statutory_required": true,
+   "derived_only": false,
+   "weight": 0.9,
+   "agent_mode": "EXTERNAL_DOC_GATE（强依赖红线/地勘/文勘/市政接驳函，缺件时执行 WITHHOLD 过渡留白并转入 CH9 风险）",
+   "mapped_sample_sections": [
+    "项目选址与要素保障",
+    "选址的基本原则",
+    "选址确定",
+    "场址建设条件",
+    "工程地质条件（设计：地勘报告后替换）"
+   ],
+   "subsections": [
+    {
+     "id": "CH4.1",
+     "title": "项目选址与规划指标",
+     "status": "条件必选(实体工程)",
+     "route": "ASK",
+     "tables": [],
+     "points": [
+      "地块位置、四至范围、用地面积、用地性质代码及规划控制四率"
+     ]
+    },
+    {
+     "id": "CH4.2",
+     "title": "项目建设条件（气象、地勘、文勘、交通）",
+     "status": "必选",
+     "route": "ASK+WITHHOLD",
+     "tables": [
+      "气象设计参数表"
+     ],
+     "points": [
+      "区域气候气象特征",
+      "工程地质与水文地质（须依据地勘报告；未出报告时严禁编造土层承载力，走待补充留白）",
+      "考古文勘与周边市政道路条件"
+     ]
+    },
+    {
+     "id": "CH4.3",
+     "title": "要素保障分析（土地与水电热市政接驳）",
+     "status": "必选（2023新增法定节）",
+     "route": "COMPUTE+ASK",
+     "tables": [],
+     "points": [
+      "土地权属与供地方式保障",
+      "给水、雨水、污水、电力、供热/燃气、通信『需求量(引自CH5/CH8) vs 市政管网可供量』逐项闭环结论"
+     ]
+    }
+   ],
+   "vault_hook": null
+  },
+  {
+   "chapter_id": "CH5",
+   "order": 5,
+   "title": "项目建设方案",
+   "statutory_required": true,
+   "derived_only": false,
+   "weight": 2.6,
+   "agent_mode": "DISCIPLINE_RULES + SUBTYPE_PROBES（多专业规范强约束 + 单体子类探针 + 法定招标判定）",
+   "mapped_sample_sections": [
+    "项目建设方案",
+    "总平面设计",
+    "建筑设计",
+    "结构设计",
+    "电气设计"
+   ],
+   "subsections": [
+    {
+     "id": "CH5.1",
+     "title": "技术方案与绿色低碳总体路径",
+     "status": "必选",
+     "route": "STANDARD_BOUND",
+     "tables": [],
+     "points": [
+      "办学功能分区布局理念、绿建三星技术路线、装配式建筑与无障碍设计标准"
+     ]
+    },
+    {
+     "id": "CH5.2",
+     "title": "主要设备方案",
+     "status": "必选",
+     "route": "COMPUTE+SUBTYPE",
+     "tables": [
+      "主要机电及专项设备选型表"
+     ],
+     "points": [
+      "变配电变压器、热泵主机、水泵（区分工作台数与备用台数）、电梯及食堂厨房/实验室专项设备清单"
+     ]
+    },
+    {
+     "id": "CH5.3",
+     "title": "工程方案（总图/建筑/结构/给排水消防/暖通/电气/燃气/室外）",
+     "status": "必选·八专业展开",
+     "route": "COMPUTE+STANDARD_BOUND",
+     "tables": [
+      "建筑单体技术特征一览表",
+      "室内装修做法表",
+      "楼面活荷载标准值表",
+      "日用水定额计算表",
+      "消防一次灭火用水量表",
+      "冷热负荷指标估算表",
+      "地源热泵负荷占比与钻孔参数表",
+      "房间照度与功率密度限值表"
+     ],
+     "points": [
+      "建筑平立剖、层高、耐火等级(地上二级/地下一级)、一级防水",
+      "乙类重点设防抗震、结构体系与基础选型",
+      "最高日用水量与 612m³级消防水池+18m³屋顶水箱核算",
+      "冷热负荷、新风换气、可再生热泵耦合占比(≥60%)",
+      "双路供电、2×干式变压器、照明 LPD 节能控制、防雷接地与人防工程"
+     ]
+    },
+    {
+     "id": "CH5.4",
+     "title": "用地用海征收补偿（安置）方案",
+     "status": "条件裁剪(必须显式声明)",
+     "route": "CONDITIONAL_GUARD",
+     "tables": [],
+     "condition": "build_nature in ['拆除重建','改扩建'] or has_land_acquisition",
+     "na_declaration": "本项目为已供净地新建项目，不涉及新征集体土地、既有房屋拆除及人员安置，本节显式声明不适用（严禁残留『拆除校内房屋XX㎡』旧模板字样）。",
+     "points": [
+      "若属拆除重建：必须列明拟拆建筑产权面积、拆除费用、原师生施工期腾空过渡安置方案"
+     ]
+    },
+    {
+     "id": "CH5.5",
+     "title": "数字化方案（智慧校园与建筑智能化）",
+     "status": "必选（2023新增法定节）",
+     "route": "REUSE+SUBTYPE",
+     "tables": [],
+     "points": [
+      "综合布线、校园安防监控、多媒体教学网络、建筑设备监控(BAS)与能耗分项计量系统"
+     ]
+    },
+    {
+     "id": "CH5.6",
+     "title": "建设管理方案（实施进度与招投标方案）",
+     "status": "必选（吸纳原独立招投标章）",
+     "route": "COMPUTE+RULE",
+     "tables": [
+      "工程招投标范围与方式核定表"
+     ],
+     "points": [
+      "项目法人组织管理模式、建设工期与分阶段横道进度计划",
+      "按单项估算价对比 16 号令法定限额逐项核定公开招标/免招及委托招标形式"
+     ]
+    }
+   ],
+   "vault_hook": "precedent_locate_sections(chapter='CH5', subtype=project.subtypes)"
+  },
+  {
+   "chapter_id": "CH6",
+   "order": 6,
+   "title": "项目运营方案",
+   "statutory_required": true,
+   "derived_only": false,
+   "weight": 0.8,
+   "agent_mode": "QUOTA_COMPUTE + KPI_ECHO（机构编制公式核算 + 与 CH3.3 产出方案双向绩效勾稽）",
+   "mapped_sample_sections": [
+    "教职工编制定额",
+    "项目组织机构",
+    "项目运营方案",
+    "人力资源配置",
+    "项目建设与运营对环境的影响"
+   ],
+   "subsections": [
+    {
+     "id": "CH6.1",
+     "title": "运营模式选择",
+     "status": "必选",
+     "route": "REUSE",
+     "tables": [],
+     "points": [
+      "公办学校财政保障公益运营模式、后勤餐饮与物业管理方式"
+     ]
+    },
+    {
+     "id": "CH6.2",
+     "title": "运营组织与人力资源配置",
+     "status": "必选",
+     "route": "COMPUTE",
+     "tables": [],
+     "points": [
+      "学校内设行政教学机构设置",
+      "按编制标准公式 (教师定额+职工定额)×班数 核定教职工总编制"
+     ]
+    },
+    {
+     "id": "CH6.3",
+     "title": "安全保障与卫生防疫方案",
+     "status": "必选",
+     "route": "STANDARD_BOUND",
+     "tables": [
+      "场所灭火器配置表"
+     ],
+     "points": [
+      "校园封闭安防、实验室危化品/食堂食品安全、消防疏散演练与日常运维安全制度"
+     ]
+    },
+    {
+     "id": "CH6.4",
+     "title": "绩效管理方案",
+     "status": "必选（2023新增法定节）",
+     "route": "ECHO_CH3_3",
+     "tables": [
+      "项目绩效目标指标表"
+     ],
+     "points": [
+      "带具体目标取值的产出指标（数量/质量/时效/成本）、社会效益指标与师生家长满意度指标"
+     ]
+    }
+   ],
+   "vault_hook": null
+  },
+  {
+   "chapter_id": "CH7",
+   "order": 7,
+   "title": "项目投融资与财务方案",
+   "statutory_required": true,
+   "derived_only": false,
+   "weight": 1.2,
+   "agent_mode": "COST_CONSERVATION + VAULT_BENCHMARK（三级投资严格守恒 + 判例库净单方造价包络线自检 + 非经营性条款显式豁免）",
+   "mapped_sample_sections": [
+    "项目投融资与财务方案",
+    "投资估算说明",
+    "投资估算表",
+    "资金筹措风险"
+   ],
+   "subsections": [
+    {
+     "id": "CH7.1",
+     "title": "投资估算",
+     "status": "必选",
+     "route": "COMPUTE+BENCHMARK",
+     "tables": [
+      "总投资估算汇总表"
+     ],
+     "points": [
+      "计价依据与价格信息基期声明",
+      "工程费用（建安+设备）+ 工程建设其他费 + 基本预备费三级闭合汇总",
+      "自动对比判例库同地区同类项目净建安单方造价区间"
+     ]
+    },
+    {
+     "id": "CH7.2",
+     "title": "盈利能力分析",
+     "status": "条件裁剪(必须显式声明)",
+     "route": "CONDITIONAL_GUARD",
+     "tables": [],
+     "condition": "project.is_commercial == True",
+     "na_declaration": "本项目为纯公益性政府投资教育设施，无经营性收费收入，按大纲规定显式声明不作财务盈利能力指标（FIRR/FNPV）测算。",
+     "points": [
+      "仅含对外收费经营属性的项目测算财务内部收益率与投资回收期"
+     ]
+    },
+    {
+     "id": "CH7.3",
+     "title": "融资方案（资金筹措与分年用款计划）",
+     "status": "必选",
+     "route": "ASK+COMPUTE",
+     "tables": [
+      "分年投资使用与资金筹措表"
+     ],
+     "points": [
+      "明确市/区财政资金渠道及出资比例（全篇口径唯一，严禁概述写市财政、结论写区财政）",
+      "与建设工期匹配的分年度资金投入计划"
+     ]
+    },
+    {
+     "id": "CH7.4",
+     "title": "债务清偿能力分析",
+     "status": "条件裁剪(必须显式声明)",
+     "route": "CONDITIONAL_GUARD",
+     "tables": [],
+     "condition": "project.has_debt_financing == True",
+     "na_declaration": "本项目建设资金全部来源于财政预算资金，不涉及银行贷款及专项债，显式声明不适用债务清偿能力分析。",
+     "points": [
+      "含专项债或贷款项目测算偿债备付率与利息备付率"
+     ]
+    },
+    {
+     "id": "CH7.5",
+     "title": "财务可持续性分析",
+     "status": "必选（公益项目亦须保留）",
+     "route": "ASK+REUSE",
+     "tables": [],
+     "points": [
+      "建成后生均公用经费、人员经费及设施维保费用的财政预算保障机制，确保运营期各年累计盈余不为负"
+     ]
+    }
+   ],
+   "vault_hook": "precedent_benchmark_cost(sector=project.sector, region=project.region, build_nature=project.build_nature)"
+  },
+  {
+   "chapter_id": "CH8",
+   "order": 8,
+   "title": "项目影响效果分析",
+   "statutory_required": true,
+   "derived_only": false,
+   "weight": 1.1,
+   "agent_mode": "ENERGY_CARBON_COMPUTE（吸纳原独立环评/节能章，强制复用 CH3.2 总建面分母核算单位能耗与碳排）",
+   "mapped_sample_sections": [
+    "是适应社会经济发展和切实满足人民群众优质教育资源需求的需要",
+    "是弥补朝阳区高中学位总量不足与优质资源稀缺的关键举措",
+    "初步能源系统设计方案",
+    "人力资源配置",
+    "影响效果分析"
+   ],
+   "subsections": [
+    {
+     "id": "CH8.1",
+     "title": "经济影响分析",
+     "status": "必选",
+     "route": "REUSE",
+     "tables": [],
+     "points": [
+      "人力资本积累、区域公共服务均等化与周边土地城市功能提升的宏观经济费用效果分析"
+     ]
+    },
+    {
+     "id": "CH8.2",
+     "title": "社会影响分析",
+     "status": "必选",
+     "route": "REUSE+ASK",
+     "tables": [],
+     "points": [
+      "缓解片区入学难社会关切、利益相关者适应性与社区互适性分析"
+     ]
+    },
+    {
+     "id": "CH8.3",
+     "title": "生态环境影响分析",
+     "status": "必选（吸纳原环评章）",
+     "route": "STANDARD_BOUND",
+     "tables": [],
+     "points": [
+      "施工期扬尘噪声固废防治；运营期食堂油烟净化、实验室废液分类预处理、生活污水隔油达标纳管"
+     ]
+    },
+    {
+     "id": "CH8.4",
+     "title": "资源和能源利用效果分析",
+     "status": "必选（吸纳原节能章）",
+     "route": "COMPUTE",
+     "tables": [
+      "全年分负荷段能耗计算表",
+      "地源热泵全年热平衡表",
+      "综合能耗折标煤汇总表"
+     ],
+     "points": [
+      "年耗电量、年耗水量、年燃气/热力消耗量汇总及折标准煤",
+      "单位建筑面积电耗 = 年总耗电÷CH3.2总建筑面积（强制绑定 SSOT 面积槽位）"
+     ]
+    },
+    {
+     "id": "CH8.5",
+     "title": "碳达峰碳中和分析",
+     "status": "必选（2023新增法定节）",
+     "route": "COMPUTE",
+     "tables": [],
+     "points": [
+      "运行期电力/热力碳排放量估算",
+      "绿建三星围护节能+地源热泵+屋顶光伏+雨水回用的协同降碳贡献测算"
+     ]
+    }
+   ],
+   "vault_hook": null
+  },
+  {
+   "chapter_id": "CH9",
+   "order": 9,
+   "title": "项目风险管控方案",
+   "statutory_required": true,
+   "derived_only": false,
+   "weight": 0.8,
+   "agent_mode": "RISK_AGGREGATOR（自动汇总 CH4 未办结前置手续与 CH7 投资控制风险，吸纳原稳评章）",
+   "mapped_sample_sections": [
+    "项目风险管控方案",
+    "资金筹措风险",
+    "建设进度风险",
+    "工程质量风险",
+    "安全卫生风险"
+   ],
+   "subsections": [
+    {
+     "id": "CH9.1",
+     "title": "风险识别与评价",
+     "status": "必选",
+     "route": "COMPUTE+AGGREGATE",
+     "tables": [
+      "主要风险因素可能性与后果分级表",
+      "5×5综合风险等级评价矩阵表"
+     ],
+     "points": [
+      "识别前置审批/市政接驳风险（自动承接 CH4 缺口）、资金筹措风险、工期质量安全风险及社会稳定风险（施工扰民）"
+     ]
+    },
+    {
+     "id": "CH9.2",
+     "title": "风险管控方案",
+     "status": "必选",
+     "route": "RULE",
+     "tables": [],
+     "points": [
+      "针对性缓释措施 + 推行限额设计严防『概算超估算、预算超概算、结算超预算』三超风险"
+     ]
+    },
+    {
+     "id": "CH9.3",
+     "title": "风险应急预案",
+     "status": "必选（2023新增法定节）",
+     "route": "REUSE",
+     "tables": [],
+     "points": [
+      "施工期极端天气、突发安全事故与周边交通导行应急响应预案"
+     ]
+    }
+   ],
+   "vault_hook": null
+  },
+  {
+   "chapter_id": "CH10",
+   "order": 10,
+   "title": "研究结论及建议",
+   "statutory_required": true,
+   "derived_only": true,
+   "weight": 0.5,
+   "agent_mode": "DERIVED_SSOT_ONLY（纯派生总结章，所有面积、班数、总投资及资金来源 100% 引用 SSOT 图谱节点）",
+   "mapped_sample_sections": [
+    "主要结论",
+    "建议",
+    "环境影响初步结论",
+    "研究结论及建议"
+   ],
+   "subsections": [
+    {
+     "id": "CH10.1",
+     "title": "主要研究结论",
+     "status": "必选",
+     "route": "DERIVED_FROM_CH2_TO_CH9",
+     "tables": [],
+     "points": [
+      "逐维复述必要性、规模({{scale.design_total}}㎡)、技术方案可行性、总投资({{cost.total}}万元)及资金渠道唯一结论"
+     ]
+    },
+    {
+     "id": "CH10.2",
+     "title": "问题与建议",
+     "status": "必选",
+     "route": "AGGREGATE_GAPS",
+     "tables": [],
+     "points": [
+      "自动汇总尚未办结的前置要件（钉桩成果、地勘文勘、市政接驳协议、概算限额设计）作为下一步工作建议"
+     ]
+    }
+   ],
+   "vault_hook": null
+  },
+  {
+   "chapter_id": "CH11",
+   "order": 11,
+   "title": "附表、附图和附件",
+   "statutory_required": true,
+   "derived_only": false,
+   "weight": 0.3,
+   "agent_mode": "ARTIFACT_MANIFEST_ONLY（生成法定附表并输出附图/附件挂接清单，严禁 Agent 伪造工程设计图纸）",
+   "mapped_sample_sections": [
+    "附表",
+    "附图"
+   ],
+   "subsections": [
+    {
+     "id": "CH11.1",
+     "title": "附表",
+     "status": "必选",
+     "route": "COMPUTE",
+     "tables": [
+      "项目总投资估算详表",
+      "分年资金筹措与使用计划表"
+     ],
+     "points": [
+      "投资估算汇总及明细附表（与 CH7.1 数值 100% 同源渲染）"
+     ]
+    },
+    {
+     "id": "CH11.2",
+     "title": "附图（严格区分数据示意图与设计院图纸槽位）",
+     "status": "必选",
+     "route": "FIGURE_GATE",
+     "tables": [],
+     "points": [
+      "设计院正式图纸挂接槽位（区域位置图、总平面图、各层平面及立面剖面图——缺图时列待补清单，严禁 AI 伪造）",
+      "可由 SSOT 数据自动生成的示意图（面积构成图、投资构成图、建设进度横道图，须标明『示意图』）"
+     ]
+    },
+    {
+     "id": "CH11.3",
+     "title": "附件（前置批复证据归档目录）",
+     "status": "必选",
+     "route": "EVIDENCE_BIND",
+     "tables": [],
+     "points": [
+      "立项请示/会议纪要、规划条件/控规图则、土地权属或钉桩文件、资金来源承诺函、市政接驳意见函归档清单"
+     ]
+    }
+   ],
+   "vault_hook": null
+  }
+ ],
+ "cross_chapter_dag": [
+  {
+   "edge_id": "DAG-01",
+   "type": "CALC_PRECEDENCE",
+   "type_cn": "法定前置推导",
+   "from_sec": "CH3.1 需求分析",
+   "to_sec": "CH3.2 建设规模",
+   "slots": [
+    "service_population",
+    "degree_deficit",
+    "class_count",
+    "student_capacity"
+   ],
+   "assertion": "CH3.1 学位缺口必须先于 CH3.2 规模核定；实设指标偏离办学标准应设值时强制触发补偿论证"
+  },
+  {
+   "edge_id": "DAG-02",
+   "type": "SSOT_RESTATE",
+   "type_cn": "单源事实复述",
+   "from_sec": "CH3.2 + CH4.1 + CH7.1/7.3",
+   "to_sec": "CH1.1 项目概况 & CH10.1 研究结论",
+   "slots": [
+    "site_area",
+    "total_area",
+    "above_area",
+    "under_area",
+    "total_inv",
+    "eng_cost",
+    "other_cost",
+    "reserve_cost",
+    "funding_source"
+   ],
+   "assertion": "CH1 与 CH10 为纯派生章，所有面积、投资及资金渠道字符串必须与 CH3/CH4/CH7 字节级一致（拦截多总投资与资金渠道串台）"
+  },
+  {
+   "edge_id": "DAG-03",
+   "type": "CALC_FEED",
+   "type_cn": "跨章计算输入",
+   "from_sec": "CH3.2 建设规模",
+   "to_sec": "CH5.3 给排水与暖通电气",
+   "slots": [
+    "student_capacity",
+    "canteen_diners",
+    "total_area",
+    "hvac_area"
+   ],
+   "assertion": "师生及就餐人数驱动 T10 最高日用水量；供冷热面积驱动 T20 冷热负荷指标计算"
+  },
+  {
+   "edge_id": "DAG-04",
+   "type": "CALC_FEED",
+   "type_cn": "跨章定员驱动",
+   "from_sec": "CH3.2 班级规模",
+   "to_sec": "CH6.2 运营组织与人力资源",
+   "slots": [
+    "class_count",
+    "staff_total"
+   ],
+   "assertion": "教职工总编制 = (每班教师定额 + 职工定额) × CH3.2 班级数"
+  },
+  {
+   "edge_id": "DAG-05",
+   "type": "CALC_FEED",
+   "type_cn": "跨章能耗分母锁死",
+   "from_sec": "CH3.2 建设规模 + CH5.3 机电负荷",
+   "to_sec": "CH8.4 资源能源利用 & CH8.5 双碳分析",
+   "slots": [
+    "total_area",
+    "annual_elec_kwh",
+    "unit_area_elec",
+    "gshp_heat_balance"
+   ],
+   "assertion": "单位面积电耗分母必须强制引用 CH3.2 total_area（直接消灭本样本第8章误代 22422.14㎡ 的跨章串台缺陷）"
+  },
+  {
+   "edge_id": "DAG-06",
+   "type": "CALC_FEED",
+   "type_cn": "单方造价分母与费率",
+   "from_sec": "CH3.2 面积分项 + CH5.2/5.3 工程方案",
+   "to_sec": "CH7.1 投资估算 & CH11.1 估算附表",
+   "slots": [
+    "total_area",
+    "under_area",
+    "eng_cost",
+    "other_cost",
+    "reserve_cost",
+    "total_inv"
+   ],
+   "assertion": "total_inv == round(eng_cost + other_cost + reserve_cost, 2)，且净单方造价触发判例库包络线校验"
+  },
+  {
+   "edge_id": "DAG-07",
+   "type": "SUPPLY_DEMAND_CHECK",
+   "type_cn": "要素供需互校",
+   "from_sec": "CH5.3 / CH8.4 水电热峰值与年耗量",
+   "to_sec": "CH4.3 要素保障分析",
+   "slots": [
+    "max_daily_water_m3",
+    "transformer_kva",
+    "heating_load_kw"
+   ],
+   "assertion": "CH4.3 市政供水/供电/供热接入能力必须 ≥ CH5.3 计算设计负荷，未落实接入函则转入 CH9 风险"
+  },
+  {
+   "edge_id": "DAG-08",
+   "type": "OUTPUT_KPI_ECHO",
+   "type_cn": "产出-绩效勾稽",
+   "from_sec": "CH3.3 项目产出方案",
+   "to_sec": "CH6.4 绩效管理方案",
+   "slots": [
+    "added_degrees",
+    "added_classes",
+    "green_building_star"
+   ],
+   "assertion": "CH3.3 承诺交付的学位数、建设面积、绿建星级必须在 CH6.4 绩效指标表中具备带取值的考核指标"
+  },
+  {
+   "edge_id": "DAG-09",
+   "type": "NATURE_TAILOR",
+   "type_cn": "建设性质裁剪传导",
+   "from_sec": "全局属性 build_nature",
+   "to_sec": "CH5.4 征收安置 & CH5.3 拆除工程 & CH7.1 拆除费",
+   "slots": [
+    "build_nature",
+    "demolition_area"
+   ],
+   "assertion": "build_nature=='新建' 时严禁出现拆除既有校舍字样并显式声明 CH5.4 不适用；'拆除重建' 时强制要求腾空安置方案与拆除费"
+  },
+  {
+   "edge_id": "DAG-10",
+   "type": "GAP_TO_RISK_AND_CH11",
+   "type_cn": "缺件转风险与附件归档",
+   "from_sec": "CH1.3 / CH4.1~4.3 / CH7.3 前置要件状态",
+   "to_sec": "CH9.1/9.2 风险管控 & CH10.2 建议 & CH11.3 附件清单",
+   "slots": [
+    "pending_permits",
+    "mandate_attachments"
+   ],
+   "assertion": "已取得批复自动进入 CH11.3 附件目录；尚在办理的钉桩/地勘/文勘/市政函自动生成过渡表述并推入 CH9 前置风险与 CH10.2 建议"
+  }
+ ],
+ "section_standard_bindings": [
+  {
+   "section_id": "CH1.3 / 全局",
+   "discipline": "法定大纲基准",
+   "standards": [
+    "发改投资规〔2023〕304号"
+   ],
+   "binding_role": "强制锁定 11 章结构与 C7 覆盖校验",
+   "agent_lookup_query": "gov-feasibility-304 statutory outline coverage",
+   "trap_guard": "禁止沿用旧版独立『招投标章/节能章/环评章/稳评章』作为一级章"
+  },
+  {
+   "section_id": "CH3.1 / CH3.2",
+   "discipline": "规模与空间配比",
+   "standards": [
+    "GB 50099-2011",
+    "地方办学条件标准"
+   ],
+   "binding_role": "班级规模、每班额上限(≤45人)、专用教室间数与生均建面/用地标准对比",
+   "agent_lookup_query": "中小学校设计规范 班额 教学用房面积指标 生均用地",
+   "trap_guard": "核对标准正式封面书名，严防多字漏字；实设低于应设时强制输出复合利用补偿论证"
+  },
+  {
+   "section_id": "CH5.3-ARCH",
+   "discipline": "建筑与防火防水",
+   "standards": [
+    "GB 55037-2022",
+    "GB 50016-2014",
+    "GB 55030-2022",
+    "GB 50352-2019"
+   ],
+   "binding_role": "耐火等级(地上二级/地下一级)、防火分区疏散宽度、地下及屋面一级防水构造",
+   "agent_lookup_query": "建筑防火通用规范 教学楼疏散距离 耐火等级 建筑防水一级",
+   "trap_guard": "2022年后必须优先并列引用全文强制性通用规范 GB 55037 / GB 55030"
+  },
+  {
+   "section_id": "CH5.3-STRU",
+   "discipline": "结构与抗震设防",
+   "standards": [
+    "GB 55001-2021",
+    "GB 50011-2010",
+    "GB 50223-2008"
+   ],
+   "binding_role": "学校建筑抗震重点设防类(乙类)、抗震设防烈度提升一度构造、房间楼面活荷载标准值",
+   "agent_lookup_query": "建筑工程抗震设防分类标准 教育建筑 重点设防类 活荷载标准值",
+   "trap_guard": "中小学教学楼/宿舍必须按『重点设防类(乙类)』核验，误写标准设防类(丙类)直接退审"
+  },
+  {
+   "section_id": "CH5.3-WTR",
+   "discipline": "给排水与消防水系统",
+   "standards": [
+    "GB 50015-2019",
+    "GB 50974-2014",
+    "GB 50084-2017",
+    "GB 50140-2005"
+   ],
+   "binding_role": "师生及食堂日用水定额、室内外消火栓及自喷流量×延续时间×3.6=消防水池有效容积",
+   "agent_lookup_query": "建筑给水排水设计标准 学校用水定额 消防水池有效容积 18m3水箱",
+   "trap_guard": "消防水池容积须闭合等于各分项一次灭火水量之和"
+  },
+  {
+   "section_id": "CH5.3-HVAC",
+   "discipline": "供暖通风与热泵",
+   "standards": [
+    "GB 50736-2012",
+    "GB 50366-2009",
+    "GB 51251-2017"
+   ],
+   "binding_role": "房间冬夏设计温湿度、人均新风量、换气次数、冷热负荷指标及地源热泵全年土壤热平衡",
+   "agent_lookup_query": "民用建筑供暖通风设计规范 教室新风量 地源热泵土壤热平衡",
+   "trap_guard": "采用地源热泵时必须校核『夏季排热量 vs 冬季取热量』全年热平衡率"
+  },
+  {
+   "section_id": "CH5.3-ELEC",
+   "discipline": "供配电与照明防雷",
+   "standards": [
+    "GB 51348-2019",
+    "GB 50052-2009",
+    "GB 50034-2013",
+    "GB 50057-2010"
+   ],
+   "binding_role": "负荷等级、干式变压器选型、一用一备工作泵运行功率计入、房间照度与功率密度(LPD)双控",
+   "agent_lookup_query": "建筑照明设计标准 学校教室照度 照明功率密度限值 LPD",
+   "trap_guard": "备用泵功率不得重算入同时运行电负荷；LPD限值须按现行节能通用规范从严取值"
+  },
+  {
+   "section_id": "CH8.3 / CH8.4 / CH8.5",
+   "discipline": "环保节能与双碳",
+   "standards": [
+    "GB 55015-2021",
+    "DB11/T 825",
+    "GB 12348 / GB 22337"
+   ],
+   "binding_role": "绿建星级指标、围护结构传热系数、单位面积年耗电强度、施工期与运营期环保达标排放",
+   "agent_lookup_query": "建筑节能与可再生能源利用通用规范 绿建三星 单位面积电耗",
+   "trap_guard": "节能计算引用的总建筑面积必须与 CH1.1 / CH3.2 主表完全一致（严防跨章旧面积串台）"
+  },
+  {
+   "section_id": "CH7.1 / CH9.1",
+   "discipline": "投资估算与风险评价",
+   "standards": [
+    "发改投资规〔2023〕304号",
+    "建设工程工程量清单计价规范",
+    "发改令第16号"
+   ],
+   "binding_role": "工程费+二类费+基本预备费三级守恒、造价信息基期声明、5×5风险概率后果评价矩阵",
+   "agent_lookup_query": "政府投资项目可研投资估算 二类费 基本预备费率 风险矩阵",
+   "trap_guard": "严禁 CH1、CH7、CH10 出现多套总投资数字"
+  }
+ ],
+ "policy_type_slots": [
+  {
+   "policy_type_id": "POL_NATIONAL_MACRO",
+   "archetype": "国家五年规划纲要与宏观战略文件",
+   "bound_sections": [
+    "CH1.3",
+    "CH2.1",
+    "CH2.2"
+   ],
+   "argument_role": "提供宏观战略驱动背景（D1 必要性上位依据）",
+   "agent_search_template": "国家 国民经济和社会发展 五年规划纲要 {sector_keyword} site:gov.cn",
+   "relevance_gate": "须定位具体涉本行业章节条款，禁止无条款空泛挂名",
+   "sample_instances_stripped": [
+    "教育强国建设规划纲要(2024-2035年)",
+    "教育强国建设规划纲要（2024—2035年）",
+    "2024年国民经济和社会发展统计公报"
+   ]
+  },
+  {
+   "policy_type_id": "POL_SECTOR_SPECIAL_PLAN",
+   "archetype": "省/市/区级行业专项发展五年规划",
+   "bound_sections": [
+    "CH1.3",
+    "CH2.1",
+    "CH2.2",
+    "CH2.3"
+   ],
+   "argument_role": "证明项目已纳入地方行业布局或用于弥补区域资源缺口（D1/D2 核心论据）",
+   "agent_search_template": "{province} {city} {district} {five_year} {sector}发展规划 site:gov.cn",
+   "relevance_gate": "F6 条款针对性≥2（须包含本区/本学段/本类设施方向性要求）",
+   "sample_instances_stripped": [
+    "北京市“十四五”时期教育改革和发展规划（2021—2025年）",
+    "北京市“十四五”时期教育改革和发展规划",
+    "朝阳区“十四五”教育专项规划"
+   ]
+  },
+  {
+   "policy_type_id": "POL_SPATIAL_CONTROL_PLAN",
+   "archetype": "国土空间总体规划、分区规划与街区控规图则",
+   "bound_sections": [
+    "CH1.3",
+    "CH2.2",
+    "CH4.1"
+   ],
+   "argument_role": "锁定地块用地性质代码、容积率、建筑密度、绿地率与限高法定红线（D2/D3）",
+   "agent_search_template": "ASK_CLIENT(控规图则/规划条件函) + SEARCH({city} {district} 分区规划 国土空间规划)",
+   "relevance_gate": "控规指标属项目专属事实（ASK 提资），不得由 Agent 凭搜索猜测取值",
+   "sample_instances_stripped": [
+    "北京城市总体规划（2016年-2035年）",
+    "朝阳分区规划（国土空间规划）",
+    "总体规划"
+   ]
+  },
+  {
+   "policy_type_id": "POL_FACILITY_QUOTA_RULE",
+   "archetype": "地方公共服务设施千人配建指标与规划设计通则",
+   "bound_sections": [
+    "CH3.1",
+    "CH3.2"
+   ],
+   "argument_role": "提供服务人口→千人学位/床位/面积的法定换算系数（D4 需求测算 warrant）",
+   "agent_search_template": "{city} 居住公共服务设施配置指标 规划设计通则 {sector}",
+   "relevance_gate": "须提取明确数学系数（如千人座位数、户均人口、学龄占比）代入 COMPUTE 链",
+   "sample_instances_stripped": [
+    "北京地区建设工程规划设计通则",
+    "北京市居住公共服务设施配置指标",
+    "办学条件"
+   ]
+  },
+  {
+   "policy_type_id": "POL_STAFFING_ORG_RULE",
+   "archetype": "事业单位/行业机构教职工与人员编制标准文件",
+   "bound_sections": [
+    "CH6.2"
+   ],
+   "argument_role": "核定运营期人员定员编制与组织架构（D10 运营方案法定依据）",
+   "agent_search_template": "{province} {sector} 机构编制标准 教职工编制通知 site:gov.cn",
+   "relevance_gate": "须提取班师比/床护比等定量参数并与 CH3 规模联动计算",
+   "sample_instances_stripped": [
+    "北京市人民政府办公厅关于加快发展装配式建筑的实施意见",
+    "北京市人民政府办公厅关于进一步发展装配式建筑的实施意见",
+    "北京市新增产业的禁止和限制目录（2023年版）热力生产和供应业管理措施实施意见"
+   ]
+  },
+  {
+   "policy_type_id": "POL_GREEN_CARBON_MANDATE",
+   "archetype": "地方绿色建筑星级、装配式及可再生能源强制比例政策",
+   "bound_sections": [
+    "CH5.1",
+    "CH5.3",
+    "CH8.4",
+    "CH8.5"
+   ],
+   "argument_role": "决定政府投资项目最低绿建星级（二星/三星）、装配率及可再生能源供热占比门槛",
+   "agent_search_template": "{city} 绿色建筑发展条例 政府投资 绿建星级 可再生能源比例",
+   "relevance_gate": "直接转化为 CH5 选型硬约束（如地源热泵占比≥60%、A级保温、光伏覆盖）",
+   "sample_instances_stripped": [
+    "北京市建筑绿色发展条例"
+   ]
+  },
+  {
+   "policy_type_id": "POL_BIDDING_FISCAL_RULE",
+   "archetype": "必须招标工程法定限额规定与地方政府投资管理办法",
+   "bound_sections": [
+    "CH5.6",
+    "CH7.1",
+    "CH7.3"
+   ],
+   "argument_role": "判定勘察/设计/施工/监理/设备是否必须公开招标，以及市区财政事权出资比例",
+   "agent_search_template": "必须招标的工程项目规定 16号令 + {city} 政府投资管理办法",
+   "relevance_gate": "施工≥400万、货物≥200万、服务≥100万强制触发公开招标判定",
+   "sample_instances_stripped": [
+    "中华人民共和国招标投标法",
+    "北京市建设工程招标投标和造价管理协会关于发布〈北京市建设工程造价行业咨询服务费用计价参考〉的通知",
+    "国家计委关于印发〈招标代理业务收费管理暂行办法〉的通知"
+   ]
+  }
+ ],
+ "intake_probes_and_gates": [
+  {
+   "gate_id": "M1_APPROVAL",
+   "name": "立项批复或会议纪要",
+   "target_sec": "CH1.3 / CH2.1 / CH11.3",
+   "required": true,
+   "if_missing": "WITHHOLD + 标注在办进度并推入 CH9 前置审批风险",
+   "agent_prompt": "请提供立项批复、项目建议书批复或政府专题会纪要（含文号与日期）。"
+  },
+  {
+   "gate_id": "M2_PLANNING_REDLINE",
+   "name": "控规图则、用地红线与钉桩成果",
+   "target_sec": "CH1.1 / CH2.2 / CH4.1",
+   "required": true,
+   "if_missing": "无控规四率则 BLOCK 阻断；仅缺正式钉桩成果则启用『最终面积以规划自然资源部门钉桩成果为准』过渡条款",
+   "agent_prompt": "请提供地块用地面积、用地性质代码、容积率、建筑密度、绿地率、建筑控制高度及四至边界。"
+  },
+  {
+   "gate_id": "M3_DESIGN_PROGRAM",
+   "name": "方案设计建筑面积分项表与单体表",
+   "target_sec": "CH3.2 / CH5.3 / CH7.1 / CH8.4",
+   "required": true,
+   "if_missing": "BLOCK 阻断成稿（无地上/地下及功能分项建面则单方造价、机电负荷与能耗全链无分母）",
+   "agent_prompt": "请提供地上/地下分项建筑面积表、各建筑单体层数高度结构形式、班级数与招生规模。"
+  },
+  {
+   "gate_id": "M4_GEOTECH_ARCHAEO",
+   "name": "工程地质勘察、文勘与市政接驳条件函",
+   "target_sec": "CH4.2 / CH4.3 / CH5.3",
+   "required": false,
+   "if_missing": "STRICT_WITHHOLD（严禁 AI 编造土层承载力、地下水位与文物结论；置入待补充槽位并列入 CH9/CH10.2）",
+   "agent_prompt": "请提供地勘报告、考古勘探意见及水电热市政接驳函；尚未开展的请确认计划办理节点。"
+  },
+  {
+   "gate_id": "M5_COST_FUNDING",
+   "name": "投资估算书与财政资金渠道确认",
+   "target_sec": "CH7.1 / CH7.3 / CH11.1",
+   "required": true,
+   "if_missing": "缺估算书时可调判例库同地区净单方造价生成匡算初稿并标『待造价专业细化』；资金渠道必须客户唯一确认",
+   "agent_prompt": "请提供工程费/二类费/预备费估算表（含价格信息基期），并唯一确认资金来源（市财政/区财政/分担比例）。"
+  },
+  {
+   "gate_id": "SUBTYPE_CANTEEN_LAB_GSHP",
+   "name": "功能单体子类专业追问探针（食堂/实验室/地源热泵/人防/拆除）",
+   "target_sec": "CH5.2 / CH5.3 / CH8.3",
+   "required": true,
+   "if_missing": "命中子类但未提资时挂起专项参数追问，禁止用空泛通用条文敷衍评审必查项",
+   "agent_prompt": "按勾选单体自动追问：①食堂就餐人数与能源形式；②理化生实验室通风换气与废液预处理；③地源热泵打井条件与耦合比例；④人防设防类别与车位数；⑤既有建筑拆除面积与过渡安置方案。"
+  }
+ ],
+ "ssot_slot_templates": {
+  "ch01_scale_cost": "本项目建设性质为{{project.build_nature}}，办学规模为{{scale.class_count}}班完全中学，招生人数{{scale.student_capacity}}人。项目总建设用地面积{{site.land_area}}平方米，总建筑面积{{scale.design_total}}平方米（其中地上建筑面积{{scale.design_above}}平方米，地下建筑面积{{scale.design_under}}平方米），容积率{{site.far}}，建筑密度{{site.density}}%，绿地率{{site.green_ratio}}%。项目估算总投资{{cost.total}}万元，其中工程费用{{cost.construction}}万元，工程建设其他费用{{cost.other}}万元，预备费{{cost.contingency}}万元，建设资金由{{funding.source_channel}}统筹安排。",
+  "ch03_rebuttal_compact": "对照地方中小学校办学条件标准，{{scale.class_count}}班规模标准应设总用地{{scale.std_land_ha}}公顷，本项目规划建设用地{{site.land_ha}}公顷（差额{{scale.land_gap_ha}}公顷）。为在集约用地下保障完整教学及运动品质，本项目采用风雨操场与运动场地立体复合叠建，并充分利用地下空间（{{scale.design_under}}平方米）统筹配置报告厅、选修辅助用房及人防停车库，各项生均教学用房指标均满足规范要求。",
+  "ch04_transitional_stake": "项目建设地点位于{{site.location}}，四至范围为：东至{{site.east}}，南至{{site.south}}，西至{{site.west}}，北至{{site.north}}，规划建设用地面积{{site.land_area}}平方米（最终用地面积及坐标以规划自然资源部门正式钉桩成果为准）。"
+ },
+ "figure_attachment_contract": {
+  "generatable_data_schematics": [
+   {
+    "id": "F_AREA_STACK",
+    "title": "图3-1 地上与地下功能建筑面积构成示意图",
+    "source_slots": [
+     "scale.design_above",
+     "scale.design_under",
+     "program.*"
+    ],
+    "rule": "允许由 SSOT 节点自动生成 SVG，图题强制标注『示意图，据本报告数据生成』"
+   },
+   {
+    "id": "F_DEFICIT_BAR",
+    "title": "图3-2 片区应配学位、既有存量与净缺口对比示意图",
+    "source_slots": [
+     "demand.required_degrees",
+     "demand.existing_degrees",
+     "scale.student_capacity"
+    ],
+    "rule": "允许自动生成"
+   },
+   {
+    "id": "F_COST_PIE",
+    "title": "图7-1 项目总投资三分项构成示意图",
+    "source_slots": [
+     "cost.construction",
+     "cost.other",
+     "cost.contingency"
+    ],
+    "rule": "允许自动生成"
+   },
+   {
+    "id": "F_SCHEDULE_GANTT",
+    "title": "图5-1 项目建设实施进度横道示意图",
+    "source_slots": [
+     "schedule.milestones"
+    ],
+    "rule": "允许自动生成"
+   }
+  ],
+  "prohibited_design_drawings_withhold": [
+   {
+    "id": "DWG_SITE_PLAN",
+    "title": "总平面布置图与消防流线图",
+    "policy": "严禁 Agent 生成伪造图纸；未上传设计院原图时正文写『详见附图2 设计单位提供的总平面布置图』并在 CH11.2 登记缺口"
+   },
+   {
+    "id": "DWG_FLOOR_ELEV",
+    "title": "各单体建筑平、立、剖面图",
+    "policy": "严禁 Agent 生成；走 CH11.2 设计院图纸挂接槽位"
+   },
+   {
+    "id": "DWG_MEP_SYS",
+    "title": "给排水、暖通、供配电系统原理图与管线综合图",
+    "policy": "严禁 Agent 生成；走 CH11.2 设计院图纸挂接槽位"
+   }
+  ],
+  "ch11_statutory_catalog": {
+   "tables": [
+    "附表1 项目总投资估算汇总表",
+    "附表2 单项工程投资估算明细表",
+    "附表3 分年投资计划与资金筹措表"
+   ],
+   "drawings": [
+    "附图1 项目地理位置及周边教育资源分布图",
+    "附图2 总平面布置图（设计院原件槽位）",
+    "附图3 主要单体建筑平立剖面图（设计院原件槽位）"
+   ],
+   "attachments": [
+    "附件1 项目立项批复/专题会议纪要",
+    "附件2 规划条件函及街区控规图则",
+    "附件3 用地红线/钉桩成果或土地权属文件",
+    "附件4 财政资金来源意见/承诺函",
+    "附件5 市政水电热接驳条件意见函"
+   ]
+  }
+ },
  "chapters_l1": [
   {
    "title": "概述",
@@ -868,7 +2067,8 @@
       "每间面积（m2）",
       "单轨周课时",
       "24班",
-      "备注"
+      "备注",
+      "间"
      ],
      "rows": 100
     },
@@ -876,7 +2076,8 @@
      "columns": [
       "序号",
       "建筑面积",
-      "24班"
+      "24班",
+      "应设"
      ],
      "rows": 6
     },
@@ -884,7 +2085,8 @@
      "columns": [
       "序号",
       "用地",
-      "24班"
+      "24班",
+      "应设"
      ],
      "rows": 7
     }
@@ -1100,7 +2302,8 @@
       "用地",
       "24班",
       "本项目",
-      "偏差"
+      "偏差",
+      "应设"
      ],
      "rows": 7
     }
@@ -1658,7 +2861,9 @@
       "夏季",
       "冬季",
       "新风量",
-      "噪声"
+      "噪声",
+      "干球温度(℃)",
+      "相对湿度(%)"
      ],
      "rows": 21
     },
@@ -1666,7 +2871,9 @@
      "columns": [
       "房间名称",
       "换气次数",
-      "备注"
+      "备注",
+      "排风（次/h）",
+      "送风（次/h）"
      ],
      "rows": 14
     }
@@ -1747,7 +2954,7 @@
     {
      "columns": [
       "每延米换热量",
-      "夏季56W/m，冬季36W/"
+      "夏季56W/m，冬季36W/m"
      ],
      "rows": 5
     },
@@ -1772,7 +2979,13 @@
     },
     {
      "columns": [
-      "地源热泵子系统"
+      "地源热泵子系统",
+      "序号",
+      "设备名称",
+      "设备参数",
+      "数量",
+      "单位",
+      "备注"
      ],
      "rows": 27
     }
@@ -2109,8 +3322,8 @@
      "columns": [
       "采购细项",
       "单项合同估算金额（万元）",
-      "招标方式(公开招标或邀请招标",
-      "招标组织形式(自行招标或委托",
+      "招标方式(公开招标或邀请招标)",
+      "招标组织形式(自行招标或委托招标",
       "不采用招标形式",
       "备注"
      ],
@@ -2722,7 +3935,12 @@
    "table_schemas": [
     {
      "columns": [
-      "后果分级"
+      "后果分级",
+      "严重",
+      "较大",
+      "中等",
+      "较小",
+      "可忽略"
      ],
      "rows": 8
     }
@@ -2920,7 +4138,7 @@
    "reserve": 1078.7,
    "sum": 22652.79,
    "gap": 0.0,
-   "sentence": "在投资估算方面，结合北京市教育类项目投资经验，参考2024年度北京市造价指导标准，对建筑工程费、安装工程费、设备购置费、工程建设其他费用及预备费等进行系统测算，形成总投资控制指标。项目总建筑面积约27428.57平方米，其中地上建筑面积约19200平方米，地下建筑面积约8228平方米，本项目总投资22652.79万元，其中工程费用19669.96万元，工程建设其他费1904.13万元，预备费107"
+   "sentence": "在投资估算方面，结合北京市教育类项目投资经验，参考2024年度北京市造价指导标准，对建筑工程费、安装工程费、设备购置费、工程建设其他费用及预备费等进行系统测算，形成总投资控制指标。项目总建筑面积约27428.57平方米，其中地上建筑面积约19200平方米，地下建筑面积约8228平方米，本项目总投资22652.79万元，其中工程费用19669.96万元，工程建设其他费1904.13万元，预备费1078.70万元。项目建设资金拟由市级财政拨"
   },
   {
    "chapter": "研究结论及建议",
@@ -2935,112 +4153,2625 @@
  ],
  "rules": [
   {
+   "family": "面积与投资守恒",
    "kind": "汇总公式",
-   "content": "总建筑面积 = 地上面积 + 地下面积",
-   "clause": "文内表格 · 主要技术经济指标",
-   "check": "19200.0 + 8228.0 = 27428.00（文内 27428.57，差 0.57）",
+   "content": "总建筑面积 = 地上建筑面积 + 地下建筑面积",
+   "clause": "主要技术经济指标表 · 面积平衡恒等式",
+   "check": "19200.0 + 8228.0 = 27428.00（主表 27428.57，差 0.57）",
    "ok": true
   },
   {
+   "family": "面积与投资守恒",
    "kind": "比值公式",
-   "content": "容积率 = 地上面积 ÷ 总用地面积",
-   "clause": "规划条件 · 容积率 0.8",
-   "check": "19200.0 ÷ 24000.0 = 0.80（文内 0.8）",
+   "content": "容积率 = 地上计容建筑面积 ÷ 总建设用地面积 ≤ 规划上限",
+   "clause": "规划条件 · 容积率 ≤ 0.8",
+   "check": "19200.0 ÷ 24000.0 = 0.80（主表 0.8）",
    "ok": true
   },
   {
+   "family": "面积与投资守恒",
    "kind": "比值公式",
-   "content": "建筑密度 = 基底占地面积 ÷ 总用地面积",
-   "clause": "规划条件 · 建筑密度 30%",
-   "check": "7200.0 ÷ 24000.0 = 30.0%（文内 30.0%）",
+   "content": "建筑密度 (%) = 建筑基底占地面积 ÷ 总建设用地面积 × 100%",
+   "clause": "规划条件 · 建筑密度 ≤ 30.0%",
+   "check": "7200.0 ÷ 24000.0 = 30.0%（主表 30.0%）",
    "ok": true
   },
   {
+   "family": "面积与投资守恒",
    "kind": "比值公式",
-   "content": "绿地率 = 绿地面积 ÷ 总用地面积",
-   "clause": "规划条件 · 绿地率 30%",
-   "check": "7200.0 ÷ 24000.0 = 30.0%（文内 30.0%）",
+   "content": "绿地率 (%) = 绿地面积 ÷ 总建设用地面积 × 100%",
+   "clause": "规划条件 · 绿地率 ≥ 30.0%",
+   "check": "7200.0 ÷ 24000.0 = 30.0%（主表 30.0%）",
    "ok": true
   },
   {
+   "family": "面积与投资守恒",
    "kind": "派生指标",
-   "content": "生均建筑面积 = 总建筑面积 ÷ 招生人数",
-   "clause": "待关联标准条款",
+   "content": "生均总建筑面积 (m²/生) = 总建筑面积 ÷ 招生总人数",
+   "clause": "GB 50099-2011 / 北京市中小学校办学条件标准",
    "check": "27428.57 ÷ 1080 = 25.40 m²/生",
    "ok": true
   },
   {
+   "family": "面积与投资守恒",
    "kind": "汇总公式",
-   "content": "总投资 = 工程费用 + 工程建设其他费 + 预备费",
-   "clause": "发改投资规〔2023〕304号（投资估算）",
+   "content": "项目估算总投资 = 工程费用 + 工程建设其他费 + 预备费",
+   "clause": "发改投资规〔2023〕304号（第七章投资估算守恒）",
    "check": "投资规模和资金来源：分项合计 23469.61，总投资 23209.03，差 -260.58",
    "ok": false
   },
   {
+   "family": "面积与投资守恒",
    "kind": "汇总公式",
-   "content": "总投资 = 工程费用 + 工程建设其他费 + 预备费",
-   "clause": "发改投资规〔2023〕304号（投资估算）",
+   "content": "项目估算总投资 = 工程费用 + 工程建设其他费 + 预备费",
+   "clause": "发改投资规〔2023〕304号（第七章投资估算守恒）",
    "check": "研究过程：分项合计 22652.79，总投资 22652.79，差 0.00",
    "ok": true
   },
   {
+   "family": "面积与投资守恒",
    "kind": "汇总公式",
-   "content": "总投资 = 工程费用 + 工程建设其他费 + 预备费",
-   "clause": "发改投资规〔2023〕304号（投资估算）",
+   "content": "项目估算总投资 = 工程费用 + 工程建设其他费 + 预备费",
+   "clause": "发改投资规〔2023〕304号（第七章投资估算守恒）",
    "check": "研究结论及建议：分项合计 16087.30，总投资 16087.30，差 0.00",
+   "ok": true
+  }
+ ],
+ "demand_scale_chains": [
+  {
+   "family": "规模与定员推导链",
+   "kind": "需求测算式",
+   "label": "片区居住人口双口径推算",
+   "content": "片区居民数 = Σ(小区户数 × 户均人口)；并行校核人口普查口径(2.16人/户)与规划通则口径(2.45人/户)",
+   "clause": "《北京地区建设工程规划设计通则》 / 区域人口普查统计数据",
+   "chapter": "周边居住人口情况",
+   "check": "首行「电子城小区」：3126户 × 2.16 = 6752人（表列 6752）；通则口径 3126×2.45=7659人（表列 7659）",
+   "table_index": 1,
+   "preview_rows": [
+    [
+     "小区名称",
+     "户数",
+     "户均人口",
+     "居民数量",
+     "户均人口",
+     "居民数量"
+    ],
+    [
+     "电子城小区",
+     "3126",
+     "2.16",
+     "6752",
+     "2.45",
+     "7659"
+    ],
+    [
+     "上东郡",
+     "1442",
+     "2.16",
+     "3115",
+     "2.45",
+     "3533"
+    ],
+    [
+     "壹亮马",
+     "404",
+     "2.16",
+     "873",
+     "2.45",
+     "990"
+    ],
+    [
+     "三街坊",
+     "1107",
+     "2.16",
+     "2391",
+     "2.45",
+     "2712"
+    ],
+    [
+     "驼房营西里",
+     "3525",
+     "2.16",
+     "7614",
+     "2.45",
+     "8636"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "规模与定员推导链",
+   "kind": "规模推导链",
+   "label": "服务人口→学龄学位→教学班数推导链",
+   "content": "理论应配学位 = 服务人口 × 学龄人口系数(4.2%)；理论应配班数 = 应配学位 ÷ 标准班额(45人/班)；再结合地块控规核定实际建设班数与招生规模(班数×45)",
+   "clause": "《北京市居住公共服务设施配置指标》（41座/千人） / GB 50099-2011",
+   "chapter": "本项目办学规模需求",
+   "quote": "应配置完全中学学位88871×4.2%=3733个，按每班45人计，应配置83个教学班",
+   "full_para": "本项目服务人口约为8.9万人。根据《北京市居住公共服务设施配置指标》和《北京地区建设工程规划设计通则》的要求，应配置完全中学学位88871×4.2%=3733个，按每班45人计，应配置83个教学班。目前该区域仅有初中学位9个班、无高中学位，存在较大学位缺口，未能满足周边地区需求及《北京市居住公共服务设施配置指标》要求。",
+   "check": "88871 × 4.2% = 3733个学位 ÷ 45人/班 = 83班（控规核定 24班/1080人）",
+   "ok": true
+  },
+  {
+   "family": "规模与定员推导链",
+   "kind": "定员编制式",
+   "label": "教职工编制核定公式",
+   "content": "教职工编制人数 = (每班专任教师定额 + 每班教辅职工定额) × 教学班数（完中折算：教师2.9人/班 + 职工0.6人/班）",
+   "clause": "国办发〔2001〕74号《关于制定中小学教职工编制标准意见的通知》",
+   "chapter": "教职工编制定额",
+   "quote": "（2.9+0.6）×24=84人",
+   "full_para": "根据《国务院办公厅转发中央编办 教育部 财政部关于制定中小学教职工编制标准意见的通知》（国办发〔2001〕74号），按照教育部《关于贯彻〈国务院办公厅转发中央编办、教育部、财政部关于制定中小学教职工编制标准意见的通知〉的实施意见》的编制标准折算，城市的高中每班可配备教师3人，初中每班可配备教师2.7人，职工0.6人。本项目按照每班平均配置教师2.9人、职工0.6计算，共计配置教职工（2.9+0.6）×24=84人。",
+   "check": "(2.9 + 0.6) × 24班 = 84人（文内 84人）",
+   "ok": true
+  },
+  {
+   "family": "规模与定员推导链",
+   "kind": "偏差补偿链",
+   "label": "办学标准应设与实设偏差核对及集约补偿规则",
+   "content": "分项偏差 = 本项目实设指标 − 办学标准应设指标；当规划净用地 < 标准应设用地时，触发「风雨操场复合叠建 + 地下空间统筹补充非教学与停车用房」补偿论证",
+   "clause": "《北京市中小学校办学条件标准（建设部分）》",
+   "chapter": "项目用地规模合理性分析",
+   "check": "建筑用地（基底）（m2）：实设 7642.54 − 应设 6949.0 = +693.54（表列偏差 +693.54）",
+   "table_index": 5,
+   "preview_rows": [
+    [
+     "序号",
+     "用  地",
+     "24班",
+     "本项目",
+     "偏差"
+    ],
+    [
+     "",
+     "",
+     "应设",
+     "",
+     ""
+    ],
+    [
+     "1",
+     "建筑用地（基底）（m2）",
+     "6949",
+     "7642.54",
+     "693.54"
+    ],
+    [
+     "2",
+     "体育用地（m2）",
+     "11256",
+     "4159.79",
+     "-7096.21"
+    ],
+    [
+     "3",
+     "绿化用地（m2）",
+     "9930",
+     "7200.00",
+     "-2730"
+    ],
+    [
+     "4",
+     "道路及广场、停车场（m2）",
+     "4965",
+     "4997.67",
+     "32.67"
+    ]
+   ],
+   "ok": true
+  }
+ ],
+ "mep_energy_rules": [
+  {
+   "family": "水暖电消防负荷链",
+   "kind": "给水定额式",
+   "label": "分类最高日与最大时用水量定额算式",
+   "content": "分项最高日用水量 (m³/d) = 用水人数(或面积) × 日用水定额(L) ÷ 1000；最大时用水量 = 日用水量 ÷ 用水时间(h) × 时变化系数",
+   "clause": "GB 50015《建筑给水排水设计标准》",
+   "chapter": "给排水设计",
+   "check": "快餐厅、职工及学生食堂：1100人 × 20L ÷ 1000 = 22.00 m³/d（表列 22.00 m³/d）",
+   "table_index": 10,
+   "preview_rows": [
+    [
+     "序号",
+     "项目",
+     "数量",
+     "日用水定额",
+     "用水时间",
+     "变化系数",
+     "日用水量",
+     "最大时用水量",
+     "备注"
+    ],
+    [
+     "1",
+     "快餐厅、职工及学生食堂",
+     "1100",
+     "20",
+     "12",
+     "1.5",
+     "22.00",
+     "9.60",
+     ""
+    ],
+    [
+     "2",
+     "图书馆",
+     "60",
+     "25",
+     "10",
+     "1.2",
+     "1.50",
+     "0.22",
+     ""
+    ],
+    [
+     "3",
+     "报告厅",
+     "300",
+     "4",
+     "8",
+     "1.2",
+     "1.20",
+     "0.27",
+     ""
+    ],
+    [
+     "",
+     "办公",
+     "80",
+     "40",
+     "8",
+     "1.5",
+     "3.20",
+     "0.75",
+     ""
+    ],
+    [
+     "5",
+     "教学、实验楼",
+     "1020",
+     "35",
+     "9",
+     "1.2",
+     "35.70",
+     "5.44",
+     ""
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "水暖电消防负荷链",
+   "kind": "消防水量式",
+   "label": "消防一次灭火用水量与消防水池容积下限算式",
+   "content": "一次灭火用水量 (m³) = 消防流量(L/s) × 火灾延续时间(h) × 3.6；地下消防水池有效容积 ≥ Σ(室内消火栓+室外消火栓+自喷水量)，屋顶高位水箱 ≥ 18 m³",
+   "clause": "GB 50974《消防给水及消火栓系统技术规范》 / GB 55037",
+   "chapter": "给排水设计",
+   "check": "室内消火栓系统：30L/s × 2h × 3.6 = 216m³；水池合计 216+216+180 = 612m³（表列 612m³）",
+   "table_index": 14,
+   "preview_rows": [
+    [
+     "序号",
+     "消防系统名称",
+     "消防用水量标准",
+     "火灾延续时间",
+     "一次灭火用水量",
+     "备注"
+    ],
+    [
+     "1",
+     "室内消火栓系统",
+     "30L/s",
+     "2h",
+     "216 m³",
+     ""
+    ],
+    [
+     "2",
+     "室外消火栓系统",
+     "30L/s",
+     "2h",
+     "216 m³",
+     ""
+    ],
+    [
+     "3",
+     "自动喷淋",
+     "50L/s",
+     "1h",
+     "180m³",
+     ""
+    ],
+    [
+     "",
+     "合      计",
+     "612m³",
+     "1+2+3"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "水暖电消防负荷链",
+   "kind": "冷热负荷式",
+   "label": "暖通供冷/供热负荷面积指标估算法",
+   "content": "设计冷负荷 (kW) = 供冷建筑面积 × 冷负荷指标(W/m²) ÷ 1000；设计热负荷 (kW) = 供热建筑面积 × 热负荷指标(W/m²) ÷ 1000",
+   "clause": "GB 50736《民用建筑供暖通风与空气调节设计规范》",
+   "chapter": "初步能源系统设计方案",
+   "check": "冷：27428×91.1÷1000=2498.7≈2500kW；热：27428×60.2÷1000=1651.2≈1650kW",
+   "table_index": 20,
+   "preview_rows": [
+    [
+     "供热供冷建筑面积（m2）",
+     "冷指标（W/m2）",
+     "冷负荷（kW）",
+     "热指标（W/m2）",
+     "热负荷（kW）"
+    ],
+    [
+     "27428",
+     "91.1",
+     "2500",
+     "60.2",
+     "1650"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "水暖电消防负荷链",
+   "kind": "可再生占比",
+   "label": "地源热泵耦合供热可再生负荷占比门槛",
+   "content": "地源热泵供热负荷占比 (%) = 地源热泵额定制热量 ÷ 建筑总设计热负荷 × 100% ≥ 60%（不满足部分由空气源热泵调峰耦合）",
+   "clause": "GB 50366《地源热泵系统工程技术规范》 / 北京市可再生能源供暖要求",
+   "chapter": "初步能源系统设计方案",
+   "check": "地源热泵制热 1128kW，占总热负荷 68.4%（≥60% 达标）；供冷 1074kW（占比 43.0%）",
+   "table_index": 23,
+   "preview_rows": [
+    [
+     "主机设备",
+     "供冷量（kW）",
+     "供冷负荷占比",
+     "供热量（kW）",
+     "供热负荷占比"
+    ],
+    [
+     "地源热泵",
+     "1074",
+     "43.0%",
+     "1128",
+     "68.4%"
+    ],
+    [
+     "空气源热泵",
+     "1560",
+     "62.4%",
+     "720",
+     "43.6%"
+    ],
+    [
+     "小计",
+     "2634",
+     "105.4%",
+     "1848",
+     "112.0%"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "水暖电消防负荷链",
+   "kind": "运行负荷式",
+   "label": "泵类设备「工作+备用」同时运行电负荷计入规则",
+   "content": "设备运行电负荷合计 (kW) = 单台额定功率 × 实际同时工作台数（备用泵计入采购总台数，但不计入运行电负荷）",
+   "clause": "JGJ 16 / GB 51348《民用建筑电气设计标准》负荷计算",
+   "chapter": "初步能源系统设计方案",
+   "check": "地源热泵末端循环泵：单台 22kW，共 3台（2用1备）→ 运行合计 22×2=44kW（表列 44kW）",
+   "table_index": 25,
+   "preview_rows": [
+    [
+     "序号",
+     "设备名称",
+     "单台电量（kW）",
+     "数量",
+     "单位",
+     "合计",
+     "备注"
+    ],
+    [
+     "1",
+     "地源热泵机组",
+     "143",
+     "2",
+     "台",
+     "286",
+     "夏季配电"
+    ],
+    [
+     "",
+     "",
+     "192",
+     "",
+     "",
+     "384",
+     "冬季配电"
+    ],
+    [
+     "2",
+     "地源热泵末端循环泵",
+     "22",
+     "3",
+     "台",
+     "44",
+     "2用1备"
+    ],
+    [
+     "3",
+     "地源热泵地源侧循环泵",
+     "22",
+     "3",
+     "台",
+     "44",
+     "2用1备"
+    ],
+    [
+     "4",
+     "空气源热泵末端循环泵",
+     "22",
+     "2",
+     "台",
+     "22",
+     "1用1备"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "水暖电消防负荷链",
+   "kind": "分段积分式",
+   "label": "供暖供冷季分负荷率档位能耗积分算式",
+   "content": "全年供冷(热)总量 = Σ [各负荷率档位运行天数 × (100%满负荷日能量 × 负荷率%)]（按100%/80%/60%/40%/20%五档积分）",
+   "clause": "建筑节能全年动态负荷分段累算法",
+   "chapter": "初步能源系统设计方案",
+   "check": "80%档：22871×80%≈18297 kWh/d × 30天 = 548910 kWh（表列 548910 kWh）",
+   "table_index": 28,
+   "preview_rows": [
+    [
+     "负荷",
+     "天数",
+     "日供冷量（kWh）",
+     "总供冷量（kWh）"
+    ],
+    [
+     "100%",
+     "10",
+     "22871",
+     "228710"
+    ],
+    [
+     "80%",
+     "30",
+     "18297",
+     "548910"
+    ],
+    [
+     "60%",
+     "18",
+     "13723",
+     "247014"
+    ],
+    [
+     "40%",
+     "20",
+     "9149",
+     "182980"
+    ],
+    [
+     "20%",
+     "12",
+     "4574",
+     "54888"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "水暖电消防负荷链",
+   "kind": "热平衡守恒",
+   "label": "地源热泵土壤全年吸排热热力学守恒与热平衡率",
+   "content": "夏季土壤年排热量 = 年供冷量 + 供冷耗电量；冬季土壤年取热量 = 年供热量 − 供热耗电量；且全年吸排热不平衡率宜控制在较小范围以防土壤热堆积",
+   "clause": "GB 50366《地源热泵系统工程技术规范》全年土壤热平衡条文",
+   "chapter": "初步能源系统设计方案",
+   "check": "排热：72.9+19.4=92.3（表 92.3）万kWh；取热：134.6−43.7=90.9（表 90.9）万kWh；吸排差 1.5%",
+   "table_index": 33,
+   "preview_rows": [
+    [
+     "地源热泵年供冷量（万kWh）",
+     "72.9",
+     "地源热泵年供热量（万kWh）",
+     "134.6"
+    ],
+    [
+     "地源热泵年供冷耗电量（万kWh）",
+     "19.4",
+     "地源热泵年供热耗电量（万kWh）",
+     "43.7"
+    ],
+    [
+     "地源热泵年排热量（万kWh）",
+     "92.3",
+     "地源热泵年取热量（万kWh）",
+     "90.9"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "水暖电消防负荷链",
+   "kind": "能耗强度式",
+   "label": "单位建筑面积年耗电强度核算式",
+   "content": "单位建筑面积年电耗 (kWh/m²·a) = 年总消耗电量(万kWh) × 10000 ÷ 总建筑面积(m²)",
+   "clause": "GB/T 51350《近零能耗建筑技术标准》 / 建筑节能评估章节",
+   "chapter": "能源消耗分析",
+   "quote": "年消耗电量为153.58万kWh，项目总的建筑面积为22422.14m2，本项目单位面积电耗为：68.49kWh/m2",
+   "full_para": "3.单位面积电耗：本项目年消耗电量为153.58万kWh，项目总的建筑面积为22422.14m2，本项目单位面积电耗为：68.49kWh/m2。",
+   "check": "153.58万kWh × 10000 ÷ 22422.14m² = 68.49 kWh/m²（文内 68.49）（注：此处代入面积 22422.14 与主表 27428.57 不一致，已同步记入跨章冲突）",
    "ok": true
   }
  ],
  "engineering_rules": [
   {
+   "family": "工程选型与限值",
    "kind": "选型规则",
-   "label": "抗震与结构体系",
-   "content": "抗震与结构体系：建筑结构形式为筋混凝土框架—抗震墙结构，基础形式为平板式筏型基础",
-   "clause": "GB 50011 / GB 50223（重点设防类）",
+   "label": "抗震设防与结构体系",
+   "content": "抗震设防与结构体系：建筑结构形式为筋混凝土框架—抗震墙结构，基础形式为平板式筏型基础",
+   "clause": "GB 50011 / GB 50223（教育建筑重点设防类·乙类）",
    "chapter": "项目建设内容",
    "quote": "建筑结构形式为筋混凝土框架—抗震墙结构，基础形式为平板式筏型基础",
    "full_para": "新建建筑地上4层地下1层。建筑结构形式为筋混凝土框架—抗震墙结构，基础形式为平板式筏型基础。抗震设防烈度为8度，建筑抗震设防类别为重点设防类。结构安全等级为一级、设计年限为50年。",
+   "check": "✓ 原文逐字存在性校验通过",
    "ok": true
   },
   {
+   "family": "工程选型与限值",
    "kind": "选型规则",
-   "label": "建筑耐火等级",
-   "content": "建筑耐火等级：建筑耐火等级：地下一级，地上二级",
-   "clause": "GB 50016 建筑设计防火规范",
+   "label": "建筑耐火等级设定",
+   "content": "建筑耐火等级设定：建筑耐火等级：地下一级，地上二级",
+   "clause": "GB 50016 / GB 55037《建筑防火通用规范》",
    "chapter": "设计总说明",
    "quote": "建筑耐火等级：地下一级，地上二级",
    "full_para": "（11）建筑耐火等级：地下一级，地上二级。",
+   "check": "✓ 原文逐字存在性校验通过",
    "ok": true
   },
   {
+   "family": "工程选型与限值",
    "kind": "选型规则",
-   "label": "建筑防水等级",
-   "content": "建筑防水等级：建筑防水等级：地下室为一级防水，屋面为一级防水",
-   "clause": "GB 50108 / GB 55030 防水通用规范",
+   "label": "地下与屋面防水等级",
+   "content": "地下与屋面防水等级：建筑防水等级：地下室为一级防水，屋面为一级防水",
+   "clause": "GB 55030《建筑与市政工程防水通用规范》",
    "chapter": "设计总说明",
    "quote": "建筑防水等级：地下室为一级防水，屋面为一级防水",
    "full_para": "（13）建筑防水等级：地下室为一级防水，屋面为一级防水。",
+   "check": "✓ 原文逐字存在性校验通过",
    "ok": true
   },
   {
+   "family": "工程选型与限值",
    "kind": "选型规则",
-   "label": "绿建星级与围护节能",
-   "content": "绿建星级与围护节能：按照绿建三星标准设计，符合绿建三星相关标准",
+   "label": "绿建星级与围护保温",
+   "content": "绿建星级与围护保温：按照绿建三星标准设计，符合绿建三星相关标准",
    "clause": "北京市建筑绿色发展条例 / DB11/T 825",
    "chapter": "建筑设计",
    "quote": "按照绿建三星标准设计，符合绿建三星相关标准",
    "full_para": "根据《北京市建筑绿色发展条例》（2023年11月24日北京市第十六届人民代表大会常务委员会第六次会议通过），本项目按照绿建三星标准设计，符合绿建三星相关标准。相应的建筑材料选用标准提高，例如外墙保温采用无机活性保温隔热板A级。",
+   "check": "✓ 原文逐字存在性校验通过",
    "ok": true
   },
   {
+   "family": "工程选型与限值",
    "kind": "选型规则",
-   "label": "可再生能源与低碳技术",
-   "content": "可再生能源与低碳技术：太阳能光伏利用、海绵城市设计、绿色屋顶、智慧照明、雨水回收系统、智能安防等新技术集成路径，在设计中落实绿色建筑三星标准，打造低碳环保、智慧便捷的",
-   "clause": "DB11/T 1831 / 绿色校园集成技术",
+   "label": "太阳能光伏与低碳集成",
+   "content": "太阳能光伏与低碳集成：太阳能光伏利用、海绵城市设计、绿色屋顶、智慧照明、雨水回收系统、智能安防等新技术集成路径，在设计中落实绿色建筑三星标准，打造低碳环保、智慧便捷的",
+   "clause": "DB11/T 1831 / 绿色低碳校园技术要求",
    "chapter": "研究过程",
    "quote": "太阳能光伏利用、海绵城市设计、绿色屋顶、智慧照明、雨水回收系统、智能安防等新技术集成路径，在设计中落实绿色建筑三星标准，打造低碳环保、智慧便捷的",
    "full_para": "在建设内容方面，项目设置普通教室、实验教室、功能教室、图书阅览、行政办公、医务室、食堂、风雨操场等配套空间，配建地下车库与人防工程，满足北京市现行建设标准要求。基于绿色校园建设理念，研究提出太阳能光伏利用、海绵城市设计、绿色屋顶、智慧照明、雨水回收系统、智能安防等新技术集成路径，在设计中落实绿色建筑三星标准，打造低碳环保、智慧便捷的现代化校园环境。在校园交通组织方面，根据不同使用人群设置多个出入口，规划学生流线、教职工流线、后勤物资流线及消防疏散通道，落实人车分流与消防全覆盖要求，提升校园运行效率与安全性。",
+   "check": "✓ 原文逐字存在性校验通过",
    "ok": true
+  },
+  {
+   "family": "工程选型与限值",
+   "kind": "选型规则",
+   "label": "变配电系统与变压器配置",
+   "content": "变配电系统与变压器配置：配电方式为放射或树干+放射式配电，配置2台630kVA干式变压器",
+   "clause": "GB 50052《供配电系统设计规范》 / JGJ 310 教育建筑电气",
+   "chapter": "项目建设内容",
+   "quote": "配电方式为放射或树干+放射式配电，配置2台630kVA干式变压器",
+   "full_para": "配电方式为放射或树干+放射式配电，配置2台630kVA干式变压器。照明、动力、空调、消防等负荷分别敷设各种配电干线。",
+   "check": "✓ 原文逐字存在性校验通过",
+   "ok": true
+  },
+  {
+   "family": "工程选型与限值",
+   "kind": "标准限值表",
+   "label": "功能房间楼面活荷载标准值查表约束",
+   "content": "按教室/实验室/食堂/走廊/消防车通道分别绑定楼面均布活荷载标准值下限(kN/m²)",
+   "clause": "GB 55001《工程结构通用规范》 / GB 50009",
+   "chapter": "结构设计",
+   "check": "✓ 表内共 17 类空间限值（例：宿舍 / 2.0）",
+   "table_index": 8,
+   "preview_rows": [
+    [
+     "项目",
+     "活荷载标准值（kN/m2）"
+    ],
+    [
+     "宿舍",
+     "2.0"
+    ],
+    [
+     "办公、教室",
+     "2.5"
+    ],
+    [
+     "食堂、餐厅、试验室、阅览室、会议室、一般资料档案室",
+     "3.0"
+    ],
+    [
+     "礼堂、剧场、有固定座位的看台",
+     "3.5"
+    ],
+    [
+     "健身房、运动场",
+     "4.5"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "工程选型与限值",
+   "kind": "标准限值表",
+   "label": "功能房间温湿度、最小新风量与噪声上限约束",
+   "content": "按普通教室/实验室/办公室/报告厅绑定冬夏设计温湿度、人均最小新风量(m³/h·人)及允许噪声级(dB)",
+   "clause": "GB 50736 / GB 50099《中小学校设计规范》",
+   "chapter": "暖通设计",
+   "check": "✓ 表内共 20 类空间限值（例：干球温度(℃) / 相对湿度(%) / 干球温度(℃)）",
+   "table_index": 18,
+   "preview_rows": [
+    [
+     "房间名称",
+     "夏季",
+     "冬季",
+     "新风量",
+     "噪声"
+    ],
+    [
+     "",
+     "干球温度(℃)",
+     "相对湿度(%)",
+     "干球温度(℃)",
+     "相对湿度(%)",
+     "m3/h.人",
+     "dB(A)"
+    ],
+    [
+     "普通教室",
+     "26",
+     "≤60",
+     "20",
+     "--",
+     "19",
+     "≤45"
+    ],
+    [
+     "合班教室",
+     "26",
+     "≤60",
+     "20",
+     "--",
+     "16",
+     "≤45"
+    ],
+    [
+     "计算机及信息技术教室",
+     "26",
+     "≤60",
+     "20",
+     "40",
+     "19",
+     "≤45"
+    ],
+    [
+     "音乐教室",
+     "26",
+     "≤60",
+     "20",
+     "--",
+     "19",
+     "≤45"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "工程选型与限值",
+   "kind": "标准限值表",
+   "label": "功能房间照度标准值与照明功率密度(LPD)上限约束",
+   "content": "按教室(300~500Lx, LPD≤6.5~9.5W/m²)、宿舍(150Lx, ≤3.5W/m²)、走廊(50Lx, ≤1.5W/m²)执行双控",
+   "clause": "GB 50034 / GB 55015《建筑节能与可再生能源利用通用规范》",
+   "chapter": "电气设计",
+   "check": "✓ 表内共 6 类空间限值（例：消防控制室 / 300 / ≤6.5 / 办公室）",
+   "table_index": 35,
+   "preview_rows": [
+    [
+     "房间名称",
+     "照度( Lx )",
+     "功率密度值( w/m2)",
+     "房间名称",
+     "照度( Lx )",
+     "功率密度值( w/m2)"
+    ],
+    [
+     "消防控制室",
+     "300",
+     "≤6.5",
+     "办公室",
+     "300",
+     "≤6.5"
+    ],
+    [
+     "弱电中心",
+     "500",
+     "≤9.5",
+     "会议室",
+     "300",
+     "≤6.5"
+    ],
+    [
+     "计算机教室",
+     "500",
+     "≤9.5",
+     "学生宿舍",
+     "150",
+     "≤3.5"
+    ],
+    [
+     "实验室",
+     "300",
+     "≤6.5",
+     "走廊",
+     "50",
+     "≤1.5"
+    ],
+    [
+     "美术教室",
+     "500",
+     "≤9.5",
+     "卫生间",
+     "75",
+     "≤2"
+    ]
+   ],
+   "ok": true
+  }
+ ],
+ "bidding_risk_rules": [
+  {
+   "family": "造价招投标与风控",
+   "kind": "费率结构式",
+   "label": "二类费率与基本预备费取费基数算式",
+   "content": "工程建设其他费率 = 其他费 ÷ 工程费用；基本预备费 = (工程费用 + 工程建设其他费) × 基本预备费率(常规政府房建约 5%)",
+   "clause": "发改投资规〔2023〕304号 / 建设项目总投资组成计价规则",
+   "chapter": "研究过程",
+   "quote": "在投资估算方面，结合北京市教育类项目投资经验，参考2024年度北京市造价指导标准，对建筑工程费、安装工程费、设备购置费、工程建设其他费用及预备费等进行系统测算，形成总投资控制指标。项目总建筑面积约27428.57平方米，其中地上建筑面积约19200平方米，地下建筑面积约8228平方米，本项目总投资22652.79万元，其中工程费用19669.96万元，工程建设其他费1904.13万元，预备费1078.70万元。项目建设资金拟由市级财政拨",
+   "full_para": "在投资估算方面，结合北京市教育类项目投资经验，参考2024年度北京市造价指导标准，对建筑工程费、安装工程费、设备购置费、工程建设其他费用及预备费等进行系统测算，形成总投资控制指标。项目总建筑面积约27428.57平方米，其中地上建筑面积约19200平方米，地下建筑面积约8228平方米，本项目总投资22652.79万元，其中工程费用19669.96万元，工程建设其他费1904.13万元，预备费1078.70万元。项目建设资金拟由市级财政拨",
+   "check": "闭环口径：二类费率 1904.13÷19669.96=9.68%；预备费率 1078.70÷(19669.96+1904.13)=5.0%",
+   "ok": true
+  },
+  {
+   "family": "造价招投标与风控",
+   "kind": "招投标判定",
+   "label": "法定公开招标限额分档决策规则",
+   "content": "单项合同估算价 ≥ 法定限额（施工≥400万 / 重要设备材料≥200万 / 勘察设计监理≥100万）→ 公开招标 + 委托招标；低于法定招标限额（如小额工程勘察）→ 依法不采用招标",
+   "clause": "发改令第16号《必须招标的工程项目规定》（2018）",
+   "chapter": "合同原则",
+   "check": "✓ 表列 9 项采购：勘察「低于招标限额」免招，设计/施工/监理「公开招标+委托招标」",
+   "table_index": 36,
+   "preview_rows": [
+    [
+     "",
+     "采购细项",
+     "单项合同估算金额（万元）",
+     "招标方式(公开招标或邀请招标)",
+     "招标组织形式(自行招标或委托招标)",
+     "不采用招标形式",
+     "备 注"
+    ],
+    [
+     "勘察",
+     "工程勘察",
+     "",
+     "",
+     "",
+     "低于招标限额",
+     ""
+    ],
+    [
+     "设计",
+     "工程设计",
+     "",
+     "公开招标",
+     "委托招标",
+     "",
+     ""
+    ],
+    [
+     "施工",
+     "工程总承包",
+     "",
+     "公开招标",
+     "委托招标",
+     "",
+     ""
+    ],
+    [
+     "监理",
+     "工程监理",
+     "",
+     "公开招标",
+     "委托招标",
+     "",
+     ""
+    ],
+    [
+     "重要设备",
+     "",
+     "",
+     "公开招标",
+     "委托招标",
+     "",
+     "含在施工内"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "family": "造价招投标与风控",
+   "kind": "风险矩阵",
+   "label": "风险概率-后果二维评价矩阵与限额设计防“三超”规则",
+   "content": "按[资金筹措/工程进度/工程质量/安全卫生]评估(可能性分级 × 后果严重度)得出综合风险等级；针对投资控制推行限额设计以防“概算超估算、预算超概算、结算超预算”",
+   "clause": "发改投资规〔2023〕304号（第九章风险管控方案）",
+   "chapter": "风险因素评价",
+   "check": "✓ 已提取 4 类核心风险因子与 5×5 后果评价矩阵",
+   "table_index": 39,
+   "preview_rows": [
+    [
+     "序号",
+     "风险因素",
+     "可能性分级",
+     "后果分级"
+    ],
+    [
+     "1",
+     "资金筹措风险",
+     "中等",
+     "中等"
+    ],
+    [
+     "2",
+     "工程进度风险",
+     "较低",
+     "中等"
+    ],
+    [
+     "3",
+     "工程质量风险",
+     "较低",
+     "较小"
+    ],
+    [
+     "4",
+     "安全卫生风险",
+     "很低",
+     "中等"
+    ]
+   ],
+   "ok": true
+  }
+ ],
+ "reusable_table_schemas": [
+  {
+   "schema_id": "TS-01",
+   "table_index": 0,
+   "category": "主要技术经济指标总表",
+   "chapter": "概述",
+   "section": "主要技术经济指标",
+   "columns": [
+    "序号",
+    "项目",
+    "单位",
+    "数量",
+    "备注"
+   ],
+   "sample_rows": 14,
+   "preview_rows": [
+    [
+     "序号",
+     "项目",
+     "单位",
+     "数量",
+     "备注"
+    ],
+    [
+     "1",
+     "班级",
+     "个",
+     "24",
+     "完全中学"
+    ],
+    [
+     "2",
+     "招生人数",
+     "人",
+     "1080",
+     "不超过45人/班"
+    ],
+    [
+     "3",
+     "总用地面积",
+     "m2",
+     "24000",
+     ""
+    ],
+    [
+     "4",
+     "总建筑面积",
+     "m2",
+     "27428.57",
+     ""
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-02",
+   "table_index": 1,
+   "category": "人口与需求测算表",
+   "chapter": "项目需求分析与产出方案",
+   "section": "周边居住人口情况",
+   "columns": [
+    "小区名称",
+    "户数",
+    "户均人口",
+    "居民数量"
+   ],
+   "sample_rows": 29,
+   "preview_rows": [
+    [
+     "小区名称",
+     "户数",
+     "户均人口",
+     "居民数量",
+     "户均人口",
+     "居民数量"
+    ],
+    [
+     "电子城小区",
+     "3126",
+     "2.16",
+     "6752",
+     "2.45",
+     "7659"
+    ],
+    [
+     "上东郡",
+     "1442",
+     "2.16",
+     "3115",
+     "2.45",
+     "3533"
+    ],
+    [
+     "壹亮马",
+     "404",
+     "2.16",
+     "873",
+     "2.45",
+     "990"
+    ],
+    [
+     "三街坊",
+     "1107",
+     "2.16",
+     "2391",
+     "2.45",
+     "2712"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-03",
+   "table_index": 2,
+   "category": "课程与专用空间配比表",
+   "chapter": "项目需求分析与产出方案",
+   "section": "建设标准",
+   "columns": [
+    "序号",
+    "课程",
+    "每间面积（m2）",
+    "单轨周课时",
+    "[N]班",
+    "备注",
+    "间",
+    "面积（m2）"
+   ],
+   "sample_rows": 100,
+   "preview_rows": [
+    [
+     "序号",
+     "课程",
+     "每间面积（m2）",
+     "单轨周课时",
+     "24班",
+     "备注"
+    ],
+    [
+     "",
+     "",
+     "",
+     "",
+     "间",
+     "面积（m2）",
+     ""
+    ],
+    [
+     "1",
+     "普通教室",
+     "",
+     "",
+     "",
+     "2168",
+     ""
+    ],
+    [
+     "1-1-1",
+     "普通教室（语、数、政）",
+     "69",
+     "60-62",
+     "26",
+     "1794",
+     ""
+    ],
+    [
+     "1-1-2",
+     "中教室（语、数）",
+     "36",
+     "48-49",
+     "5",
+     "180",
+     ""
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-04",
+   "table_index": 3,
+   "category": "标准应设与实设偏差核对表",
+   "chapter": "项目需求分析与产出方案",
+   "section": "建设标准",
+   "columns": [
+    "序号",
+    "建筑面积",
+    "[N]班",
+    "应设"
+   ],
+   "sample_rows": 6,
+   "preview_rows": [
+    [
+     "序号",
+     "建筑面积",
+     "24班"
+    ],
+    [
+     "",
+     "",
+     "应设"
+    ],
+    [
+     "1",
+     "主要教学用房（k=0.55）",
+     "18373"
+    ],
+    [
+     "2",
+     "办公及管理用房（k=0.70）",
+     "843"
+    ],
+    [
+     "3",
+     "生活服务用房（k=0.75）",
+     "2231"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-05",
+   "table_index": 4,
+   "category": "标准应设与实设偏差核对表",
+   "chapter": "项目需求分析与产出方案",
+   "section": "建设标准",
+   "columns": [
+    "序号",
+    "用地",
+    "[N]班",
+    "应设"
+   ],
+   "sample_rows": 7,
+   "preview_rows": [
+    [
+     "序号",
+     "用  地",
+     "24班"
+    ],
+    [
+     "",
+     "",
+     "应设"
+    ],
+    [
+     "1",
+     "建筑用地（基底）（m2）",
+     "6949"
+    ],
+    [
+     "2",
+     "体育用地（m2）",
+     "11256"
+    ],
+    [
+     "3",
+     "绿化用地（m2）",
+     "9930"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-06",
+   "table_index": 5,
+   "category": "标准应设与实设偏差核对表",
+   "chapter": "项目选址与要素保障",
+   "section": "项目用地规模合理性分析",
+   "columns": [
+    "序号",
+    "用地",
+    "[N]班",
+    "本项目",
+    "偏差",
+    "应设"
+   ],
+   "sample_rows": 7,
+   "preview_rows": [
+    [
+     "序号",
+     "用  地",
+     "24班",
+     "本项目",
+     "偏差"
+    ],
+    [
+     "",
+     "",
+     "应设",
+     "",
+     ""
+    ],
+    [
+     "1",
+     "建筑用地（基底）（m2）",
+     "6949",
+     "7642.54",
+     "693.54"
+    ],
+    [
+     "2",
+     "体育用地（m2）",
+     "11256",
+     "4159.79",
+     "-7096.21"
+    ],
+    [
+     "3",
+     "绿化用地（m2）",
+     "9930",
+     "7200.00",
+     "-2730"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-07",
+   "table_index": 6,
+   "category": "建筑结构与室内环境参数标准表",
+   "chapter": "项目建设方案",
+   "section": "建筑设计",
+   "columns": [
+    "房间名称",
+    "楼/地面",
+    "墙面",
+    "顶棚"
+   ],
+   "sample_rows": 16,
+   "preview_rows": [
+    [
+     "房间名称",
+     "楼/地面",
+     "墙面",
+     "顶棚"
+    ],
+    [
+     "教室",
+     "橡胶地面",
+     "外墙无机活性保温隔热板A级，外刷外墙涂料。内墙耐擦洗环何涂料",
+     "轻钢龙骨吊顶"
+    ],
+    [
+     "风雨操场",
+     "地面铺设实木运动地板地面",
+     "外墙无机活性保温隔热板A级，外刷外墙涂料。耐擦洗内墙涂料",
+     "轻钢龙骨吊顶"
+    ],
+    [
+     "报告厅",
+     "地面地砖、台面实木地板",
+     "外墙无机活性保温隔热板A级，外刷外墙涂料。内墙矿棉吸声板墙面",
+     "轻钢龙骨吊顶"
+    ],
+    [
+     "音体活动室",
+     "木地板",
+     "矿棉吸声板墙面",
+     "穿孔胶合板吸声"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-08",
+   "table_index": 7,
+   "category": "引用标准规范目录表",
+   "chapter": "项目建设方案",
+   "section": "结构设计",
+   "columns": [
+    "名称",
+    "编号",
+    "类别"
+   ],
+   "sample_rows": 45,
+   "preview_rows": [
+    [
+     "名称",
+     "编号",
+     "类别"
+    ],
+    [
+     "《工程结构通用规范》",
+     "GB 55001-2021",
+     "国家标准"
+    ],
+    [
+     "《建筑与市政工程抗震通用规范》",
+     "GB 55002-2021",
+     "国家标准"
+    ],
+    [
+     "《建筑与市政地基基础通用规范》",
+     "GB 55003-2021",
+     "国家标准"
+    ],
+    [
+     "《钢结构通用规范》",
+     "GB 55006-2021",
+     "国家标准"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-09",
+   "table_index": 8,
+   "category": "建筑结构与室内环境参数标准表",
+   "chapter": "项目建设方案",
+   "section": "结构设计",
+   "columns": [
+    "项目",
+    "活荷载标准值（kN/m2）"
+   ],
+   "sample_rows": 18,
+   "preview_rows": [
+    [
+     "项目",
+     "活荷载标准值（kN/m2）"
+    ],
+    [
+     "宿舍",
+     "2.0"
+    ],
+    [
+     "办公、教室",
+     "2.5"
+    ],
+    [
+     "食堂、餐厅、试验室、阅览室、会议室、一般资料档案室",
+     "3.0"
+    ],
+    [
+     "礼堂、剧场、有固定座位的看台",
+     "3.5"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-10",
+   "table_index": 9,
+   "category": "建筑单体技术特征一览表",
+   "chapter": "项目建设方案",
+   "section": "结构设计",
+   "columns": [
+    "单体编号",
+    "单体",
+    "建筑面积(m2)",
+    "层数（地上/地下）",
+    "建筑高度(m)",
+    "结构形式",
+    "基础形式",
+    "抗震设防类别"
+   ],
+   "sample_rows": 5,
+   "preview_rows": [
+    [
+     "单体编号",
+     "单体",
+     "建筑面积(m2)",
+     "层数（地上/ 地下）",
+     "建筑高度(m)",
+     "结构形式",
+     "基础形式",
+     "抗震设防类别",
+     "抗震等级"
+    ],
+    [
+     "1#",
+     "实验楼（带连廊）",
+     "8982",
+     "4/-1",
+     "17.9",
+     "框架",
+     "筏板+下柱墩",
+     "乙类",
+     "一级"
+    ],
+    [
+     "2#",
+     "教学楼",
+     "10042",
+     "4/-1",
+     "17.9",
+     "框架",
+     "筏板+下柱墩",
+     "乙类",
+     "一级"
+    ],
+    [
+     "3#",
+     "综合楼",
+     "8548",
+     "1/-1",
+     "6.15",
+     "框架",
+     "筏板+下柱墩",
+     "乙类",
+     "一级"
+    ],
+    [
+     "4#",
+     "门卫",
+     "15",
+     "1",
+     "3.3",
+     "框架",
+     "独基",
+     "丙类",
+     "二级"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-11",
+   "table_index": 10,
+   "category": "给水定额与用水量计算表",
+   "chapter": "项目建设方案",
+   "section": "给排水设计",
+   "columns": [
+    "序号",
+    "项目",
+    "数量",
+    "日用水定额",
+    "用水时间",
+    "变化系数",
+    "日用水量",
+    "最大时用水量"
+   ],
+   "sample_rows": 10,
+   "preview_rows": [
+    [
+     "序号",
+     "项目",
+     "数量",
+     "日用水定额",
+     "用水时间",
+     "变化系数",
+     "日用水量",
+     "最大时用水量",
+     "备注"
+    ],
+    [
+     "1",
+     "快餐厅、职工及学生食堂",
+     "1100",
+     "20",
+     "12",
+     "1.5",
+     "22.00",
+     "9.60",
+     ""
+    ],
+    [
+     "2",
+     "图书馆",
+     "60",
+     "25",
+     "10",
+     "1.2",
+     "1.50",
+     "0.22",
+     ""
+    ],
+    [
+     "3",
+     "报告厅",
+     "300",
+     "4",
+     "8",
+     "1.2",
+     "1.20",
+     "0.27",
+     ""
+    ],
+    [
+     "",
+     "办公",
+     "80",
+     "40",
+     "8",
+     "1.5",
+     "3.20",
+     "0.75",
+     ""
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-12",
+   "table_index": 11,
+   "category": "主要设备选型与工程量清单表",
+   "chapter": "项目建设方案",
+   "section": "给排水设计",
+   "columns": [
+    "序号",
+    "名称",
+    "规格型号",
+    "数量",
+    "备注"
+   ],
+   "sample_rows": 5,
+   "preview_rows": [
+    [
+     "序号",
+     "名称",
+     "规格型号",
+     "数量",
+     "备注"
+    ],
+    [
+     "1",
+     "给水加压变频泵组",
+     "单泵Q=16.5m3/h,H=60m,N=5.5kW；两用一备。总用电量11.05kw；压力罐一台，容积100L(自带电控柜）",
+     "1套",
+     "两用一备"
+    ],
+    [
+     "2",
+     "紫外线消毒器",
+     "Q=30m³/h，N=0.6kw",
+     "2套",
+     ""
+    ],
+    [
+     "3",
+     "外置式水箱自洁器",
+     "1kw",
+     "2套",
+     ""
+    ],
+    [
+     "4",
+     "水箱",
+     "有效容积33m³，6000x4500x2000mm",
+     "1",
+     "组合不锈钢"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-13",
+   "table_index": 12,
+   "category": "主要设备选型与工程量清单表",
+   "chapter": "项目建设方案",
+   "section": "给排水设计",
+   "columns": [
+    "序号",
+    "名称",
+    "规格及参数",
+    "数量",
+    "备注"
+   ],
+   "sample_rows": 4,
+   "preview_rows": [
+    [
+     "序号",
+     "名称",
+     "规格及参数",
+     "数量",
+     "备注"
+    ],
+    [
+     "1",
+     "电厨宝",
+     "2.5kw",
+     "12套",
+     ""
+    ],
+    [
+     "2",
+     "燃气热水器",
+     "",
+     "2套",
+     ""
+    ],
+    [
+     "3",
+     "电热水器",
+     "4kw",
+     "2套",
+     ""
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-14",
+   "table_index": 13,
+   "category": "主要设备选型与工程量清单表",
+   "chapter": "项目建设方案",
+   "section": "给排水设计",
+   "columns": [
+    "序号",
+    "名称",
+    "规格型号",
+    "数量"
+   ],
+   "sample_rows": 7,
+   "preview_rows": [
+    [
+     "序号",
+     "名称",
+     "规格型号",
+     "数量"
+    ],
+    [
+     "1",
+     "PP雨水收集模块",
+     "L*W*H=25m*15m*3.5m",
+     "2套"
+    ],
+    [
+     "2",
+     "排空泵",
+     "Q=65m³/h，H=18m，P=5.5kW",
+     "4套"
+    ],
+    [
+     "3",
+     "反冲洗提升泵",
+     "Q=15m³/h，H=30m，P=3.0kW",
+     "2套"
+    ],
+    [
+     "4",
+     "控制柜",
+     "对雨水系统进行整体控制。",
+     "2套"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-15",
+   "table_index": 14,
+   "category": "消防水量与器材配置表",
+   "chapter": "项目建设方案",
+   "section": "给排水设计",
+   "columns": [
+    "序号",
+    "消防系统名称",
+    "消防用水量标准",
+    "火灾延续时间",
+    "一次灭火用水量",
+    "备注"
+   ],
+   "sample_rows": 5,
+   "preview_rows": [
+    [
+     "序号",
+     "消防系统名称",
+     "消防用水量标准",
+     "火灾延续时间",
+     "一次灭火用水量",
+     "备注"
+    ],
+    [
+     "1",
+     "室内消火栓系统",
+     "30L/s",
+     "2h",
+     "216 m³",
+     ""
+    ],
+    [
+     "2",
+     "室外消火栓系统",
+     "30L/s",
+     "2h",
+     "216 m³",
+     ""
+    ],
+    [
+     "3",
+     "自动喷淋",
+     "50L/s",
+     "1h",
+     "180m³",
+     ""
+    ],
+    [
+     "",
+     "合      计",
+     "612m³",
+     "1+2+3"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-16",
+   "table_index": 15,
+   "category": "消防水量与器材配置表",
+   "chapter": "项目建设方案",
+   "section": "给排水设计",
+   "columns": [
+    "序号",
+    "场所",
+    "火灾类型",
+    "灭火级别",
+    "危险等级",
+    "灭火器型号",
+    "配置灭火器数量",
+    "保护距离"
+   ],
+   "sample_rows": 7,
+   "preview_rows": [
+    [
+     "序号",
+     "场所",
+     "火灾类型",
+     "灭火级别",
+     "危险等级",
+     "灭火器型号",
+     "配置灭火器数量",
+     "保护距离"
+    ],
+    [
+     "1",
+     "教学楼",
+     "A",
+     "3A",
+     "中危险级",
+     "MF/ABC4",
+     "2",
+     "20m"
+    ],
+    [
+     "2",
+     "风雨操场及报告厅",
+     "A",
+     "2A",
+     "中危险级",
+     "MF/ABC4",
+     "2",
+     "20m"
+    ],
+    [
+     "3",
+     "地下车库",
+     "A、B",
+     "3A",
+     "严重危险级",
+     "MF/ABC5",
+     "2",
+     "12m"
+    ],
+    [
+     "4",
+     "厨房",
+     "F",
+     "3A",
+     "严重危险级",
+     "MF/ABC5",
+     "2",
+     "9m"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-17",
+   "table_index": 17,
+   "category": "主要设备选型与工程量清单表",
+   "chapter": "项目建设方案",
+   "section": "暖通设计",
+   "columns": [
+    "站名—朝阳",
+    "夏季",
+    "冬季"
+   ],
+   "sample_rows": 11,
+   "preview_rows": [
+    [
+     "站名—朝阳",
+     "夏季",
+     "冬季"
+    ],
+    [
+     "大气压力（hPa）",
+     "1001.3",
+     "1023.9"
+    ],
+    [
+     "空调室外计算干球温度(℃)",
+     "34.0",
+     "-9.8"
+    ],
+    [
+     "空调室外计算相对湿度（%）",
+     "--",
+     "44.3"
+    ],
+    [
+     "空调室外计算湿球温度(℃)",
+     "26.3",
+     "--"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-18",
+   "table_index": 18,
+   "category": "建筑结构与室内环境参数标准表",
+   "chapter": "项目建设方案",
+   "section": "暖通设计",
+   "columns": [
+    "房间名称",
+    "夏季",
+    "冬季",
+    "新风量",
+    "噪声",
+    "干球温度(℃)",
+    "相对湿度(%)",
+    "m3/h.人",
+    "dB(A)"
+   ],
+   "sample_rows": 21,
+   "preview_rows": [
+    [
+     "房间名称",
+     "夏季",
+     "冬季",
+     "新风量",
+     "噪声"
+    ],
+    [
+     "",
+     "干球温度(℃)",
+     "相对湿度(%)",
+     "干球温度(℃)",
+     "相对湿度(%)",
+     "m3/h.人",
+     "dB(A)"
+    ],
+    [
+     "普通教室",
+     "26",
+     "≤60",
+     "20",
+     "--",
+     "19",
+     "≤45"
+    ],
+    [
+     "合班教室",
+     "26",
+     "≤60",
+     "20",
+     "--",
+     "16",
+     "≤45"
+    ],
+    [
+     "计算机及信息技术教室",
+     "26",
+     "≤60",
+     "20",
+     "40",
+     "19",
+     "≤45"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-19",
+   "table_index": 19,
+   "category": "建筑结构与室内环境参数标准表",
+   "chapter": "项目建设方案",
+   "section": "暖通设计",
+   "columns": [
+    "房间名称",
+    "换气次数",
+    "备注",
+    "排风（次/h）",
+    "送风（次/h）"
+   ],
+   "sample_rows": 14,
+   "preview_rows": [
+    [
+     "房间名称",
+     "换气次数",
+     "备注"
+    ],
+    [
+     "",
+     "排风（次/h）",
+     "送风（次/h）",
+     ""
+    ],
+    [
+     "清水泵房",
+     "4",
+     "排风的 80%",
+     "（b）"
+    ],
+    [
+     "污水泵房",
+     "12",
+     "排风的 80%",
+     "（b）"
+    ],
+    [
+     "卫生间",
+     "15",
+     "自然补风",
+     "（a）"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-20",
+   "table_index": 20,
+   "category": "暖通冷热负荷指标估算表",
+   "chapter": "项目建设方案",
+   "section": "初步能源系统设计方案",
+   "columns": [
+    "供热供冷建筑面积（m2）",
+    "冷指标（W/m2）",
+    "冷负荷（kW）",
+    "热指标（W/m2）",
+    "热负荷（kW）"
+   ],
+   "sample_rows": 2,
+   "preview_rows": [
+    [
+     "供热供冷建筑面积（m2）",
+     "冷指标（W/m2）",
+     "冷负荷（kW）",
+     "热指标（W/m2）",
+     "热负荷（kW）"
+    ],
+    [
+     "27428",
+     "91.1",
+     "2500",
+     "60.2",
+     "1650"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-21",
+   "table_index": 21,
+   "category": "可再生能源与热平衡核算表",
+   "chapter": "项目建设方案",
+   "section": "初步能源系统设计方案",
+   "columns": [
+    "每延米换热量",
+    "夏季56W/m，冬季36W/m"
+   ],
+   "sample_rows": 5,
+   "preview_rows": [
+    [
+     "每延米换热量",
+     "夏季56W/m，冬季36W/m"
+    ],
+    [
+     "换热孔深度",
+     "150m"
+    ],
+    [
+     "换热管形式",
+     "双U型"
+    ],
+    [
+     "管材及管径",
+     "HDPE100、DE32"
+    ],
+    [
+     "换热孔间距及孔径",
+     "间距4-5m，孔径大于φ180~φ200mm"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-22",
+   "table_index": 22,
+   "category": "可再生能源与热平衡核算表",
+   "chapter": "项目建设方案",
+   "section": "初步能源系统设计方案",
+   "columns": [
+    "名称",
+    "冬季供热",
+    "夏季供冷",
+    "备注"
+   ],
+   "sample_rows": 5,
+   "preview_rows": [
+    [
+     "名称",
+     "冬季供热",
+     "夏季供冷",
+     "备注"
+    ],
+    [
+     "竖直换热孔（个）",
+     "180",
+     "180",
+     "/"
+    ],
+    [
+     "换热孔深度（m)",
+     "150",
+     "150",
+     "/"
+    ],
+    [
+     "延米换热量(W/m）",
+     "36",
+     "56",
+     "/"
+    ],
+    [
+     "最大供热/冷量（kW）",
+     "1184",
+     "1222",
+     "*0.95（换热孔考虑了5%的安全系数）；热泵机组制冷cop5.7，制热cop4.5"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-23",
+   "table_index": 23,
+   "category": "暖通冷热负荷指标估算表",
+   "chapter": "项目建设方案",
+   "section": "初步能源系统设计方案",
+   "columns": [
+    "主机设备",
+    "供冷量（kW）",
+    "供冷负荷占比",
+    "供热量（kW）",
+    "供热负荷占比"
+   ],
+   "sample_rows": 4,
+   "preview_rows": [
+    [
+     "主机设备",
+     "供冷量（kW）",
+     "供冷负荷占比",
+     "供热量（kW）",
+     "供热负荷占比"
+    ],
+    [
+     "地源热泵",
+     "1074",
+     "43.0%",
+     "1128",
+     "68.4%"
+    ],
+    [
+     "空气源热泵",
+     "1560",
+     "62.4%",
+     "720",
+     "43.6%"
+    ],
+    [
+     "小计",
+     "2634",
+     "105.4%",
+     "1848",
+     "112.0%"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-24",
+   "table_index": 24,
+   "category": "主要设备选型与工程量清单表",
+   "chapter": "项目建设方案",
+   "section": "初步能源系统设计方案",
+   "columns": [
+    "地源热泵子系统",
+    "序号",
+    "设备名称",
+    "设备参数",
+    "数量",
+    "单位",
+    "备注"
+   ],
+   "sample_rows": 27,
+   "preview_rows": [
+    [
+     "地源热泵子系统"
+    ],
+    [
+     "序号",
+     "设备名称",
+     "设备参数",
+     "数量",
+     "单位",
+     "备注"
+    ],
+    [
+     "1",
+     "地源热泵机组",
+     "制冷量：",
+     "537",
+     "kW",
+     "2",
+     "台",
+     "冷热源；7/12℃，30/35℃45/35℃，8/4℃"
+    ],
+    [
+     "",
+     "",
+     "制冷功率：",
+     "96",
+     "kW",
+     "",
+     "",
+     ""
+    ],
+    [
+     "",
+     "",
+     "制热量：",
+     "564",
+     "kW",
+     "",
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-25",
+   "table_index": 25,
+   "category": "电气负荷与照明节能限值表",
+   "chapter": "项目建设方案",
+   "section": "初步能源系统设计方案",
+   "columns": [
+    "序号",
+    "设备名称",
+    "单台电量（kW）",
+    "数量",
+    "单位",
+    "合计",
+    "备注"
+   ],
+   "sample_rows": 9,
+   "preview_rows": [
+    [
+     "序号",
+     "设备名称",
+     "单台电量（kW）",
+     "数量",
+     "单位",
+     "合计",
+     "备注"
+    ],
+    [
+     "1",
+     "地源热泵机组",
+     "143",
+     "2",
+     "台",
+     "286",
+     "夏季配电"
+    ],
+    [
+     "",
+     "",
+     "192",
+     "",
+     "",
+     "384",
+     "冬季配电"
+    ],
+    [
+     "2",
+     "地源热泵末端循环泵",
+     "22",
+     "3",
+     "台",
+     "44",
+     "2用1备"
+    ],
+    [
+     "3",
+     "地源热泵地源侧循环泵",
+     "22",
+     "3",
+     "台",
+     "44",
+     "2用1备"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-26",
+   "table_index": 27,
+   "category": "分负荷段年能耗积分表",
+   "chapter": "项目建设方案",
+   "section": "初步能源系统设计方案",
+   "columns": [
+    "负荷",
+    "天数",
+    "日供热量（kWh）",
+    "总供热量（kWh）"
+   ],
+   "sample_rows": 11,
+   "preview_rows": [
+    [
+     "负荷",
+     "天数",
+     "日供热量（kWh）",
+     "总供热量（kWh）"
+    ],
+    [
+     "学期内供热"
+    ],
+    [
+     "100%",
+     "7",
+     "24919",
+     "174433"
+    ],
+    [
+     "80%",
+     "17",
+     "19935",
+     "338895"
+    ],
+    [
+     "60%",
+     "35",
+     "14951",
+     "523285"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-27",
+   "table_index": 28,
+   "category": "分负荷段年能耗积分表",
+   "chapter": "项目建设方案",
+   "section": "初步能源系统设计方案",
+   "columns": [
+    "负荷",
+    "天数",
+    "日供冷量（kWh）",
+    "总供冷量（kWh）"
+   ],
+   "sample_rows": 7,
+   "preview_rows": [
+    [
+     "负荷",
+     "天数",
+     "日供冷量（kWh）",
+     "总供冷量（kWh）"
+    ],
+    [
+     "100%",
+     "10",
+     "22871",
+     "228710"
+    ],
+    [
+     "80%",
+     "30",
+     "18297",
+     "548910"
+    ],
+    [
+     "60%",
+     "18",
+     "13723",
+     "247014"
+    ],
+    [
+     "40%",
+     "20",
+     "9149",
+     "182980"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-28",
+   "table_index": 31,
+   "category": "分负荷段年能耗积分表",
+   "chapter": "项目建设方案",
+   "section": "初步能源系统设计方案",
+   "columns": [
+    "地源热泵机组耗电量（kWh）",
+    "地源侧水泵耗电量（kWh）"
+   ],
+   "sample_rows": 8,
+   "preview_rows": [
+    [
+     "",
+     "地源热泵机组耗电量（kWh）",
+     "地源侧水泵耗电量（kWh）"
+    ],
+    [
+     "学期内供热耗电量"
+    ],
+    [
+     "100%负荷段",
+     "32671",
+     "11300"
+    ],
+    [
+     "80%负荷段",
+     "72113",
+     "26463"
+    ],
+    [
+     "60%负荷段",
+     "116843",
+     "50169"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-29",
+   "table_index": 33,
+   "category": "主要设备选型与工程量清单表",
+   "chapter": "项目建设方案",
+   "section": "初步能源系统设计方案",
+   "columns": [
+    "地源热泵年供冷量（万kWh）",
+    "地源热泵年供热量（万kWh）"
+   ],
+   "sample_rows": 3,
+   "preview_rows": [
+    [
+     "地源热泵年供冷量（万kWh）",
+     "72.9",
+     "地源热泵年供热量（万kWh）",
+     "134.6"
+    ],
+    [
+     "地源热泵年供冷耗电量（万kWh）",
+     "19.4",
+     "地源热泵年供热耗电量（万kWh）",
+     "43.7"
+    ],
+    [
+     "地源热泵年排热量（万kWh）",
+     "92.3",
+     "地源热泵年取热量（万kWh）",
+     "90.9"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-30",
+   "table_index": 35,
+   "category": "电气负荷与照明节能限值表",
+   "chapter": "项目建设方案",
+   "section": "电气设计",
+   "columns": [
+    "房间名称",
+    "照度(Lx)",
+    "功率密度值(w/m2)"
+   ],
+   "sample_rows": 7,
+   "preview_rows": [
+    [
+     "房间名称",
+     "照度( Lx )",
+     "功率密度值( w/m2)",
+     "房间名称",
+     "照度( Lx )",
+     "功率密度值( w/m2)"
+    ],
+    [
+     "消防控制室",
+     "300",
+     "≤6.5",
+     "办公室",
+     "300",
+     "≤6.5"
+    ],
+    [
+     "弱电中心",
+     "500",
+     "≤9.5",
+     "会议室",
+     "300",
+     "≤6.5"
+    ],
+    [
+     "计算机教室",
+     "500",
+     "≤9.5",
+     "学生宿舍",
+     "150",
+     "≤3.5"
+    ],
+    [
+     "实验室",
+     "300",
+     "≤6.5",
+     "走廊",
+     "50",
+     "≤1.5"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-31",
+   "table_index": 36,
+   "category": "工程招投标方案核定表",
+   "chapter": "项目建设方案",
+   "section": "合同原则",
+   "columns": [
+    "采购细项",
+    "单项合同估算金额（万元）",
+    "招标方式(公开招标或邀请招标)",
+    "招标组织形式(自行招标或委托招标",
+    "不采用招标形式",
+    "备注"
+   ],
+   "sample_rows": 10,
+   "preview_rows": [
+    [
+     "",
+     "采购细项",
+     "单项合同估算金额（万元）",
+     "招标方式(公开招标或邀请招标)",
+     "招标组织形式(自行招标或委托招标)",
+     "不采用招标形式",
+     "备 注"
+    ],
+    [
+     "勘察",
+     "工程勘察",
+     "",
+     "",
+     "",
+     "低于招标限额",
+     ""
+    ],
+    [
+     "设计",
+     "工程设计",
+     "",
+     "公开招标",
+     "委托招标",
+     "",
+     ""
+    ],
+    [
+     "施工",
+     "工程总承包",
+     "",
+     "公开招标",
+     "委托招标",
+     "",
+     ""
+    ],
+    [
+     "监理",
+     "工程监理",
+     "",
+     "公开招标",
+     "委托招标",
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-32",
+   "table_index": 39,
+   "category": "风险概率-后果评价矩阵表",
+   "chapter": "项目风险管控方案",
+   "section": "风险因素评价",
+   "columns": [
+    "序号",
+    "风险因素",
+    "可能性分级",
+    "后果分级"
+   ],
+   "sample_rows": 5,
+   "preview_rows": [
+    [
+     "序号",
+     "风险因素",
+     "可能性分级",
+     "后果分级"
+    ],
+    [
+     "1",
+     "资金筹措风险",
+     "中等",
+     "中等"
+    ],
+    [
+     "2",
+     "工程进度风险",
+     "较低",
+     "中等"
+    ],
+    [
+     "3",
+     "工程质量风险",
+     "较低",
+     "较小"
+    ],
+    [
+     "4",
+     "安全卫生风险",
+     "很低",
+     "中等"
+    ]
+   ]
+  },
+  {
+   "schema_id": "TS-33",
+   "table_index": 40,
+   "category": "风险概率-后果评价矩阵表",
+   "chapter": "项目风险管控方案",
+   "section": "风险综合评价",
+   "columns": [
+    "后果分级",
+    "严重",
+    "较大",
+    "中等",
+    "较小",
+    "可忽略"
+   ],
+   "sample_rows": 8,
+   "preview_rows": [
+    [
+     "",
+     "后果分级"
+    ],
+    [
+     "",
+     "严重",
+     "较大",
+     "中等",
+     "较小",
+     "可忽略"
+    ],
+    [
+     "可能性分级",
+     "很高",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "",
+     "较高",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "",
+     "中等",
+     "",
+     "",
+     "资金筹措风险",
+     "",
+     ""
+    ]
+   ]
+  }
+ ],
+ "area_consistency_conflicts": [
+  {
+   "chapter": "项目用地规模合理性分析",
+   "found_area": 22422.14,
+   "expected_area": 27428.57,
+   "gap": -5006.43,
+   "quote": "总建筑面积22422.14平方米",
+   "excerpt": "按照建设方案，本项目建设完成后，该校总建筑面积22422.14平方米，其中地上其中地上12013.14平方米，地下10409.00平方米，容积率0.8，绿地率30%，建筑密度30%，均满足规划指标要求。",
+   "reason": "跨章总建筑面积不一致：本段按 22422.14 m² 测算，与主要技术经济指标表 27428.57 m² 相差 5006.43 m²"
+  },
+  {
+   "chapter": "能源消耗分析",
+   "found_area": 22422.14,
+   "expected_area": 27428.57,
+   "gap": -5006.43,
+   "quote": "总的建筑面积为22422.14m2",
+   "excerpt": "3.单位面积电耗：本项目年消耗电量为153.58万kWh，项目总的建筑面积为22422.14m2，本项目单位面积电耗为：68.49kWh/m2。",
+   "reason": "跨章总建筑面积不一致：本段按 22422.14 m² 测算，与主要技术经济指标表 27428.57 m² 相差 5006.43 m²"
+  },
+  {
+   "chapter": "能源消耗分析",
+   "found_area": 22422.14,
+   "expected_area": 27428.57,
+   "gap": -5006.43,
+   "quote": "总的建筑面积为22422.14m2",
+   "excerpt": "4.单位面积综合能耗：本项目年综合能源消耗量当量值为188.75tce，项目总的建筑面积为22422.14m2，本项目当量值单位面积8.42kgce/m2。",
+   "reason": "跨章总建筑面积不一致：本段按 22422.14 m² 测算，与主要技术经济指标表 27428.57 m² 相差 5006.43 m²"
+  },
+  {
+   "chapter": "研究结论及建议",
+   "found_area": 13928.01,
+   "expected_area": 27428.57,
+   "gap": -13500.56,
+   "quote": "总建筑面积为13928.01平方米",
+   "excerpt": "3.本项目建设用地面积24000.00平方米。新建总建筑面积为13928.01平方米，其中地上3519.01平方米，地下10409平方米。建设内容为新建教学楼、风雨操场等，同步建设红线内室外工程，主要包括室外运动场地、广场及道路、绿化、室外照明、围墙、大门及红线内室外管线等。",
+   "reason": "跨章总建筑面积不一致：本段按 13928.01 m² 测算，与主要技术经济指标表 27428.57 m² 相差 13500.56 m²"
   }
  ],
  "report_date": "2025-11",
@@ -3054,28 +6785,6 @@
   "price_base_period": "2024年度北京市造价指导标准",
   "basis_chapter": "研究过程"
  },
- "demand_scale_chains": [
-  {
-   "kind": "规模推导链",
-   "label": "学位与班数核定链",
-   "content": "学位与班数核定链：规划限定指标 + 片区学位缺口 → 教学班数 × 班额上限(45人/班) = 招生总规模",
-   "clause": "GB 50099-2011 / 区域教育设施专项规划",
-   "chapter": "本项目办学规模需求",
-   "quote": "按照规划限定指标建设的前提下，学位需求为1080个、教学班24个",
-   "full_para": "因此，本项目在充分利用现有条件，按照规划限定指标建设的前提下，学位需求为1080个、教学班24个。",
-   "ok": true
-  },
-  {
-   "kind": "规模推导链",
-   "label": "用地集约复合补偿链",
-   "content": "用地集约复合补偿链：现状规划净用地 < 办学条件标准用地 → 风雨操场复合叠建 + 地下空间统筹补充非教学用房",
-   "clause": "北京市中小学校办学条件标准（建设部分）",
-   "chapter": "项目用地规模合理性分析",
-   "quote": "24班初中的用地标准应达3.31公顷，生均30.65平方米",
-   "full_para": "本项目规划用地性质为中小学合校用地，容积率0.8，建筑高度18米，绿地率30%。按照《中小学校设计规范GB 50099-2011》的要求，中小学校用地应包括建筑用地、体育用地、绿化用地、道路及广场、停车场用地。有条件时宜预留发展用地。按照2018年颁布实施的《北京市中小学校办学条件标准（建设部分-试行）》的要求，24班初中的用地标准应达3.31公顷，生均30.65平方米。",
-   "ok": true
-  }
- ],
  "transitional_clauses": [
   {
    "id": "trans_stake",
