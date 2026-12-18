@@ -1305,19 +1305,61 @@
     editFieldIdx = 0; selectedSlotIdx = 0; renderShapeTable();
   }
 
+  let editSecStdIdx = -1, isNewSecStd = false;
+
+  function matchesChapterStd(secId, chId) {
+    const re = new RegExp('(^|[^A-Z0-9])' + chId + '(?=[^0-9]|$)');
+    return re.test(secId || '');
+  }
+
   function renderStatutoryChapters() {
     const pillsEl = document.getElementById('statutoryChPills'), detEl = document.getElementById('statutoryChDetail'), statEl = document.getElementById('outlineStatPill');
     if (!pillsEl || !detEl || !statutoryChaptersData.length) return;
     const totalSubs = statutoryChaptersData.reduce((acc, c) => acc + (c.subsections ? c.subsections.length : 0), 0);
     if (statEl) statEl.textContent = `${statutoryChaptersData.length} 个固定一级章 · ${totalSubs} 个建议子节`;
     pillsEl.innerHTML = statutoryChaptersData.map((c, idx) =>
-      `<button class="ch-pill ${idx===activeStatChIdx?'active':''}" onclick="activeStatChIdx=${idx};editSubsecIdx=-1;renderStatutoryChapters();openSourcePreview('${c.srcKey||'chp_0'}')">${c.order}. ${c.title}</button>`
+      `<button class="ch-pill ${idx===activeStatChIdx?'active':''}" onclick="activeStatChIdx=${idx};editSubsecIdx=-1;editSecStdIdx=-1;renderStatutoryChapters();openSourcePreview('${c.srcKey||'chp_0'}')">${c.order}. ${c.title}</button>`
     ).join('');
     const ch = statutoryChaptersData[activeStatChIdx] || statutoryChaptersData[0];
-    const stdBinds = sectionStdBindingsData.filter(b => b.section_id.includes(ch.chapter_id) || (ch.chapter_id==='CH1' && b.section_id.includes('CH1.3')));
-    const stdBar = stdBinds.length ? `<div style="padding:8px 11px;border-radius:10px;background:rgba(100,134,149,0.09);border:1px solid var(--tone-slate-bd);margin-bottom:10px;font-size:12px;line-height:1.65;">
-      <strong>本章固定绑定标准：</strong>${stdBinds.map(b=>`<span class="pill pill-slate" style="margin:0 4px;">${b.discipline}：${b.standards.join(' / ')}</span> <span style="color:var(--ink-2);">${b.binding_role}</span>`).join('；')}
-    </div>` : '';
+    const matchedStds = [];
+    sectionStdBindingsData.forEach((b, gi) => {
+      if (matchesChapterStd(b.section_id, ch.chapter_id)) matchedStds.push({ b, gi });
+    });
+    const stdItemsHtml = matchedStds.length ? matchedStds.map(({ b, gi }) => {
+      if (gi === editSecStdIdx) {
+        return `<div style="display:grid;grid-template-columns:130px 1.1fr 1.3fr auto;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.92);border:1px solid var(--tone-slate-bd);">
+          <input id="ess_disc" class="inline-inp" placeholder="专业/子节（如：结构抗震）" value="${b.discipline || ''}"/>
+          <input id="ess_codes" class="inline-inp" placeholder="标准编号（以 / 或 、分隔）" value="${(b.standards || []).join(' / ')}"/>
+          <input id="ess_role" class="inline-inp" placeholder="绑定约束范围与要求" value="${b.binding_role || ''}"/>
+          <div style="white-space:nowrap;display:flex;gap:4px;">
+            <button class="btn btn-obsidian btn-sm" onclick="saveChapterStdBind(${gi})">保存</button>
+            <button class="btn btn-glass btn-sm" onclick="cancelChapterStdBind(${gi})">取消</button>
+          </div>
+        </div>`;
+      }
+      const codePills = (b.standards || []).map((code, ci) =>
+        `<span class="pill pill-slate" style="display:inline-flex;align-items:center;gap:4px;">${code}<span style="cursor:pointer;opacity:0.75;font-weight:700;" title="移除该标准" onclick="removeSingleStdFromBind(${gi},${ci})">×</span></span>`
+      ).join('');
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,0.78);border:1px solid var(--glass-border);flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;">
+          <strong style="color:var(--tone-slate-deep);">${b.discipline}：</strong>
+          ${codePills}
+          <span style="color:var(--ink-2);">${b.binding_role || ''}</span>
+        </div>
+        <div style="white-space:nowrap;display:flex;gap:4px;">
+          <button class="act-link" onclick="isNewSecStd=false;editSecStdIdx=${gi};renderStatutoryChapters()">编辑</button>
+          <button class="act-link del" onclick="deleteChapterStdBind(${gi})">删除</button>
+        </div>
+      </div>`;
+    }).join('') : `<div style="font-size:12px;color:var(--ink-3);padding:2px 2px;">本章暂未配置固定绑定标准，点击右上角「+ 添加标准」即可绑定。</div>`;
+
+    const stdBar = `<div style="padding:9px 11px;border-radius:10px;background:rgba(100,134,149,0.09);border:1px solid var(--tone-slate-bd);margin-bottom:10px;font-size:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:8px;">
+        <strong>本章固定绑定标准（${matchedStds.length} 组）</strong>
+        <button class="btn btn-glass btn-sm" onclick="addChapterStdBind()">+ 添加标准</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">${stdItemsHtml}</div>
+    </div>`;
     const rowsHtml = (ch.subsections || []).map((sub, si) => {
       if (si === editSubsecIdx) {
         return `<tr onclick="event.stopPropagation()">
@@ -1369,6 +1411,81 @@
     ch.subsections.push({ id: `${ch.chapter_id}.${nxt}`, title: '新增行业建议子节', status: '建议必选', route: '提资+计算', tables: [], points: ['请补充本子节必须覆盖的论证要点'] });
     editSubsecIdx = ch.subsections.length - 1;
     renderStatutoryChapters();
+  }
+
+  function syncChapterStdToRulesTable() {
+    for (let i = stdLinksData.length - 1; i >= 0; i--) {
+      if (stdLinksData[i].family === '章节固定标准') stdLinksData.splice(i, 1);
+    }
+    sectionStdBindingsData.forEach((sb, bi) => {
+      stdLinksData.push({
+        srcKey: activeSrcKey || 'chp_0',
+        family: '章节固定标准',
+        kind: sb.discipline || '章节标准',
+        content: `${sb.section_id} → ${(sb.standards || []).join(' / ')}（${sb.binding_role || ''}）`,
+        clause: (sb.standards && sb.standards[0]) || '标准规范',
+        check: sb.trap_guard ? ('防错：' + sb.trap_guard) : '已绑定至章节',
+        on: true
+      });
+    });
+    renderStdLinks();
+  }
+  function addChapterStdBind() {
+    const ch = statutoryChaptersData[activeStatChIdx];
+    if (!ch) return;
+    sectionStdBindingsData.push({
+      section_id: ch.chapter_id,
+      discipline: ch.title,
+      standards: ['GB 50099-2011'],
+      binding_role: '本章强制遵循的专业设计或核算标准',
+      trap_guard: ''
+    });
+    editSecStdIdx = sectionStdBindingsData.length - 1;
+    isNewSecStd = true;
+    renderStatutoryChapters();
+  }
+  function saveChapterStdBind(gi) {
+    const item = sectionStdBindingsData[gi];
+    if (!item) return;
+    const disc = (document.getElementById('ess_disc')?.value || '').trim();
+    const codes = (document.getElementById('ess_codes')?.value || '').split(/[/、,，;；]/).map(s => s.trim()).filter(Boolean);
+    const role = (document.getElementById('ess_role')?.value || '').trim();
+    if (!codes.length) { showToast('请至少填写 1 项标准编号或名称'); return; }
+    item.discipline = disc || item.discipline || '专业标准';
+    item.standards = codes;
+    item.binding_role = role;
+    editSecStdIdx = -1;
+    isNewSecStd = false;
+    renderStatutoryChapters();
+    syncChapterStdToRulesTable();
+    markSynced('已保存本章固定绑定标准');
+  }
+  function cancelChapterStdBind(gi) {
+    if (isNewSecStd && gi >= 0 && gi < sectionStdBindingsData.length) {
+      sectionStdBindingsData.splice(gi, 1);
+    }
+    editSecStdIdx = -1;
+    isNewSecStd = false;
+    renderStatutoryChapters();
+  }
+  function deleteChapterStdBind(gi) {
+    sectionStdBindingsData.splice(gi, 1);
+    editSecStdIdx = -1;
+    isNewSecStd = false;
+    renderStatutoryChapters();
+    syncChapterStdToRulesTable();
+    markSynced('已删除本章绑定标准');
+  }
+  function removeSingleStdFromBind(gi, ci) {
+    const item = sectionStdBindingsData[gi];
+    if (!item || !item.standards) return;
+    item.standards.splice(ci, 1);
+    if (item.standards.length === 0) {
+      sectionStdBindingsData.splice(gi, 1);
+    }
+    renderStatutoryChapters();
+    syncChapterStdToRulesTable();
+    markSynced('已移除该项绑定标准');
   }
 
   function renderDagTable() {
